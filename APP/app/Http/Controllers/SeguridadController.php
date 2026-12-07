@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Modulo;
 use App\Models\Persona;
 use App\Models\Rol;
+use App\Models\Sucursal;
 use App\Models\Terminal;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class SeguridadController extends Controller
 {
@@ -22,12 +24,41 @@ class SeguridadController extends Controller
         abort_unless(app(AccesoUsuario::class)->alcance($request->user(), $module, $flag) === 'global', 403);
     }
 
+    public function listing(Request $request, string $module)
+    {
+        $this->authorizeGlobal($request, $module, 'r');
+        $isUsers = $module === 'usuarios';
+        $states = $isUsers ? [1 => 'Activo', 2 => 'Pendiente', 0 => 'Inactivo'] : [1 => 'Activo', 0 => 'Inactivo'];
+        $query = $isUsers ? Persona::with(['rol', 'sucursalPredeterminada']) : Rol::query();
+        $counts = (clone $query)->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $search = $request->query('q');
+        $search = is_string($search) ? mb_substr(trim($search), 0, 100) : '';
+        $state = $request->query('estado');
+        $state = is_string($state) && array_key_exists($state, $states) ? $state : '';
+
+        if ($search !== '') {
+            $columns = $isUsers ? ['nombre', 'apellido', 'usuario', 'email'] : ['nombrerol', 'codigo', 'descripcion'];
+            $query->whereAny($columns, 'like', '%'.$search.'%');
+        }
+        if ($state !== '') {
+            $query->where('status', (int) $state);
+        }
+        $records = $query->latest($isUsers ? 'id_persona' : 'idrol')->paginate(20)->appends(['q' => $search, 'estado' => $state]);
+
+        return view('panel.security-list', compact('module', 'isUsers', 'states', 'counts', 'search', 'state', 'records'));
+    }
+
     public function userForm(Request $request, ?int $id = null)
     {
         $this->authorizeGlobal($request, 'usuarios', $id ? 'u' : 'w');
         $record = $id ? Persona::findOrFail($id) : new Persona;
+        $roles = Rol::where('status', true)->orderBy('nombrerol')->get();
+        $branches = Sucursal::where('activo', true)->orderBy('nombre')->get();
+        $terminals = Terminal::where('activo', true)->whereIn('id_sucursal', $branches->modelKeys())->orderBy('nombre')->get()->groupBy('id_sucursal');
+        $assignedBranches = $id ? $record->sucursales()->wherePivot('activo', true)->pluck('sucursal.id')->all() : [];
+        $assignedTerminals = $id ? DB::table('terminal_usuario')->where('id_usuario', $id)->pluck('id_terminal')->all() : [];
 
-        return view('panel.user', compact('record'));
+        return view('panel.user', compact('record', 'roles', 'branches', 'terminals', 'assignedBranches', 'assignedTerminals'));
     }
 
     public function userSave(Request $request, ?int $id = null)
@@ -45,9 +76,13 @@ class SeguridadController extends Controller
             'terminales.*' => ['integer', Rule::exists('terminal', 'id')->where('activo', true)],
         ]);
         $branches = array_map('intval', $data['sucursales']);
-        abort_unless(in_array((int) $data['id_sucursal_default'], $branches, true), 422, 'La sucursal predeterminada debe estar asignada.');
+        if (! in_array((int) $data['id_sucursal_default'], $branches, true)) {
+            throw ValidationException::withMessages(['id_sucursal_default' => 'La sucursal predeterminada debe estar asignada.']);
+        }
         $terminals = Terminal::whereIn('id', $data['terminales'] ?? [])->get();
-        abort_if($terminals->contains(fn ($t) => ! in_array($t->id_sucursal, $branches, true)), 422, 'La terminal debe pertenecer a una sucursal asignada.');
+        if ($terminals->contains(fn ($t) => ! in_array($t->id_sucursal, $branches, true))) {
+            throw ValidationException::withMessages(['terminales' => 'La terminal debe pertenecer a una sucursal asignada.']);
+        }
         DB::transaction(function () use ($request, $data, $branches, $terminals, $id) {
             Rol::query()->lockForUpdate()->get();
             $user = $id ? Persona::lockForUpdate()->findOrFail($id) : new Persona;
@@ -88,11 +123,13 @@ class SeguridadController extends Controller
     {
         $this->authorizeGlobal($request, 'roles', $id ? 'u' : 'w');
         $record = $id ? Rol::findOrFail($id) : new Rol;
-        $modules = Modulo::all();
+        $catalog = config('plantilla.modules');
+        $moduleGroups = Modulo::orderBy('idmodulo')->get()->groupBy(fn ($module) => $catalog[$module->codigo]['grupo'] ?? 'Otros módulos');
+        $capabilities = DB::table('capacidad')->orderBy('descripcion')->get();
         $permissions = DB::table('permisos')->where('rolid', $id ?? 0)->get()->keyBy('moduloid');
         $scopes = DB::table('rol_capacidad')->where('id_rol', $id ?? 0)->pluck('alcance', 'capacidad');
 
-        return view('panel.role', compact('record', 'modules', 'permissions', 'scopes'));
+        return view('panel.role', compact('record', 'moduleGroups', 'capabilities', 'permissions', 'scopes'));
     }
 
     public function roleSave(Request $request, ?int $id = null)

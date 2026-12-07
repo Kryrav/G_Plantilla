@@ -29,9 +29,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/'.$module, [PanelController::class, 'save'])->defaults('module', $module)->name($module.'.store');
         Route::put('/'.$module.'/{id}', fn (Request $request, int $id) => app(PanelController::class)->save($request, $module, $id))->whereNumber('id')->name($module.'.update');
     }
-    foreach (['usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'auditoria', 'gestiones'] as $module) {
+    foreach (['modulos', 'menu', 'sesiones', 'accesos', 'auditoria', 'gestiones'] as $module) {
         Route::get('/'.$module, [PanelController::class, 'listing'])->defaults('module', $module)->name($module.'.index');
     }
+    Route::get('/usuarios', [SeguridadController::class, 'listing'])->defaults('module', 'usuarios')->name('usuarios.index');
+    Route::get('/roles', [SeguridadController::class, 'listing'])->defaults('module', 'roles')->name('roles.index');
     Route::get('/usuarios/nuevo', [SeguridadController::class, 'userForm'])->name('usuarios.create');
     Route::get('/usuarios/{id}/editar', [SeguridadController::class, 'userForm'])->whereNumber('id')->name('usuarios.edit');
     Route::post('/usuarios', [SeguridadController::class, 'userSave'])->name('usuarios.store');

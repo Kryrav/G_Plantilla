@@ -124,12 +124,10 @@ class PanelController extends Controller
     {
         Gate::authorize('module', [$module]);
         $scope = app(AccesoUsuario::class)->alcance($request->user(), $module);
-        if (in_array($module, ['usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos']) && $scope !== 'global') {
+        if (in_array($module, ['modulos', 'menu', 'sesiones', 'accesos']) && $scope !== 'global') {
             abort(403);
         }
         [$table, $columns, $order] = match ($module) {
-            'usuarios' => ['persona', ['usuario' => 'Usuario', 'nombre' => 'Nombre', 'apellido' => 'Apellido', 'email' => 'Correo', 'status' => 'Estado'], 'id_persona'],
-            'roles' => ['rol', ['nombrerol' => 'Rol', 'codigo' => 'Código', 'descripcion' => 'Descripción', 'status' => 'Estado'], 'idrol'],
             'modulos' => ['modulo', ['codigo' => 'Código', 'titulo' => 'Módulo', 'capacidad_base' => 'Capacidad', 'ruta_nombre' => 'Ruta', 'status' => 'Estado'], 'idmodulo'],
             'menu' => ['menu_item', ['titulo' => 'Opción', 'ruta_nombre' => 'Ruta', 'parent_id' => 'Grupo', 'orden' => 'Orden', 'visible' => 'Visible'], 'idmenu_item'],
             'sesiones' => ['sessions', ['user_id' => 'Usuario', 'ip_address' => 'IP', 'last_activity' => 'Última actividad'], 'last_activity'],

@@ -35,6 +35,11 @@ class Persona extends Authenticatable
         return $this->belongsToMany(Sucursal::class, 'persona_sucursal', 'id_usuario', 'id_sucursal')->withPivot('activo')->withTimestamps();
     }
 
+    public function sucursalPredeterminada()
+    {
+        return $this->belongsTo(Sucursal::class, 'id_sucursal_default');
+    }
+
     public function getNameAttribute(): string
     {
         return trim($this->nombre.' '.$this->apellido);

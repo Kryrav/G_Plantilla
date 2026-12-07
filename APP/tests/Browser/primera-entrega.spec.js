@@ -9,6 +9,66 @@ async function login(page, username = 'admin') {
     await page.waitForFunction(() => Boolean(window.appNotifications));
 }
 
+test('alta de usuario conserva asignaciones tras un error y muestra Pendiente al guardar', async ({ page }) => {
+    await login(page);
+    await page.goto('/usuarios');
+    await page.getByRole('link', { name: 'Nuevo usuario' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Cuenta');
+    await page.getByLabel('Apellido', { exact: true }).fill('Pendiente');
+    await page.getByLabel('Nombre de usuario').fill('cuenta_pendiente');
+    await page.getByLabel('Correo', { exact: true }).fill('cuenta_pendiente@example.test');
+    await page.getByLabel('Contraseña inicial').fill(process.env.E2E_PASSWORD);
+    await page.getByLabel('Rol', { exact: true }).selectOption({ label: 'Usuario' });
+    await page.getByLabel('Estado', { exact: true }).selectOption('2');
+    await page.getByRole('checkbox', { name: 'Casa matriz', exact: true }).check();
+    await page.getByLabel('Sucursal predeterminada', { exact: true }).selectOption({ label: 'Sucursal Norte' });
+    await page.getByRole('button', { name: 'Guardar usuario' }).click();
+    await expect(page.getByRole('alert')).toContainText('La sucursal predeterminada debe estar asignada.');
+    await expect(page.getByRole('checkbox', { name: 'Casa matriz', exact: true })).toBeChecked();
+    await expect(page.getByLabel('Contraseña inicial')).toHaveValue('');
+    await page.getByLabel('Contraseña inicial').fill(process.env.E2E_PASSWORD);
+    await page.getByLabel('Sucursal predeterminada', { exact: true }).selectOption({ label: 'Casa matriz' });
+    await page.getByRole('button', { name: 'Guardar usuario' }).click();
+    await expect(page).toHaveURL(/\/usuarios$/);
+
+    await page.getByLabel('Buscar', { exact: true }).fill('cuenta_pendiente');
+    await page.getByLabel('Estado', { exact: true }).selectOption('2');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    const row = page.getByRole('row').filter({ hasText: 'cuenta_pendiente@example.test' });
+    await expect(row.getByRole('cell', { name: 'Pendiente', exact: true })).toBeVisible();
+    await expect(row.getByRole('cell', { name: 'Casa matriz', exact: true })).toBeVisible();
+    await page.screenshot({ path: 'storage/app/private/seguridad-usuarios.png' });
+});
+
+test('atajo de lectura permanece en su grupo y conserva el alcance al guardar el rol', async ({ page }) => {
+    await login(page);
+    await page.goto('/roles');
+    const ownRole = page.getByRole('row').filter({ hasText: 'Rol del sistema' });
+    await ownRole.getByRole('link', { name: 'Ver permisos' }).click();
+    await expect(page.getByRole('heading', { name: 'Consultar rol' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Sucursales: Ver', exact: true })).toBeDisabled();
+
+    await page.goto('/roles/nuevo');
+    await page.getByLabel('Nombre del rol').fill('Consulta piloto');
+    await page.getByLabel('Código', { exact: true }).fill('consulta-piloto');
+    await page.getByRole('checkbox', { name: 'Sucursales: Crear', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Usuarios y asignaciones: Editar', exact: true }).check();
+    await page.locator('[name="alcances[branches]"]').selectOption('sucursal');
+    await page.getByRole('button', { name: 'Solo lectura en Organización', exact: true }).click();
+    await expect(page.getByRole('checkbox', { name: 'Sucursales: Crear', exact: true })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Usuarios y asignaciones: Editar', exact: true })).toBeChecked();
+    await page.getByRole('button', { name: 'Guardar rol y permisos' }).click();
+    await expect(page).toHaveURL(/\/roles$/);
+
+    await page.getByRole('row').filter({ hasText: 'consulta-piloto' }).getByRole('link', { name: 'Permisos', exact: true }).click();
+    await expect(page).toHaveURL(/#permisos$/);
+    await expect(page.getByRole('checkbox', { name: 'Sucursales: Ver', exact: true })).toBeChecked();
+    await expect(page.locator('[name="alcances[branches]"]')).toHaveValue('sucursal');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: 'storage/app/private/seguridad-permisos-movil.png', animations: 'disabled' });
+});
+
 test('portada, dashboard, cambio de sucursal y navegación administrativa', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
