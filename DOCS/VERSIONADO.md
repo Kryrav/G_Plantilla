@@ -132,3 +132,13 @@ Reorganiza el formulario con una cabecera decorativa, logo circular editable y v
 Separa estilos e interacción del editor en archivos propios. Restaura el estado del aviso al recuperar los valores iniciales y coordina la selección y el retiro del logo para evitar acciones contradictorias. El guardado sigue siendo explícito y conserva las rutas, campos, versión del formulario, errores, permisos y confirmación de retiro existentes. No requiere paquetes adicionales ni cambios de base de datos.
 
 Amplía los recorridos institucionales existentes para comprobar la vista previa, el indicador de cambios, los estados del logo, el seguimiento de secciones y anchos de 320, 390 y 768 píxeles. Validación: 19 pruebas PHP institucionales con 136 aserciones; siete recorridos de navegador afectados; compilaciones Vite y Blade; revisión visual en escritorio y móvil; git diff --check. Las pruebas utilizan bases y archivos aislados. El detalle de revisión está en [Validación institucional](VALIDACION_INSTITUCION.md).
+
+## Ficha institucional tipo perfil en dev_ale
+
+Asunto: feat(institucion): unificar ficha y editor con diseño de perfil.
+
+Actualiza `/institucion` con cabecera compartida, logo circular, nombre, eslogan y estado, navegación hacia la información general, contacto y presentación, y tarjetas para los datos legales, descripción, misión y visión. Añade accesos de edición por sección y conserva su autorización en Laravel y la del acceso a contactos. Los enlaces del sitio web y mapa admiten únicamente HTTP y HTTPS, con apertura en otra pestaña.
+
+Extrae la cabecera decorativa a una vista parcial usada por consulta y edición, y separa los estilos de consulta en institution-profile.css. Conserva los datos, formularios, rutas y reglas del servidor. No requiere paquetes nuevos ni migraciones.
+
+Validación: 19 pruebas PHP institucionales con 140 aserciones, cinco recorridos de navegador, compilaciones Vite y Blade, revisión Pint de las pruebas y git diff --check. Se amplían las verificaciones de enlaces HTTP/HTTPS, escape de texto y protocolos no permitidos, y la revisión de la ficha en 320, 390 y 768 píxeles. Las capturas de escritorio y móvil usan datos ficticios. El detalle está en [Validación institucional](VALIDACION_INSTITUCION.md).

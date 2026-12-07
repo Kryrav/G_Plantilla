@@ -60,7 +60,8 @@ class InstitucionTest extends TestCase
         $this->get(route('institucion.edit', Institucion::first()))->assertOk()->assertSee('multipart/form-data', false)->assertSee('Logo institucional');
         $this->save(['codigo' => '  nara  '])->assertRedirect('/institucion');
         $this->assertDatabaseHas('institucion', ['codigo' => 'NARA', 'nombre' => 'Institución Piloto', 'version' => 2, 'sigla' => 'IP']);
-        $this->get('/institucion')->assertOk()->assertSee('Primera línea')->assertSee('example.test');
+        $this->get('/institucion')->assertOk()->assertSee('Primera línea')->assertSee('example.test')
+            ->assertSee('href="https://example.test"', false)->assertSee('href="https://maps.example.test/sede"', false);
         $event = DB::table('auditoria_operacion')->where('operacion', 'institucion.actualizar')->first();
         $changes = json_decode($event->datos, true);
         $this->assertSame('NaraServices', $changes['antes']['nombre']);
@@ -246,7 +247,9 @@ class InstitucionTest extends TestCase
     {
         $this->actingAs($this->user());
         $this->save(['descripcion' => '<script>alert("prueba")</script>'])->assertRedirect('/institucion');
-        $this->get('/institucion')->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee('<script>alert("prueba")</script>', false);
+        Institucion::firstOrFail()->update(['sitio_web' => 'javascript:alert(1)', 'maps_url' => 'data:text/html,<script>alert(1)</script>']);
+        $this->get('/institucion')->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee('<script>alert("prueba")</script>', false)
+            ->assertDontSee('href="javascript:', false)->assertDontSee('href="data:', false);
     }
 
     public function test_administration_does_not_create_or_edit_a_second_institution(): void

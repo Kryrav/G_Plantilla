@@ -46,6 +46,17 @@ test('guardar identidad y logo, comprobar persistencia, sustituir y retirar', as
     await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     const initialUrl = await logo.getAttribute('src');
     await page.screenshot({ path: 'storage/app/private/institucion-validada.png', fullPage: true });
+    await page.screenshot({ path: 'storage/app/private/institucion-perfil-escritorio.png' });
+    for (const width of [320, 390, 768]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect.poll(() => page.locator('#sidebar').evaluate(sidebar => Math.ceil(sidebar.getBoundingClientRect().right))).toBeLessThanOrEqual(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await expect(page.getByRole('link', { name: /Editar institución/ })).toBeInViewport();
+        if (width === 390) await page.screenshot({ path: 'storage/app/private/institucion-perfil-movil.png', fullPage: true });
+    }
+    await page.getByRole('navigation', { name: 'Información de la institución' }).getByRole('link', { name: 'Presentación' }).click();
+    await expect(page.getByRole('heading', { name: 'Acerca de la institución' })).toBeInViewport();
+    await page.setViewportSize({ width: 1440, height: 1050 });
     await editInstitution(page);
     await page.getByLabel('Seleccionar logo', { exact: true }).setInputFiles(process.env.E2E_DATABASE + '.png');
     await page.getByRole('button', { name: 'Guardar institución' }).click();

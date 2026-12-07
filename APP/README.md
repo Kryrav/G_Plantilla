@@ -123,6 +123,8 @@ La administración institucional y la carga de logo se validan según la [guía 
 
 El editor institucional presenta una cabecera tipo perfil, vista previa de nombre, eslogan y logo, accesos a las secciones de información y una barra de guardado persistente con indicador de cambios pendientes. El diseño se adapta a escritorio, tablet y móvil. Las vistas previas se aplican al sistema al guardar.
 
+La ficha de consulta comparte el estilo del editor: logo circular, estado, navegación por información y tarjetas de datos generales, contacto y presentación. Los accesos de edición por sección respetan los permisos existentes. El sitio web y la ubicación en el mapa admiten enlaces HTTP y HTTPS en otra pestaña.
+
 Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas posteriores previstas en la propuesta.
 
 ## Avisos y confirmaciones

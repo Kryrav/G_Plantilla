@@ -101,3 +101,13 @@ Seleccionar un nuevo logo desmarca su retiro; marcar el retiro limpia el archivo
 Se verifican 19 pruebas PHP institucionales con 136 aserciones y siete recorridos de navegador: guardado y ciclo del logo, archivo inválido, cancelación y navegación adaptable, acceso denegado, edición simultánea, validación visible y mensajes sin JavaScript. Las comprobaciones de ancho incluyen 320, 390 y 768 píxeles. Se revisan capturas de escritorio y móvil y pasan las compilaciones Vite y Blade. Los datos reales del sistema local no se modifican en estas pruebas.
 
 Las capturas del editor se generan en `APP/storage/app/private/institucion-editor-escritorio.png` e `institucion-editor-movil.png`, fuera de Git. Los estilos están en `APP/resources/css/institution-editor.css` y la interacción en `APP/resources/js/institution-editor.js`. Este cambio no requiere dependencias nuevas ni migraciones.
+
+## Ficha institucional con el mismo estilo del editor
+
+La consulta en `/institucion` utiliza la misma cabecera decorativa, logo circular e identidad visual del editor. Presenta nombre, eslogan, estado institucional y accesos a Información general, Contacto y ubicación y Presentación. Las tarjetas agrupan código, sigla, información legal, contacto, descripción, misión y visión.
+
+Las personas autorizadas pueden abrir el editor completo o ir directamente a una sección desde su tarjeta. Los permisos existentes también controlan el acceso a la administración de contactos. Las cuentas de solo lectura conservan la consulta sin controles de edición. El sitio web y el mapa se abren en otra pestaña únicamente para direcciones HTTP o HTTPS; los textos y los valores sin configurar mantienen su representación segura.
+
+La cabecera compartida está en `APP/resources/views/institucion/cover.blade.php` y los estilos de consulta en `APP/resources/css/institution-profile.css`. No se agregan datos, dependencias ni migraciones.
+
+Validación de la ficha: 19 pruebas PHP institucionales con 140 aserciones y cinco recorridos de navegador satisfactorios. Incluye escape de contenido, enlaces seguros, acceso de solo lectura, restricciones del operador, persistencia y ciclo del logo. Se comprobaron anchos de 320, 390 y 768 píxeles y la navegación a Presentación. Las capturas `institucion-perfil-escritorio.png` e `institucion-perfil-movil.png` se generan en `APP/storage/app/private`, con datos ficticios y fuera de Git. Pasan las compilaciones Vite y Blade, la revisión Pint del archivo de pruebas y git diff --check.

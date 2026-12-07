@@ -11,7 +11,7 @@
     <input type="hidden" name="version" value="{{ old('version', $record->version) }}">
     @error('version')<div class="notice error" role="alert">{{ $message }} <a class="text-link" href="{{ route('institucion.edit', $record) }}">Recargar formulario</a></div>@enderror
     <section class="institution-profile-card" aria-label="Logo institucional" data-logo-editor>
-        <div class="institution-cover" aria-hidden="true"><span class="cover-orbit"></span><span class="cover-orbit cover-orbit-small"></span><span class="cover-caption">UN MISMO EQUIPO. UNA MISMA IDENTIDAD.</span></div>
+        @include('institucion.cover')
         <div class="institution-profile-body">
             <div class="institution-profile-avatar logo-preview" data-logo-original-src="{{ $logoUrl }}">
                 <img data-logo-preview @if($hasLogo && !old('eliminar_logo')) src="{{ $logoUrl }}" @else hidden @endif alt="Vista previa del logo">
