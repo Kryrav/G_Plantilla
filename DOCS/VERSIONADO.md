@@ -96,3 +96,15 @@ Asunto: chore(db): guardar el volcado local de g_plantilla_app en dev_ale.
 Por solicitud expresa se incorpora al historial local de dev_ale un volcado de estructura y datos de la base configurada en APP. Incluye 29 tablas y 20 sentencias INSERT. Se documentan su fecha, tamaño, SHA-256, procedimiento de exportación y límites de la comprobación en [Volcados locales](db/volcados/README.md).
 
 La exportación usa single-transaction y no modifica la base de origen. Este respaldo no se incorpora a main ni a v1 en esta actualización.
+
+## Prioridad 1 administración institucional en dev_ale
+
+Asunto: feat(institucion): completar identidad y logo con validación y auditoría.
+
+Completa la ficha institucional, el formulario de identidad, contacto, ubicación, descripción, misión y visión, y el ciclo de carga, sustitución y retiro del logo. Una migración aditiva preserva los registros existentes y agrega los campos opcionales y la versión del formulario.
+
+La imagen se valida por tipo, extensión, dimensiones y tamaño, se vuelve a codificar y se guarda de forma privada. El guardado y la auditoría se confirman en una transacción; los fallos revierten los datos y retiran el archivo nuevo. Las versiones impiden sobrescribir cambios desde formularios obsoletos. El seeder conserva la institución existente aunque se haya cambiado su código.
+
+Añade 19 casos PHP institucionales y cinco recorridos de navegador, incluidos permisos, cancelación, persistencia, errores y dos pestañas simultáneas. La suite PHP completa pasa con 43 pruebas y 257 aserciones. Ocho recorridos de navegador y el caso adicional de edición simultánea resultaron satisfactorios. Se revisaron las capturas en escritorio y móvil y las compilaciones de recursos, vistas y rutas.
+
+El detalle de aceptación está en [Validación institucional](VALIDACION_INSTITUCION.md). La identidad real se conserva para que el usuario complete su revisión manual. El incremento pertenece a dev_ale.

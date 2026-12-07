@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        'institution_logos' => [
+            'driver' => 'local',
+            'root' => env('INSTITUTION_LOGOS_PATH', storage_path('app/private/institucion/logos')),
+            'throw' => true,
+            'report' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

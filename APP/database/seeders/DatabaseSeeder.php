@@ -17,7 +17,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
-            $org = Institucion::firstOrCreate(['codigo' => 'NARA'], ['nombre' => 'NaraServices', 'razon_social' => 'Organización de prueba', 'email' => 'contacto@example.test']);
+            $org = Institucion::orderBy('id_institucion')->first()
+                ?? Institucion::create(['codigo' => 'NARA', 'nombre' => 'NaraServices', 'razon_social' => 'Organización de prueba', 'email' => 'contacto@example.test']);
             foreach (['CENTRAL' => 'Casa matriz', 'NORTE' => 'Sucursal Norte'] as $codigo => $nombre) {
                 $branch = Sucursal::firstOrCreate(['id_institucion' => $org->getKey(), 'codigo' => $codigo], ['nombre' => $nombre, 'direccion' => 'Dirección por configurar']);
                 Terminal::firstOrCreate(['id_sucursal' => $branch->id, 'codigo' => 'T01'], ['nombre' => 'Terminal administrativa 1']);

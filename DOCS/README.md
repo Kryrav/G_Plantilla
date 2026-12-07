@@ -4,6 +4,8 @@ La [propuesta de primera entrega](propuesta_base_organizacion_seguridad_laravel.
 
 La [bitácora de versionado](VERSIONADO.md) detalla los commits iniciales y el uso de main, v1 y dev_ale.
 
+La [validación de administración institucional](VALIDACION_INSTITUCION.md) describe cómo probar la prioridad 1: identidad, contactos, logo, permisos, persistencia y auditoría.
+
 ## Referencias versionadas
 
 | Ruta | Propósito |
