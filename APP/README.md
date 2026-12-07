@@ -1,0 +1,122 @@
+# NaraServices plantilla organizacional
+
+Aplicación local de prueba de la primera entrega: organización institucional, sucursales, parámetros, acceso RBAC, navegación y auditoría. La propuesta completa está en [DOCS](../DOCS/propuesta_base_organizacion_seguridad_laravel.md).
+
+## Acceso en este equipo
+
+Abrir [la web de prueba](http://127.0.0.1:8013) y pulsar **Ingresar al sistema**.
+
+| Cuenta local | Uso | Credenciales temporales |
+| --- | --- | --- |
+| admin | Administrador de organización y seguridad | storage/app/private/acceso-admin.txt |
+| revisor | Segunda persona para aprobar parámetros protegidos | storage/app/private/acceso-revisor.txt |
+| operador | Acceso limitado a Sucursal Norte; edición de parámetros permitidos de esa sucursal | storage/app/private/acceso-operador.txt |
+
+Las contraseñas se generan aleatoriamente; el primer acceso obliga a cambiarlas. Los archivos son privados, están excluidos de Git y deben retirarse después de utilizarlos. Las cuentas son del entorno local de prueba y los seeders no incluyen contraseñas fijas.
+
+La base configurada es **g_plantilla_app**. Contiene una institución y dos sucursales de ejemplo. El SQL de diciembre no se ejecutó ni se importaron sus datos o credenciales.
+
+Si el servidor no está ejecutándose, abrir PowerShell en APP:
+
+```powershell
+php artisan serve --host=127.0.0.1 --port=8013 --no-reload
+```
+
+Los recursos ya están compilados. Para desarrollar con recarga de estilos y JavaScript, detener el servidor anterior y ejecutar:
+
+```powershell
+composer run dev
+```
+
+## Dependencias y herramientas
+
+| Herramienta | Versión instalada o requisito | Uso |
+| --- | --- | --- |
+| PHP | 8.3.14 en este equipo; requisito >= 8.3 | Ejecución |
+| Laravel | 13.45.0 | Framework y autorización nativa |
+| Laravel Fortify | 1.44.0 | Acceso, recuperación y segundo factor |
+| Livewire | 4.4.11 | Selector reactivo de sucursal |
+| MySQL | 9.1.0, InnoDB | Datos, relaciones y transacciones |
+| Node.js y npm | 22.20.0 y 11.19.0 en este equipo | Herramientas de frontend |
+| Vite y Tailwind CSS | Versiones fijadas en package-lock.json | Compilación y estilos |
+| Laravel Pint | Dependencia de desarrollo | Formato PHP |
+| PHPUnit | Dependencia de desarrollo | Pruebas de reglas y acceso |
+| Playwright | Dependencia de desarrollo | Pruebas de escritorio y móvil en Chrome |
+
+Composer y npm tienen sus archivos de bloqueo. Para replicar la instalación se usa composer install y npm ci; no se requieren paquetes de permisos adicionales. La aplicación conserva persona, rol, permisos y rol_capacidad como fuentes del acceso.
+
+## Instalación en otra copia
+
+Requiere PHP con PDO MySQL y SQLite, mbstring, openssl, curl, fileinfo, DOM/XML, ctype, filter, session, tokenizer y zip; Composer 2, Node.js compatible con Vite y un servidor MySQL activo. SQLite se usa en pruebas aisladas.
+
+Desde APP:
+
+```powershell
+composer install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Configurar DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME y DB_PASSWORD en .env según el equipo. La cuenta de base requiere permiso para crear la base o esta debe existir previamente. No utilizar el nombre de una base de otro proyecto.
+
+```powershell
+php artisan app:instalar
+npm.cmd ci
+npm.cmd run build
+php artisan app:usuario-inicial admin
+php artisan app:usuario-inicial revisor
+php artisan app:usuario-inicial operador --rol=operador-sucursal --sucursal=NORTE
+php artisan serve --host=127.0.0.1 --port=8013 --no-reload
+```
+
+app:instalar se limita al entorno local, crea la base si hace falta, genera APP_KEY solo si está vacía y ejecuta migraciones y seeders sin borrar registros. Repetir app:usuario-inicial con un usuario existente se rechaza para evitar sobrescribir cuentas.
+
+En Apache/WampServer configurar el DocumentRoot del sitio en **APP/public**. La carpeta de la aplicación, .env, DOCS y storage/app/private deben permanecer fuera del contenido servido. No se modificaron la configuración global de WampServer ni la versión de PHP del equipo.
+
+## Recorrido para probar
+
+1. Ingresar como admin y cambiar la contraseña temporal. Ver el dashboard, las sucursales, el perfil de acceso y los últimos eventos.
+2. Cambiar de sucursal en la cabecera. Administrar institución, contactos, sucursales y terminales desde Organización.
+3. Crear otro usuario y asignarle rol, sucursales, sucursal predeterminada y terminales. Debe cambiar su contraseña inicial.
+4. Crear un rol con su matriz CRUD y sus capacidades. Ambos se exigen para obtener acceso. La edición del propio rol se bloquea y el núcleo del Administrador se preserva.
+5. Ingresar como operador. Solo debe ver Sucursal Norte y sus opciones permitidas. Abrir /usuarios directamente debe devolver 403.
+6. Actualizar un parámetro permitido por sucursal; el valor institucional sigue siendo el predeterminado. Los valores false y 0 no se interpretan como ausencia.
+7. Solicitar un cambio de seguridad.sesion_minutos con motivo. Ingresar como revisor desde otro perfil de navegador, cambiar su contraseña y aprobar en Autorizaciones. El solicitante no puede autoaprobar y una ejecución repetida no aplica el cambio dos veces.
+8. Consultar la auditoría por fecha, usuario, sucursal, operación o referencia. Revisar la navegación y modificar orden, grupo o visibilidad; ocultar un enlace no modifica los permisos.
+9. Habilitar segundo factor desde Mi perfil y seguridad. Confirmar la contraseña, escanear el QR, verificar el código y guardar los códigos de recuperación.
+
+Los cambios de rol, permisos o asignaciones revocan el acceso de sesiones anteriores. Crear una sucursal asigna al administrador creador y también renueva su acceso, por lo que puede requerir volver a iniciar sesión.
+
+## Correo y recuperación
+
+El entorno utiliza **MAIL_MAILER=log**. Los mensajes de recuperación se escriben en storage/logs/laravel.log y no se envían por SMTP. Para recibir correos reales configurar el transporte y sus credenciales en .env y usar direcciones reales en los usuarios. Los enlaces registrados contienen tokens de recuperación y deben tratarse como privados.
+
+Los usuarios existentes pueden recuperar su contraseña desde el acceso. Si se pierde toda cuenta administrativa, la persona que administra el servidor puede aprovisionar otra con app:usuario-inicial usando un nombre nuevo y retirar la cuenta anterior desde Usuarios una vez recuperado el acceso.
+
+## Verificación
+
+```powershell
+composer check-platform-reqs
+composer validate --no-check-publish
+php artisan test --compact
+npm.cmd run build
+npm.cmd run test:browser
+php tools/verificar-mysql.php
+```
+
+Las pruebas PHP usan SQLite en memoria y no borran la base local. Las pruebas de navegador crean una SQLite aislada en storage/app/private y un servidor temporal en el puerto 8014; requieren Chrome instalado. Para usar Edge definir E2E_BROWSER=msedge en el entorno de PowerShell. Las capturas de portada, dashboard y móvil se guardan en esa carpeta privada.
+
+La comprobación MySQL verifica InnoDB, un parámetro protegido, su huella JSON, la idempotencia y la unicidad de parámetros institucionales. Exige las cuentas locales admin y revisor, se limita a g_plantilla_app y revierte sus cambios mediante una transacción.
+
+## Estructura y límites de esta base inicial
+
+- config/plantilla.php: catálogo de módulos, capacidades funcionales y parámetros admitidos.
+- config/recursos.php: campos y reglas de las pantallas de organización.
+- app/Services/AccesoUsuario.php y app/Policies: validación de permisos y alcance.
+- app/Http/Middleware/ValidarContexto.php: estado, versiones de acceso, sucursal y caducidad de sesión.
+- app/Services/Auditoria.php: eventos administrativos con filtrado de secretos.
+- database/migrations y database/seeders: esquema nuevo y catálogos.
+- resources/views: portada, autenticación, dashboard y pantallas administrativas.
+
+Módulos muestra el catálogo registrado en código; Navegación configura su presentación. Registrar funcionalidades ejecutables nuevas requiere desarrollo. La carga de logo, la importación automática del legado y las exportaciones de auditoría quedan para el siguiente incremento de esta entrega. El contador implementado es técnico y no emite documentos comerciales.
+
+Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas posteriores previstas en la propuesta.

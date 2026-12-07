@@ -1,0 +1,43 @@
+<?php
+
+use App\Http\Controllers\GestionController;
+use App\Http\Controllers\PanelController;
+use App\Http\Controllers\ParametrosController;
+use App\Http\Controllers\SeguridadController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'welcome')->name('home');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [PanelController::class, 'dashboard'])->name('dashboard.index');
+    Route::post('/contexto/sucursal', [PanelController::class, 'switchBranch'])->name('contexto.sucursal');
+    Route::get('/perfil', [SeguridadController::class, 'profile'])->name('perfil.edit');
+    Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit'))->middleware('password.confirm')->name('perfil.confirmar');
+    Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
+    foreach (array_keys(config('recursos')) as $module) {
+        Route::get('/'.$module, [PanelController::class, 'resource'])->defaults('module', $module)->name($module.'.index');
+        Route::get('/'.$module.'/nuevo', [PanelController::class, 'form'])->defaults('module', $module)->name($module.'.create');
+        Route::get('/'.$module.'/{id}/editar', fn (Request $request, int $id) => app(PanelController::class)->form($request, $module, $id))->whereNumber('id')->name($module.'.edit');
+        Route::post('/'.$module, [PanelController::class, 'save'])->defaults('module', $module)->name($module.'.store');
+        Route::put('/'.$module.'/{id}', fn (Request $request, int $id) => app(PanelController::class)->save($request, $module, $id))->whereNumber('id')->name($module.'.update');
+    }
+    foreach (['usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'auditoria', 'gestiones'] as $module) {
+        Route::get('/'.$module, [PanelController::class, 'listing'])->defaults('module', $module)->name($module.'.index');
+    }
+    Route::get('/usuarios/nuevo', [SeguridadController::class, 'userForm'])->name('usuarios.create');
+    Route::get('/usuarios/{id}/editar', [SeguridadController::class, 'userForm'])->whereNumber('id')->name('usuarios.edit');
+    Route::post('/usuarios', [SeguridadController::class, 'userSave'])->name('usuarios.store');
+    Route::put('/usuarios/{id}', [SeguridadController::class, 'userSave'])->whereNumber('id')->name('usuarios.update');
+    Route::get('/roles/nuevo', [SeguridadController::class, 'roleForm'])->name('roles.create');
+    Route::get('/roles/{id}/editar', [SeguridadController::class, 'roleForm'])->whereNumber('id')->name('roles.edit');
+    Route::post('/roles', [SeguridadController::class, 'roleSave'])->name('roles.store');
+    Route::put('/roles/{id}', [SeguridadController::class, 'roleSave'])->whereNumber('id')->name('roles.update');
+    Route::post('/menu/{id}', [PanelController::class, 'menu'])->whereNumber('id')->name('menu.update');
+    Route::delete('/sesiones/{id}', [PanelController::class, 'revoke'])->name('sesiones.revoke');
+    Route::get('/parametros', [ParametrosController::class, 'index'])->name('parametros.index');
+    Route::post('/parametros', [ParametrosController::class, 'save'])->name('parametros.save');
+    Route::get('/autorizaciones', [ParametrosController::class, 'approvals'])->name('autorizaciones.index');
+    Route::post('/autorizaciones/{id}', [ParametrosController::class, 'approve'])->whereNumber('id')->name('autorizaciones.approve');
+    Route::post('/gestiones', [GestionController::class, 'save'])->name('gestiones.save');
+    Route::post('/gestiones/estado', [GestionController::class, 'close'])->name('gestiones.close');
+});
