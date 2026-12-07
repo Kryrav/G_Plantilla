@@ -51,7 +51,7 @@ class ValidarContexto
         }
         $request->session()->put('ultima_actividad', now()->timestamp);
         if ($user->must_change_password && ! $request->routeIs('perfil.*', 'logout')) {
-            return redirect()->route('perfil.edit')->with('status', 'Debes cambiar tu contraseña inicial para continuar.');
+            return redirect()->route('perfil.edit')->with('status', 'Debes cambiar tu contraseña inicial para continuar.')->with('status_type', 'warning');
         }
 
         return $next($request);

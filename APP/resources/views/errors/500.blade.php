@@ -1,0 +1,1 @@
+@extends('errors.notification', ['errorCode' => '500', 'errorTitle' => 'No se pudo completar', 'errorType' => 'error', 'errorMessage' => 'Ocurrió un problema en el servidor. La operación no se pudo confirmar.'])

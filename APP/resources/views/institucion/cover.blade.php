@@ -1,0 +1,1 @@
+<div class="institution-cover" aria-hidden="true"><span class="cover-orbit"></span><span class="cover-orbit cover-orbit-small"></span><span class="cover-caption">UN MISMO EQUIPO. UNA MISMA IDENTIDAD.</span></div>

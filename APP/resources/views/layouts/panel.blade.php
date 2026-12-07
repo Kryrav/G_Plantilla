@@ -8,7 +8,7 @@
 <body class="panel-body">
     <aside class="sidebar" id="sidebar">
         <a href="{{ route('dashboard.index') }}" class="brand"><span class="brand-mark">N</span><span>Nara<span class="brand-light">Services</span></span></a>
-        <div class="workspace"><span class="workspace-icon">{{ mb_substr($institution?->nombre ?? 'N', 0, 1) }}</span><div><strong>{{ $institution?->nombre }}</strong><small>Espacio institucional</small></div><span class="workspace-dot"></span></div>
+        <div class="workspace"><x-institution-logo :institution="$institution" class="workspace-logo" /><div class="workspace-name"><strong>{{ $institution?->nombre }}</strong><small>Espacio institucional</small></div><span class="workspace-dot"></span></div>
         <nav aria-label="Menú principal">
             @foreach($navigation as $group)
                 <p class="nav-label">{{ $group['titulo'] }}</p>

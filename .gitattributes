@@ -1,0 +1,2 @@
+# Conservar los bytes de los volcados para mantener su SHA-256 entre equipos.
+DOCS/db/volcados/*.sql -text

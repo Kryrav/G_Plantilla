@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GestionController;
+use App\Http\Controllers\InstitucionController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
 use App\Http\Controllers\SeguridadController;
@@ -14,7 +15,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/perfil', [SeguridadController::class, 'profile'])->name('perfil.edit');
     Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit'))->middleware('password.confirm')->name('perfil.confirmar');
     Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
+    Route::get('/institucion', [InstitucionController::class, 'index'])->name('institucion.index');
+    Route::get('/institucion/logo', [InstitucionController::class, 'logo'])->name('institucion.logo');
+    Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
+    Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
     foreach (array_keys(config('recursos')) as $module) {
+        if ($module === 'institucion') {
+            continue;
+        }
         Route::get('/'.$module, [PanelController::class, 'resource'])->defaults('module', $module)->name($module.'.index');
         Route::get('/'.$module.'/nuevo', [PanelController::class, 'form'])->defaults('module', $module)->name($module.'.create');
         Route::get('/'.$module.'/{id}/editar', fn (Request $request, int $id) => app(PanelController::class)->form($request, $module, $id))->whereNumber('id')->name($module.'.edit');

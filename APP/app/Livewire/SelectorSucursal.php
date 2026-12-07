@@ -20,6 +20,8 @@ class SelectorSucursal extends Component
         abort_unless(auth()->check() && ctype_digit($value) && app(AccesoUsuario::class)->pertenece(auth()->user(), (int) $value), 403);
         session(['sucursal_id' => (int) $value]);
         app(Auditoria::class)->registrar('contexto.cambiar_sucursal', 'sucursal:'.$value, [], (int) $value);
+        session()->flash('status', 'Sucursal activa actualizada.');
+        session()->flash('status_type', 'info');
 
         return $this->redirectRoute('dashboard.index');
     }

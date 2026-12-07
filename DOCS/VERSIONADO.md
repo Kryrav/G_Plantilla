@@ -87,4 +87,58 @@ Cada commit debe indicar el cambio concreto en el asunto y explicar en el cuerpo
 3. Las verificaciones realizadas y sus límites.
 4. La migración o configuración adicional, si el cambio la requiere.
 
-Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuarios se mantienen fuera del historial. Las migraciones y los seeders sin contraseñas fijas son la fuente reproducible de la estructura inicial.
+Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuarios se mantienen fuera del historial general del proyecto, salvo respaldos locales solicitados expresamente. Las migraciones y los seeders sin contraseñas fijas son la fuente reproducible de la estructura inicial.
+
+## Respaldo local posterior en dev_ale
+
+Asunto: chore(db): guardar el volcado local de g_plantilla_app en dev_ale.
+
+Por solicitud expresa se incorpora al historial local de dev_ale un volcado de estructura y datos de la base configurada en APP. Incluye 29 tablas y 20 sentencias INSERT. Se documentan su fecha, tamaño, SHA-256, procedimiento de exportación y límites de la comprobación en [Volcados locales](db/volcados/README.md).
+
+La exportación usa single-transaction y no modifica la base de origen. Este respaldo no se incorpora a main ni a v1 en esta actualización.
+
+## Prioridad 1 administración institucional en dev_ale
+
+Asunto: feat(institucion): completar identidad y logo con validación y auditoría.
+
+Completa la ficha institucional, el formulario de identidad, contacto, ubicación, descripción, misión y visión, y el ciclo de carga, sustitución y retiro del logo. Una migración aditiva preserva los registros existentes y agrega los campos opcionales y la versión del formulario.
+
+La imagen se valida por tipo, extensión, dimensiones y tamaño, se vuelve a codificar y se guarda de forma privada. El guardado y la auditoría se confirman en una transacción; los fallos revierten los datos y retiran el archivo nuevo. Las versiones impiden sobrescribir cambios desde formularios obsoletos. El seeder conserva la institución existente aunque se haya cambiado su código.
+
+Añade 19 casos PHP institucionales y cinco recorridos de navegador, incluidos permisos, cancelación, persistencia, errores y dos pestañas simultáneas. La suite PHP completa pasa con 43 pruebas y 257 aserciones. Ocho recorridos de navegador y el caso adicional de edición simultánea resultaron satisfactorios. Se revisaron las capturas en escritorio y móvil y las compilaciones de recursos, vistas y rutas.
+
+El detalle de aceptación está en [Validación institucional](VALIDACION_INSTITUCION.md). La identidad real se conserva para que el usuario complete su revisión manual. El incremento pertenece a dev_ale.
+
+## Notificaciones globales y confirmaciones en dev_ale
+
+Asunto: feat(ui): integrar SweetAlert2 para avisos y acciones sensibles.
+
+Sustituye los mensajes de éxito por toasts arriba a la derecha e incorpora avisos informativos para solicitudes protegidas y cambios de sucursal. Centraliza el estilo, la cola de mensajes, la deduplicación, el cierre accesible y las confirmaciones de acciones sensibles. Los mensajes se tratan como texto y las validaciones e instrucciones obligatorias permanecen visibles.
+
+Añade confirmaciones para desactivaciones, restricción de usuarios, edición de permisos, revocación de sesiones, cambios de estado de gestiones, aprobación o rechazo, retiro del logo y desactivación del segundo factor. Conserva el botón elegido al enviar, evita envíos repetidos durante la confirmación y mantiene las comprobaciones de permisos, alcance y auditoría del servidor.
+
+Integra errores operativos de Livewire 4 y Axios, y páginas seguras para HTTP 403, 419 y 500. Los errores 422 siguen en los formularios y no se reintentan peticiones fallidas. Corrige la revocación de la sesión propia para cerrar la autenticación e invalidar la sesión antes de redirigir al acceso.
+
+Fija SweetAlert2 11.26.26 en package.json y su lockfile. No modifica el esquema ni requiere migraciones. Para otros entornos se ejecutan npm ci y npm run build. La guía de integración y revisión está en [Notificaciones y confirmaciones](NOTIFICACIONES.md).
+
+La validación incluye 51 pruebas PHP con 300 aserciones y 17 recorridos de navegador, ocho de ellos dedicados a notificaciones. Las pruebas usan bases SQLite aisladas y cuentas sintéticas. La suite de navegación espera la carga de JavaScript y la redirección del selector de sucursal antes de interactuar, evitando carreras entre navegaciones. También se revisan Pint, compilación Vite, compilación de vistas y capturas en escritorio y móvil.
+
+## Editor institucional tipo perfil en dev_ale
+
+Asunto: feat(institucion): rediseñar el editor como perfil institucional.
+
+Reorganiza el formulario con una cabecera decorativa, logo circular editable y vista previa del nombre y eslogan, inspirados en la edición de perfiles de redes sociales. Se conservan los colores de la plantilla. La navegación por Identidad, Contacto y ubicación y Presentación se muestra a la izquierda en escritorio y sobre los campos en móvil. La barra inferior permanece accesible e indica cambios pendientes.
+
+Separa estilos e interacción del editor en archivos propios. Restaura el estado del aviso al recuperar los valores iniciales y coordina la selección y el retiro del logo para evitar acciones contradictorias. El guardado sigue siendo explícito y conserva las rutas, campos, versión del formulario, errores, permisos y confirmación de retiro existentes. No requiere paquetes adicionales ni cambios de base de datos.
+
+Amplía los recorridos institucionales existentes para comprobar la vista previa, el indicador de cambios, los estados del logo, el seguimiento de secciones y anchos de 320, 390 y 768 píxeles. Validación: 19 pruebas PHP institucionales con 136 aserciones; siete recorridos de navegador afectados; compilaciones Vite y Blade; revisión visual en escritorio y móvil; git diff --check. Las pruebas utilizan bases y archivos aislados. El detalle de revisión está en [Validación institucional](VALIDACION_INSTITUCION.md).
+
+## Ficha institucional tipo perfil en dev_ale
+
+Asunto: feat(institucion): unificar ficha y editor con diseño de perfil.
+
+Actualiza `/institucion` con cabecera compartida, logo circular, nombre, eslogan y estado, navegación hacia la información general, contacto y presentación, y tarjetas para los datos legales, descripción, misión y visión. Añade accesos de edición por sección y conserva su autorización en Laravel y la del acceso a contactos. Los enlaces del sitio web y mapa admiten únicamente HTTP y HTTPS, con apertura en otra pestaña.
+
+Extrae la cabecera decorativa a una vista parcial usada por consulta y edición, y separa los estilos de consulta en institution-profile.css. Conserva los datos, formularios, rutas y reglas del servidor. No requiere paquetes nuevos ni migraciones.
+
+Validación: 19 pruebas PHP institucionales con 140 aserciones, cinco recorridos de navegador, compilaciones Vite y Blade, revisión Pint de las pruebas y git diff --check. Se amplían las verificaciones de enlaces HTTP/HTTPS, escape de texto y protocolos no permitidos, y la revisión de la ficha en 320, 390 y 768 píxeles. Las capturas de escritorio y móvil usan datos ficticios. El detalle está en [Validación institucional](VALIDACION_INSTITUCION.md).

@@ -9,6 +9,7 @@ use App\Models\Sucursal;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -116,7 +117,7 @@ class PanelController extends Controller
             app(Auditoria::class)->registrar($module.($id ? '.actualizar' : '.crear'), $record->getTable().':'.$record->getKey(), ['antes' => $before, 'despues' => $record->toArray()], $module === 'sucursales' ? $record->getKey() : $record->id_sucursal);
         });
 
-        return redirect()->route($module.'.index')->with('status', 'Cambios guardados correctamente.');
+        return redirect()->route($module.'.index')->with('status', 'Cambios guardados correctamente.')->with('status_type', 'success');
     }
 
     public function listing(Request $request, string $module)
@@ -192,8 +193,15 @@ class PanelController extends Controller
             DB::table('sessions')->where('id', $id)->delete();
             app(Auditoria::class)->registrar('sesion.revocar', 'persona:'.$session->user_id);
         });
+        if ($id === $request->session()->getId()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        return back()->with('status', 'Sesión revocada.');
+            return redirect()->route('login')->with('status', 'Tu sesión se cerró correctamente.')->with('status_type', 'success');
+        }
+
+        return back()->with('status', 'Sesión revocada.')->with('status_type', 'success');
     }
 
     public function menu(Request $request, int $id)
@@ -212,6 +220,6 @@ class PanelController extends Controller
             app(Auditoria::class)->registrar('menu.actualizar', 'menu_item:'.$record->getKey(), ['antes' => $before, 'despues' => $record->toArray()]);
         });
 
-        return back()->with('status', 'Navegación actualizada.');
+        return back()->with('status', 'Navegación actualizada.')->with('status_type', 'success');
     }
 }

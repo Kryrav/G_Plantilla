@@ -1,0 +1,1 @@
+@extends('errors.notification', ['errorCode' => '419', 'errorTitle' => 'La sesión ha vencido', 'errorType' => 'warning', 'errorMessage' => 'Recarga la página o vuelve a ingresar antes de continuar.'])

@@ -16,7 +16,7 @@
     @else
         <div class="notice">Segundo factor activo.</div>
         <details><summary>Ver códigos de recuperación</summary><p class="muted small">Guárdalos en un lugar privado. Cada código puede usarse una vez.</p><pre>{{ implode("\n", $record->recoveryCodes()) }}</pre></details>
-        <form method="POST" action="{{ url('/user/two-factor-authentication') }}">@csrf @method('DELETE')<button class="button secondary">Desactivar segundo factor</button></form>
+        <form method="POST" action="{{ url('/user/two-factor-authentication') }}" data-confirm-title="¿Desactivar el segundo factor?" data-confirm-message="Tu cuenta dejará de solicitar el código de la aplicación autenticadora al iniciar sesión." data-confirm-button="Desactivar segundo factor">@csrf @method('DELETE')<button class="button secondary">Desactivar segundo factor</button></form>
     @endif
 </section>
 @endunless

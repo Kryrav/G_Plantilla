@@ -75,7 +75,7 @@ En Apache/WampServer configurar el DocumentRoot del sitio en **APP/public**. La 
 ## Recorrido para probar
 
 1. Ingresar como admin y cambiar la contraseña temporal. Ver el dashboard, las sucursales, el perfil de acceso y los últimos eventos.
-2. Cambiar de sucursal en la cabecera. Administrar institución, contactos, sucursales y terminales desde Organización.
+2. Cambiar de sucursal en la cabecera. Administrar institución, contactos, sucursales y terminales desde Organización. La ficha institucional permite editar identidad, contacto, descripción, misión y visión, y cargar, sustituir o retirar el logo.
 3. Crear otro usuario y asignarle rol, sucursales, sucursal predeterminada y terminales. Debe cambiar su contraseña inicial.
 4. Crear un rol con su matriz CRUD y sus capacidades. Ambos se exigen para obtener acceso. La edición del propio rol se bloquea y el núcleo del Administrador se preserva.
 5. Ingresar como operador. Solo debe ver Sucursal Norte y sus opciones permitidas. Abrir /usuarios directamente debe devolver 403.
@@ -117,6 +117,18 @@ La comprobación MySQL verifica InnoDB, un parámetro protegido, su huella JSON,
 - database/migrations y database/seeders: esquema nuevo y catálogos.
 - resources/views: portada, autenticación, dashboard y pantallas administrativas.
 
-Módulos muestra el catálogo registrado en código; Navegación configura su presentación. Registrar funcionalidades ejecutables nuevas requiere desarrollo. La carga de logo, la importación automática del legado y las exportaciones de auditoría quedan para el siguiente incremento de esta entrega. El contador implementado es técnico y no emite documentos comerciales.
+Módulos muestra el catálogo registrado en código; Navegación configura su presentación. Registrar funcionalidades ejecutables nuevas requiere desarrollo. La importación automática del legado y las exportaciones de auditoría quedan para los siguientes incrementos de esta entrega. El contador implementado es técnico y no emite documentos comerciales.
+
+La administración institucional y la carga de logo se validan según la [guía de prioridad 1](../DOCS/VALIDACION_INSTITUCION.md). El logo admite PNG, JPG o WEBP de hasta 2 MB, entre 32 y 2000 píxeles por lado. Se almacena de forma privada y no requiere crear enlaces de almacenamiento público. Las ediciones simultáneas se detectan para evitar sobrescribir cambios recientes.
+
+El editor institucional presenta una cabecera tipo perfil, vista previa de nombre, eslogan y logo, accesos a las secciones de información y una barra de guardado persistente con indicador de cambios pendientes. El diseño se adapta a escritorio, tablet y móvil. Las vistas previas se aplican al sistema al guardar.
+
+La ficha de consulta comparte el estilo del editor: logo circular, estado, navegación por información y tarjetas de datos generales, contacto y presentación. Los accesos de edición por sección respetan los permisos existentes. El sitio web y la ubicación en el mapa admiten enlaces HTTP y HTTPS en otra pestaña.
 
 Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas posteriores previstas en la propuesta.
+
+## Avisos y confirmaciones
+
+SweetAlert2 se integra mediante npm y Vite para todas las pantallas. Los guardados correctos muestran un toast arriba a la derecha durante cuatro segundos. Las acciones sensibles solicitan confirmación central; los errores de validación y las instrucciones obligatorias permanecen en el formulario. Los fallos de sesión, permisos, red o servidor de Axios y Livewire muestran mensajes seguros.
+
+La [guía de notificaciones](../DOCS/NOTIFICACIONES.md) detalla los casos, cómo añadir avisos a próximos módulos y la revisión manual. Después de actualizar dependencias ejecutar `npm.cmd ci` y `npm.cmd run build`. Este incremento no requiere migraciones.
