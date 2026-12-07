@@ -1,0 +1,90 @@
+# Versionado inicial y ramas de trabajo
+
+Fecha: 7 de diciembre de 2026. Repositorio: Kryrav/G_Plantilla. La aplicación ejecutable se encuentra en APP.
+
+## Distribución de ramas
+
+| Rama | Propósito | Punto inicial |
+| --- | --- | --- |
+| main | Versión principal integrada del proyecto | Primera base funcional y documentación de esta entrega |
+| v1 | Referencia de la versión inicial del sistema | Mismo commit de main al crear la rama |
+| dev_ale | Actualizaciones particulares de Ale | Última versión de main al crear la rama |
+
+Las tres ramas comparten inicialmente el commit que incorpora esta bitácora. El detalle de identificación se consulta con git log o con las referencias remotas. No se genera un commit vacío para crear las ramas: crear una rama conserva el historial y los cambios ya guardados.
+
+v1 conserva la referencia inicial. El trabajo posterior se realiza en dev_ale; su integración en main requiere revisar las diferencias y ejecutar las comprobaciones apropiadas al cambio.
+
+## Commits de la versión inicial
+
+### 702eff7 documentación de arquitectura y referencias
+
+Asunto: docs(arquitectura): delimitar la primera entrega institucional y de seguridad.
+
+Define el alcance de organización institucional, sucursales, parámetros, identidad, seguridad RBAC, navegación y auditoría. Documenta la adaptación de Fortify, Policies y Gates a persona, rol, permisos y rol_capacidad, además de las relaciones, restricciones y criterios de aceptación del esquema nuevo.
+
+Incluye los diagramas y los modelos PHP y frontend aportados como referencias. Añade una copia de las 50 tablas del SQL de diciembre sin registros, procedimientos, triggers ni definidores de cuentas MySQL. El código de referencia no forma parte de la ejecución ni de la compilación de APP.
+
+Añade reglas para conservar localmente el volcado con usuarios y hashes, el instalador legado con datos, los archivos de sesión, las credenciales locales, las dependencias descargadas, las cachés y el ZIP duplicado. Las referencias heredadas mantienen su formato original; las comprobaciones de espacios de este commit se aplican a la documentación y estructura nuevas.
+
+### fb5fe62 aplicación Laravel de la primera entrega
+
+Asunto: feat(app): implementar la base Laravel 13 de organización y seguridad RBAC.
+
+Incorpora APP con Laravel 13, Fortify, Livewire, Tailwind y Vite, y fija las dependencias en los archivos de bloqueo de Composer y npm. Añade instalación local, creación de la base aislada y aprovisionamiento con contraseñas aleatorias y cambio inicial obligatorio.
+
+Implementa institución, contactos, sucursales, terminales y asignaciones. Integra autenticación, recuperación, segundo factor, confirmación de información sensible, permisos CRUD, capacidades, alcances y revocación de sesiones. Incluye parámetros tipados, períodos administrativos, contador técnico, aprobación por otra persona y auditoría filtrada.
+
+Añade la portada, el dashboard adaptable a móvil y las pantallas del menú administrativo. Documenta la instalación, las cuentas locales y el transporte de correo en modo log. La carga de logo y la importación automática del legado quedan como incrementos pendientes; las funcionalidades comerciales pertenecen a entregas posteriores.
+
+### 80f3a64 pruebas y herramientas de verificación
+
+Asunto: test(app): cubrir RBAC, parámetros protegidos y navegación de la primera entrega.
+
+Incorpora 24 pruebas PHP de autenticación, estados, recuperación, segundo factor, confirmación para ver códigos de recuperación, permisos, alcances, asignaciones, revocación, parámetros, aprobaciones, auditoría, menú, roles y contador técnico.
+
+Añade cuatro pruebas Playwright de portada, dashboard, cambio de sucursal, navegación, restricciones del operador, primer acceso y menú móvil. Sus fixtures utilizan SQLite aislada y un servidor temporal en el puerto 8014, sin modificar la base de la aplicación.
+
+Incluye un ejecutor de navegador compatible con Windows y una comprobación sobre MySQL que valida InnoDB, unicidad de parámetros, huella JSON, aprobación e idempotencia. Esta última se limita a la base local g_plantilla_app y revierte sus cambios.
+
+### Documentación de versionado
+
+Asunto: docs(versionado): registrar la versión inicial y el flujo main v1 dev_ale.
+
+Este commit incorpora la presente bitácora y sus enlaces desde la documentación general. Explica el propósito de las ramas, detalla los tres commits anteriores y establece cómo mantener dev_ale actualizada con main. Su hash se obtiene del historial para evitar que el documento dependa de su propio identificador.
+
+## Validación de la base guardada
+
+La implementación se verificó antes de este versionado mediante 24 pruebas PHP y cuatro pruebas de navegador satisfactorias. Se comprobó adicionalmente el control de confirmación para mostrar códigos de recuperación. También pasaron compilación Vite, validación de Composer, requisitos de plataforma, revisión Pint y compilación de vistas y rutas.
+
+La comprobación local de MySQL confirmó 29 tablas InnoDB, la aprobación administrativa, la representación JSON, la idempotencia y la unicidad de parámetros institucionales. Sus modificaciones se revirtieron. La aplicación de prueba respondió HTTP 200.
+
+Los comandos para reproducir las verificaciones y sus requisitos están en [APP/README.md](../APP/README.md). Los resultados corresponden a la base inicial, no sustituyen la validación de cambios futuros.
+
+## Actualizar dev_ale con main
+
+Ejecutar desde la raíz del repositorio con los cambios propios guardados:
+
+```powershell
+git fetch origin
+git switch dev_ale
+git merge origin/main
+```
+
+Si aparecen conflictos, resolverlos, ejecutar las comprobaciones afectadas y documentar la resolución en el commit de integración. Se conserva el historial compartido, sin reescribir commits publicados.
+
+Para publicar las actualizaciones particulares:
+
+```powershell
+git push origin dev_ale
+```
+
+## Contenido de los próximos commits
+
+Cada commit debe indicar el cambio concreto en el asunto y explicar en el cuerpo:
+
+1. El problema o necesidad que atiende.
+2. Los cambios de comportamiento, datos o configuración.
+3. Las verificaciones realizadas y sus límites.
+4. La migración o configuración adicional, si el cambio la requiere.
+
+Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuarios se mantienen fuera del historial. Las migraciones y los seeders sin contraseñas fijas son la fuente reproducible de la estructura inicial.

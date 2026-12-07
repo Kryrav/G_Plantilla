@@ -2,6 +2,8 @@
 
 La [propuesta de primera entrega](propuesta_base_organizacion_seguridad_laravel.md) define organización institucional, sucursales, parámetros, seguridad RBAC, navegación y auditoría. La aplicación ejecutable se encuentra en [APP](../APP/README.md).
 
+La [bitácora de versionado](VERSIONADO.md) detalla los commits iniciales y el uso de main, v1 y dev_ale.
+
 ## Referencias versionadas
 
 | Ruta | Propósito |
