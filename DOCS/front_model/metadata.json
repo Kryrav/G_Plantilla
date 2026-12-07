@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Comercio — 3 Modelos de Tienda en Línea",
+  "description": "Tres modelos modernos e interactivos de tiendas en línea para computadoras, abarrotes y ferretería con carruseles, catálogo interactivo y paletas equilibradas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

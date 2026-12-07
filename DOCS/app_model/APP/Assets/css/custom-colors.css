@@ -1,0 +1,282 @@
+/* ==========================================================================
+   custom-colors.css — PALETA Y TOKENS DEL SISTEMA (v3.0)
+   --------------------------------------------------------------------------
+   Este archivo es la ÚNICA fuente de la identidad visual.
+   Ningún otro CSS debe escribir un hex de marca: debe usar var(--...).
+
+   ARQUITECTURA EN 3 CAPAS
+     Capa 1 → PRIMITIVAS   : colores puros, sin semántica (#428bca)
+     Capa 2 → SEMÁNTICAS   : significado de marca (--color-primary)
+     Capa 3 → COMPONENTES  : tokens específicos del panel admin
+
+   CÓMO SE USA
+     1. Edita los valores SOLO aquí.
+     2. Para cambiar el color de marca, edita --blue-500 en Capa 1.
+     3. Todo el sistema (panel, home, login) se actualiza al recargar.
+
+   CONVENCIONES
+     --color-*  → color semántico de marca
+     --bg-*     → superficies y fondos
+     --text-*   → texto sobre fondo oscuro
+     --*-light  → texto/borde sobre fondo claro
+     --border-* → bordes
+     --panel-*  → tokens exclusivos del panel admin (Capa 3)
+   ========================================================================== */
+
+:root {
+
+  /* ==========================================================================
+     CAPA 1 — PRIMITIVAS
+     Colores puros, sin semántica. Si cambias la marca, cambias AQUÍ.
+     ========================================================================== */
+
+  /* --- Azul institucional (marca) -------------------------------------- */
+  --blue-50:   #f0f7ff;
+  --blue-100:  #dbeafe;
+  --blue-300:  #5fa3e0;
+  --blue-500:  #428bca;  /* ← Color de marca principal */
+  --blue-700:  #2d6ca2;
+  --blue-900:  #1a3b5d;
+
+  /* --- Estados --------------------------------------------------------- */
+  --green-500:   #28a745;
+  --green-700:   #1e7e34;
+  --yellow-500:  #ffc107;
+  --yellow-700:  #d39e00;
+  --red-500:     #dc3545;
+  --red-700:     #b02a37;
+  --cyan-500:    #17a2b8;
+  --cyan-700:    #117a8b;
+
+    /* --- RGB para transparencias de estados ------------------------------ */
+  --green-500-rgb:  40, 167, 69;
+  --yellow-500-rgb: 255, 193, 7;
+  --red-500-rgb:    220, 53, 69;
+  --cyan-500-rgb:   23, 162, 184;
+
+  /* --- Neutros (escala gris) ------------------------------------------- */
+  --gray-50:   #f8fafc;
+  --gray-100:  #f1f5f9;
+  --gray-200:  #e2e8f0;
+  --gray-300:  #cbd5e1;
+  --gray-400:  #94a3b8;
+  --gray-500:  #64748b;
+  --gray-600:  #475569;
+  --gray-700:  #334155;
+  --gray-800:  #1e293b;
+  --gray-900:  #0f172a;
+
+  /* --- RGB para transparencias -----------------------------------------
+     rgba() NO acepta un var() que traiga un hex. Por eso guardamos cada
+     color de marca también como triplete "R, G, B":
+
+        background: rgba(var(--blue-500-rgb), .70);
+
+     REGLA: si cambias un hex, actualiza su triplete en el mismo momento. */
+  --blue-500-rgb:  66, 139, 202;
+  --blue-700-rgb:  45, 108, 162;
+  --blue-300-rgb:  95, 163, 224;
+  --white-rgb:     255, 255, 255;
+  --black-rgb:     0, 0, 0;
+
+  /* --- Blancos y negros con alfa (para fondos oscuros) ----------------- */
+  --white-a06:  rgba(var(--white-rgb), 0.06);
+  --white-a12:  rgba(var(--white-rgb), 0.12);
+  --white-a18:  rgba(var(--white-rgb), 0.18);
+  --white-a72:  rgba(var(--white-rgb), 0.72);
+  --white-a86:  rgba(var(--white-rgb), 0.86);
+  --white-a92:  rgba(var(--white-rgb), 0.92);
+  --black-a34:  rgba(var(--black-rgb), 0.34);
+  --black-a55:  rgba(var(--black-rgb), 0.55);
+  --black-a72:  rgba(var(--black-rgb), 0.72);
+
+  /* --- Bandera (tricolor institucional) -------------------------------- */
+  --flag-red:     #d52b1e;
+  --flag-yellow:  #f9e300;
+  --flag-green:   #007934;
+
+  /* ==========================================================================
+     CAPA 2 — SEMÁNTICAS DE MARCA
+     Traducen las primitivas a "significado". El template consume ESTAS.
+     ========================================================================== */
+
+  /* --- Color primario (marca) ------------------------------------------ */
+  --color-primary:        var(--blue-500);
+  --color-primary-dark:   var(--blue-700);
+  --color-primary-light:  var(--blue-300);
+  --color-primary-soft:   var(--blue-50);
+  --color-primary-border: var(--blue-500);
+  --color-primary-rgb:    var(--blue-500-rgb);
+  --color-primary-dark-rgb:  var(--blue-700-rgb);
+  --color-primary-light-rgb: var(--blue-300-rgb);
+
+  /* --- Acento (mismo azul oscuro, para hover/selecciones) -------------- */
+  --color-accent:         var(--blue-700);
+  --color-accent-dark:    var(--blue-900);
+  --color-accent-light:   var(--blue-300);
+  --color-accent-soft:    var(--blue-50);
+
+  /* --- Estados --------------------------------------------------------- */
+  --success:  var(--green-500);
+  --warning:  var(--yellow-500);
+  --danger:   var(--red-500);
+  --info:     var(--cyan-500);
+
+  /* --- Badges (roles, permisos) ---------------------------------------
+     El color real lo inyecta PHP vía style="" con --badge-color.
+     Este es el fallback si no se define. */
+  --badge-color: var(--gray-400);
+
+  /* --- Fondos y superficies (tema oscuro) ------------------------------ */
+  --bg-primary:      #1a1f26;
+  --bg-secondary:    #232b33;
+  --bg-card:         #1e252d;
+  --bg-hover:        #2a323c;
+  --bg-input:        #1a1f26;
+  --bg-canvas:       #0d1012;
+  --bg-canvas-deep:  #08090a;
+  --bg-glass:        rgba(30, 37, 45, 0.72);
+  --bg-glass-alt:    rgba(24, 30, 38, 0.86);
+  --bg-light:        #f4f7fa;
+  --bg-footer:       #1a1f26;
+
+  /* --- Bordes sobre fondo oscuro --------------------------------------- */
+  --line-subtle:  rgba(var(--white-rgb), 0.07);
+  --line-soft:    rgba(var(--white-rgb), 0.04);
+  --line-strong:  rgba(var(--white-rgb), 0.12);
+  --line-brand:   rgba(var(--blue-500-rgb), 0.45);
+
+  /* --- Encabezado (hero superpuesto) ----------------------------------- */
+  --bg-header:             rgba(var(--black-rgb), 0.72);
+  --bg-header-blur:        18px;
+  --bg-header-border:      var(--white-a18);
+  --bg-header-border-off:  rgba(var(--black-rgb), 0.15);
+  --header-scrim:          linear-gradient(180deg,
+                             rgba(var(--black-rgb), 0.55) 0%,
+                             rgba(var(--black-rgb), 0.34) 55%,
+                             rgba(var(--black-rgb), 0) 100%);
+  --header-shadow:         0 6px 22px rgba(var(--black-rgb), 0.28);
+
+  /* --- Velo sobre fotos ------------------------------------------------ */
+  --photo-veil:         0.55;
+  --photo-veil-color:   #0a1a1d;
+
+  /* --- Texto sobre fondo oscuro ---------------------------------------- */
+  --text-primary:     #e8eef0;
+  --text-secondary:   #9ab0b8;
+  --text-muted:       #6b7a85;
+  --text-dark:        #2c3e50;
+
+  /* --- Texto sobre fondo claro (login, formularios) -------------------- */
+  --text-on-light:      #1e2a3a;
+  --text-muted-light:   #6b7a90;
+
+  /* --- Texto sobre marca ----------------------------------------------- */
+  --text-brand-soft:    #dcfce7;
+  --text-brand-accent:  var(--blue-100);
+
+  /* --- Bordes generales ------------------------------------------------ */
+  --border-color:       #2d3742;
+  --border-light:       var(--gray-200);
+  --border-dark:        #3a4550;
+  --border-card:        var(--gray-200);
+  --border-card-hover:  var(--blue-500);
+
+  /* --- Sombras --------------------------------------------------------- */
+  --shadow-sm:       0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md:       0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg:       0 10px 28px rgba(0,0,0,0.5);
+  --shadow-primary:  0 6px 18px rgba(var(--blue-500-rgb), 0.22);
+  --shadow-blue:     0 4px 12px rgba(var(--blue-700-rgb), 0.20);
+  --shadow-soft:     0 2px 16px rgba(0,0,0,0.06);
+
+  /* --- Glow de marca --------------------------------------------------- */
+  --glow-brand:      0 4px 24px -2px rgba(var(--blue-300-rgb), 0.38);
+  --glow-brand-sm:   0 2px 14px -2px rgba(var(--blue-300-rgb), 0.28);
+  --glow-brand-ring: 0 0 0 2px rgba(var(--blue-300-rgb), 0.25);
+  --card-lift:       0 12px 30px -10px rgba(0, 0, 0, 0.55);
+
+  /* --- Gradientes ------------------------------------------------------ */
+  --gradient-primary: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-500) 100%);
+  --gradient-dark:    linear-gradient(135deg, #1a1f26 0%, #232b33 100%);
+  --gradient-card:    linear-gradient(180deg, #1e252d 0%, #1a1f26 100%);
+
+  /* --- Formas ---------------------------------------------------------- */
+  --radius-sm:  8px;
+  --radius-lg:  16px;
+
+  /* --- Tipografía ------------------------------------------------------ */
+  --font-display: 'Space Grotesk', 'Montserrat', sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-label:   'JetBrains Mono', ui-monospace, monospace;
+
+  /* --- Espaciado ------------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-7:  48px;
+  --space-8:  64px;
+  --space-9:  96px;
+  --space-section: clamp(40px, 7vw, 80px);
+  --space-gutter:  clamp(18px, 3.5vw, 40px);
+  --space-header:  72px;
+  --space-nav:     64px;
+
+  /* ==========================================================================
+     CAPA 3 — TOKENS DEL PANEL ADMIN
+     El panel admin tiene fondo OSCURO. Estos tokens permiten que el panel
+     consuma la paleta sin escribir hex directamente en Template_Marista_2.css.
+     ========================================================================== */
+
+  /* --- Sidebar --------------------------------------------------------- */
+  --panel-sidebar-bg:           var(--gradient-primary);
+  --panel-sidebar-text:         var(--white-a92);
+  --panel-sidebar-text-muted:   var(--white-a72);
+  --panel-sidebar-hover-bg:     var(--white-a12);
+  --panel-sidebar-active-bg:    var(--white-a18);
+  --panel-sidebar-active-border: var(--blue-300);
+  --panel-sidebar-icon:          var(--blue-100);
+  --panel-sidebar-icon-hover:    var(--white);
+
+  /* --- Header ---------------------------------------------------------- */
+  --panel-header-bg:      var(--bg-primary);
+  --panel-header-text:    var(--text-primary);
+  --panel-header-border:  var(--line-subtle);
+
+  /* --- Contenido / Cards ----------------------------------------------- */
+  --panel-content-bg:     var(--bg-canvas);
+  --panel-card-bg:        var(--bg-card);
+  --panel-card-border:    var(--line-subtle);
+  --panel-card-text:      var(--text-primary);
+  --panel-card-text-muted: var(--text-secondary);
+
+  /* --- Tablas ---------------------------------------------------------- */
+  --panel-table-bg:           var(--bg-card);
+  --panel-table-header-bg:    var(--gradient-primary);
+  --panel-table-header-text:  var(--white);
+  --panel-table-border:       var(--line-subtle);
+  --panel-table-hover:        rgba(var(--blue-500-rgb), 0.08);
+  --panel-table-text:         var(--text-primary);
+
+  /* --- Formularios ----------------------------------------------------- */
+  --panel-input-bg:       var(--bg-input);
+  --panel-input-border:   var(--border-color);
+  --panel-input-text:     var(--text-primary);
+  --panel-input-focus:    var(--blue-500);
+  --panel-label-text:     var(--text-secondary);
+
+  /* --- Modales --------------------------------------------------------- */
+  --panel-modal-bg:       var(--bg-card);
+  --panel-modal-header:   var(--gradient-primary);
+  --panel-modal-text:     var(--text-primary);
+  --panel-modal-border:   var(--line-subtle);
+
+  /* --- Dropdown -------------------------------------------------------- */
+  --panel-dropdown-bg:    var(--bg-card);
+  --panel-dropdown-hover: var(--bg-hover);
+  --panel-dropdown-text:  var(--text-primary);
+  --panel-dropdown-border: var(--line-subtle);
+}

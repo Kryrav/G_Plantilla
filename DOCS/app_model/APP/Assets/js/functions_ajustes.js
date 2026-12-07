@@ -1,0 +1,1 @@
+aj?.addEventListener("submit",async e=>{e.preventDefault();let r=await fetch(base_url+"/Ajustes/guardar",{method:"POST",body:new FormData(e.target)}),d=await r.json();swal("Ajustes",d.msg,d.status?"success":"error")});

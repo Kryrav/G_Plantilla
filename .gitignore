@@ -1,0 +1,19 @@
+/.cache/
+/APP/.env
+/APP/vendor/
+/APP/node_modules/
+/APP/public/build/
+/APP/storage/*.key
+/APP/storage/app/private/*
+/APP/storage/logs/*
+/APP/.phpunit.result.cache
+/APP/test-results/
+/APP/playwright-report/
+
+# Referencias locales que contienen usuarios, hashes o datos de sesión.
+/DOCS/db/e_01_diciembre
+/DOCS/app_model/APP/Database/install.sql
+/DOCS/ses.txt
+
+# El modelo frontend descomprimido se versiona; su ZIP duplicado queda local.
+/DOCS/front_model/*.zip

@@ -1,0 +1,12 @@
+<div class="modal fade" id="modalProveedor" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
+    <div class="modal-header headerRegister"><h5 class="modal-title" id="proveedorModalTitle">Nuevo proveedor</h5><button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button></div>
+    <form id="formProveedor" novalidate><div class="modal-body">
+      <input type="hidden" id="idProveedor" name="idProveedor" value=""><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+      <div class="row"><div class="form-group col-md-4"><label for="txtRuc">RUC <span class="text-danger">*</span></label><input class="form-control" id="txtRuc" name="txtRuc" maxlength="20" required></div><div class="form-group col-md-8"><label for="txtRazonSocial">Razón social <span class="text-danger">*</span></label><input class="form-control" id="txtRazonSocial" name="txtRazonSocial" maxlength="200" required></div></div>
+      <div class="row"><div class="form-group col-md-6"><label for="txtContacto">Nombre de contacto</label><input class="form-control" id="txtContacto" name="txtContacto" maxlength="100"></div><div class="form-group col-md-6"><label for="txtTelefono">Teléfono</label><input class="form-control" id="txtTelefono" name="txtTelefono" maxlength="20"></div></div>
+      <div class="row"><div class="form-group col-md-8"><label for="txtCorreo">Correo</label><input class="form-control" id="txtCorreo" name="txtCorreo" type="email" maxlength="100"></div><div class="form-group col-md-4"><label for="listActivo">Estado</label><select class="form-control" id="listActivo" name="listActivo"><option value="1">Activo</option><option value="0">Inactivo</option></select></div></div>
+      <div class="form-group"><label for="txtDireccion">Dirección</label><textarea class="form-control" id="txtDireccion" name="txtDireccion" rows="2"></textarea></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button><button class="btn btn-primary" id="btnSaveProveedor" type="submit"><i class="fa fa-save"></i> Guardar</button></div></form>
+  </div></div>
+</div>

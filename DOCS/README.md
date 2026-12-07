@@ -1,0 +1,18 @@
+# Documentación y referencias del proyecto
+
+La [propuesta de primera entrega](propuesta_base_organizacion_seguridad_laravel.md) define organización institucional, sucursales, parámetros, seguridad RBAC, navegación y auditoría. La aplicación ejecutable se encuentra en [APP](../APP/README.md).
+
+## Referencias versionadas
+
+| Ruta | Propósito |
+| --- | --- |
+| db/esquema_01_diciembre.sql | Estructura de las tablas del SQL de diciembre, sin registros ni credenciales |
+| db/img_db | Diagramas originales utilizados en el análisis |
+| app_model | Código del modelo PHP anterior como referencia; no es la aplicación Laravel |
+| front_model | Modelo frontend descomprimido aportado como referencia visual; no forma parte de la compilación de APP |
+
+El archivo db/e_01_diciembre y el instalador app_model/APP/Database/install.sql se conservan localmente y están excluidos de Git porque incluyen registros de usuarios y hashes de contraseñas. El archivo de reanudación de sesión ses.txt y el ZIP duplicado del modelo frontend también permanecen locales.
+
+La copia de estructura contiene únicamente sentencias CREATE TABLE. No incluye INSERT, procedimientos, triggers, instrucciones DROP ni definidores de cuentas MySQL. Es una referencia de análisis; las migraciones de APP son la fuente del esquema de la aplicación nueva.
+
+Las referencias anteriores no se ejecutan ni se importan automáticamente al instalar la plantilla.
