@@ -31,7 +31,7 @@ class InstitucionController extends Controller
         $action->ejecutar($institucion, $request->safe()->except(['version', 'logo', 'eliminar_logo']),
             (int) $request->validated('version'), $request->file('logo'), $request->boolean('eliminar_logo'));
 
-        return redirect()->route('institucion.index')->with('status', 'Los datos institucionales se guardaron correctamente.');
+        return redirect()->route('institucion.index')->with('status', 'Los datos institucionales se guardaron correctamente.')->with('status_type', 'success');
     }
 
     public function logo(LogoInstitucional $logos)

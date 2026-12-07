@@ -42,6 +42,7 @@ test('guardar identidad y logo, comprobar persistencia, sustituir y retirar', as
     await editInstitution(page);
     await page.getByLabel('Retirar el logo actual').check();
     await page.getByRole('button', { name: 'Guardar institución' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Retirar y guardar' }).click();
     await expect(page).toHaveURL(/\/institucion$/);
     await expect(page.getByRole('img', { name: 'Logo de Institución Validada', exact: true })).toHaveCount(0);
     await page.goto('/auditoria?operacion=institucion.actualizar');

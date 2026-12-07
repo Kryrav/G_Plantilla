@@ -122,3 +122,9 @@ Módulos muestra el catálogo registrado en código; Navegación configura su pr
 La administración institucional y la carga de logo se validan según la [guía de prioridad 1](../DOCS/VALIDACION_INSTITUCION.md). El logo admite PNG, JPG o WEBP de hasta 2 MB, entre 32 y 2000 píxeles por lado. Se almacena de forma privada y no requiere crear enlaces de almacenamiento público. Las ediciones simultáneas se detectan para evitar sobrescribir cambios recientes.
 
 Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas posteriores previstas en la propuesta.
+
+## Avisos y confirmaciones
+
+SweetAlert2 se integra mediante npm y Vite para todas las pantallas. Los guardados correctos muestran un toast arriba a la derecha durante cuatro segundos. Las acciones sensibles solicitan confirmación central; los errores de validación y las instrucciones obligatorias permanecen en el formulario. Los fallos de sesión, permisos, red o servidor de Axios y Livewire muestran mensajes seguros.
+
+La [guía de notificaciones](../DOCS/NOTIFICACIONES.md) detalla los casos, cómo añadir avisos a próximos módulos y la revisión manual. Después de actualizar dependencias ejecutar `npm.cmd ci` y `npm.cmd run build`. Este incremento no requiere migraciones.

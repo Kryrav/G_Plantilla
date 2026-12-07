@@ -55,7 +55,8 @@ class ParametrosController extends Controller
             app(Auditoria::class)->registrar('parametro.actualizar', 'configuracion:'.$record->getKey(), ['antes' => $before, 'despues' => $record->toArray()], $branch);
         });
 
-        return back()->with('status', $def['protected'] ? 'Solicitud registrada. Otro administrador debe aprobarla.' : 'Parámetro guardado.');
+        return back()->with('status', $def['protected'] ? 'Solicitud registrada. Otro administrador debe aprobarla.' : 'Parámetro guardado.')
+            ->with('status_type', $def['protected'] ? 'info' : 'success');
     }
 
     public function approvals(Request $request)
@@ -102,6 +103,6 @@ class ParametrosController extends Controller
             app(Auditoria::class)->registrar('autorizacion.'.$approval->estado, 'autorizacion:'.$id, ['antes' => $before, 'despues' => $record->toArray()]);
         });
 
-        return back()->with('status', 'Solicitud procesada.');
+        return back()->with('status', 'Solicitud procesada.')->with('status_type', 'success');
     }
 }

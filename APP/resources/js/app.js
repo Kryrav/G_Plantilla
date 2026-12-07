@@ -1,4 +1,5 @@
 import './bootstrap';
+import './notifications';
 
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-menu-toggle]');

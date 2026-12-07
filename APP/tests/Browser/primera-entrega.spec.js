@@ -6,6 +6,7 @@ async function login(page, username = 'admin') {
     await page.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_PASSWORD);
     await page.getByRole('button', { name: /Ingresar al sistema/ }).click();
     await expect(page).toHaveURL(username === 'inicial' ? /\/perfil$/ : /\/dashboard$/);
+    await page.waitForFunction(() => Boolean(window.appNotifications));
 }
 
 test('portada, dashboard, cambio de sucursal y navegación administrativa', async ({ page }) => {
@@ -17,9 +18,14 @@ test('portada, dashboard, cambio de sucursal y navegación administrativa', asyn
     await login(page);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Todo empieza');
     await page.screenshot({ path: 'storage/app/private/dashboard.png', fullPage: true });
-    await page.getByLabel('Sucursal activa').selectOption({ label: 'Sucursal Norte' });
+    // El selector redirige después de guardar: esperar esa navegación antes de abrir otro módulo.
+    await Promise.all([
+        page.waitForEvent('load'),
+        page.getByLabel('Sucursal activa').selectOption({ label: 'Sucursal Norte' }),
+    ]);
     await expect(page.getByLabel('Sucursal activa')).toHaveValue('2');
     await expect(page.locator('[wire\\:loading]')).not.toBeVisible();
+    await expect(page.locator('.app-toast')).toContainText('Sucursal activa actualizada.');
     for (const route of ['institucion', 'sucursales', 'terminales', 'contactos', 'usuarios', 'roles', 'modulos', 'menu', 'parametros', 'gestiones', 'sesiones', 'auditoria', 'accesos', 'autorizaciones']) {
         const response = await page.goto('/' + route);
         expect(response.status(), route).toBe(200);
@@ -52,6 +58,7 @@ test('dashboard móvil y menú desplegable sin desbordamiento horizontal', async
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page);
     await page.getByRole('button', { name: 'Abrir menú' }).click();
+    await expect(page.locator('#sidebar')).toHaveClass(/is-open/);
     await expect(page.getByRole('navigation')).toBeVisible();
     await page.getByRole('navigation').getByRole('link', { name: 'Sucursales', exact: true }).click();
     await expect(page).toHaveURL(/\/sucursales$/);

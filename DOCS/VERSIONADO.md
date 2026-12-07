@@ -108,3 +108,17 @@ La imagen se valida por tipo, extensión, dimensiones y tamaño, se vuelve a cod
 Añade 19 casos PHP institucionales y cinco recorridos de navegador, incluidos permisos, cancelación, persistencia, errores y dos pestañas simultáneas. La suite PHP completa pasa con 43 pruebas y 257 aserciones. Ocho recorridos de navegador y el caso adicional de edición simultánea resultaron satisfactorios. Se revisaron las capturas en escritorio y móvil y las compilaciones de recursos, vistas y rutas.
 
 El detalle de aceptación está en [Validación institucional](VALIDACION_INSTITUCION.md). La identidad real se conserva para que el usuario complete su revisión manual. El incremento pertenece a dev_ale.
+
+## Notificaciones globales y confirmaciones en dev_ale
+
+Asunto: feat(ui): integrar SweetAlert2 para avisos y acciones sensibles.
+
+Sustituye los mensajes de éxito por toasts arriba a la derecha e incorpora avisos informativos para solicitudes protegidas y cambios de sucursal. Centraliza el estilo, la cola de mensajes, la deduplicación, el cierre accesible y las confirmaciones de acciones sensibles. Los mensajes se tratan como texto y las validaciones e instrucciones obligatorias permanecen visibles.
+
+Añade confirmaciones para desactivaciones, restricción de usuarios, edición de permisos, revocación de sesiones, cambios de estado de gestiones, aprobación o rechazo, retiro del logo y desactivación del segundo factor. Conserva el botón elegido al enviar, evita envíos repetidos durante la confirmación y mantiene las comprobaciones de permisos, alcance y auditoría del servidor.
+
+Integra errores operativos de Livewire 4 y Axios, y páginas seguras para HTTP 403, 419 y 500. Los errores 422 siguen en los formularios y no se reintentan peticiones fallidas. Corrige la revocación de la sesión propia para cerrar la autenticación e invalidar la sesión antes de redirigir al acceso.
+
+Fija SweetAlert2 11.26.26 en package.json y su lockfile. No modifica el esquema ni requiere migraciones. Para otros entornos se ejecutan npm ci y npm run build. La guía de integración y revisión está en [Notificaciones y confirmaciones](NOTIFICACIONES.md).
+
+La validación incluye 51 pruebas PHP con 300 aserciones y 17 recorridos de navegador, ocho de ellos dedicados a notificaciones. Las pruebas usan bases SQLite aisladas y cuentas sintéticas. La suite de navegación espera la carga de JavaScript y la redirección del selector de sucursal antes de interactuar, evitando carreras entre navegaciones. También se revisan Pint, compilación Vite, compilación de vistas y capturas en escritorio y móvil.

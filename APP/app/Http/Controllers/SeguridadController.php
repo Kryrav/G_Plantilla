@@ -81,7 +81,7 @@ class SeguridadController extends Controller
             app(Auditoria::class)->registrar('usuario.'.($id ? 'actualizar' : 'crear'), 'persona:'.$user->getKey(), ['antes' => $before, 'despues' => $user->toArray(), 'sucursales' => $branches, 'terminales' => $terminals->pluck('id')->all()]);
         });
 
-        return redirect()->route('usuarios.index')->with('status', 'Usuario guardado. Se renovaron sus permisos y sesiones.');
+        return redirect()->route('usuarios.index')->with('status', 'Usuario guardado. Se renovaron sus permisos y sesiones.')->with('status_type', 'success');
     }
 
     public function roleForm(Request $request, ?int $id = null)
@@ -141,7 +141,7 @@ class SeguridadController extends Controller
             app(Auditoria::class)->registrar('rol.actualizar_permisos', 'rol:'.$role->getKey(), $data);
         });
 
-        return redirect()->route('roles.index')->with('status', 'Rol y matriz de permisos guardados.');
+        return redirect()->route('roles.index')->with('status', 'Rol y matriz de permisos guardados.')->with('status_type', 'success');
     }
 
     public function profile(Request $request)
@@ -164,6 +164,6 @@ class SeguridadController extends Controller
             app(Auditoria::class)->registrar('usuario.cambiar_password', 'persona:'.$user->getKey());
         });
 
-        return redirect()->route('dashboard.index')->with('status', 'Contraseña actualizada.');
+        return redirect()->route('dashboard.index')->with('status', 'Contraseña actualizada.')->with('status_type', 'success');
     }
 }

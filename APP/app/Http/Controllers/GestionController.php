@@ -24,7 +24,7 @@ class GestionController extends Controller
             app(Auditoria::class)->registrar('gestion.habilitar', 'gestion:'.$data['gestion'], $data);
         });
 
-        return back()->with('status', 'Gestión habilitada en las sucursales activas.');
+        return back()->with('status', 'Gestión habilitada en las sucursales activas.')->with('status_type', 'success');
     }
 
     public function close(Request $request)
@@ -39,6 +39,6 @@ class GestionController extends Controller
             app(Auditoria::class)->registrar('gestion.cambiar_estado', 'gestion:'.$data['gestion'], $data, (int) $data['id_sucursal']);
         });
 
-        return back()->with('status', 'Estado administrativo actualizado.');
+        return back()->with('status', 'Estado administrativo actualizado.')->with('status_type', 'success');
     }
 }
