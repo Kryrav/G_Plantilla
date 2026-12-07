@@ -122,3 +122,13 @@ Integra errores operativos de Livewire 4 y Axios, y páginas seguras para HTTP 4
 Fija SweetAlert2 11.26.26 en package.json y su lockfile. No modifica el esquema ni requiere migraciones. Para otros entornos se ejecutan npm ci y npm run build. La guía de integración y revisión está en [Notificaciones y confirmaciones](NOTIFICACIONES.md).
 
 La validación incluye 51 pruebas PHP con 300 aserciones y 17 recorridos de navegador, ocho de ellos dedicados a notificaciones. Las pruebas usan bases SQLite aisladas y cuentas sintéticas. La suite de navegación espera la carga de JavaScript y la redirección del selector de sucursal antes de interactuar, evitando carreras entre navegaciones. También se revisan Pint, compilación Vite, compilación de vistas y capturas en escritorio y móvil.
+
+## Editor institucional tipo perfil en dev_ale
+
+Asunto: feat(institucion): rediseñar el editor como perfil institucional.
+
+Reorganiza el formulario con una cabecera decorativa, logo circular editable y vista previa del nombre y eslogan, inspirados en la edición de perfiles de redes sociales. Se conservan los colores de la plantilla. La navegación por Identidad, Contacto y ubicación y Presentación se muestra a la izquierda en escritorio y sobre los campos en móvil. La barra inferior permanece accesible e indica cambios pendientes.
+
+Separa estilos e interacción del editor en archivos propios. Restaura el estado del aviso al recuperar los valores iniciales y coordina la selección y el retiro del logo para evitar acciones contradictorias. El guardado sigue siendo explícito y conserva las rutas, campos, versión del formulario, errores, permisos y confirmación de retiro existentes. No requiere paquetes adicionales ni cambios de base de datos.
+
+Amplía los recorridos institucionales existentes para comprobar la vista previa, el indicador de cambios, los estados del logo, el seguimiento de secciones y anchos de 320, 390 y 768 píxeles. Validación: 19 pruebas PHP institucionales con 136 aserciones; siete recorridos de navegador afectados; compilaciones Vite y Blade; revisión visual en escritorio y móvil; git diff --check. Las pruebas utilizan bases y archivos aislados. El detalle de revisión está en [Validación institucional](VALIDACION_INSTITUCION.md).

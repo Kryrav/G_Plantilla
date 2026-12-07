@@ -22,7 +22,7 @@ Abrir [Institución](http://127.0.0.1:8013/institucion) e ingresar con una cuent
 | Paso | Qué probar | Resultado esperado |
 | --- | --- | --- |
 | 1 | Consultar la ficha de la institución | Se ven nombre, código, sigla, datos de contacto, información institucional y logo o iniciales |
-| 2 | Abrir Editar institución | Aparecen identidad, contacto y ubicación, descripción, misión, visión y logo |
+| 2 | Abrir Editar institución | Aparece una cabecera tipo perfil con logo, nombre, accesos a Identidad, Contacto y ubicación y Presentación, y una barra de guardado persistente |
 | 3 | Cambiar nombre, razón social, contacto y presentación; guardar | Se confirma el guardado y los datos aparecen en la ficha |
 | 4 | Recargar la página y abrir el dashboard | Los datos persisten; el nombre y el logo se reflejan en el espacio institucional del menú |
 | 5 | Seleccionar un PNG, JPG o WEBP válido | Se ve la previsualización; aún no cambia el logo guardado |
@@ -33,7 +33,7 @@ Abrir [Institución](http://127.0.0.1:8013/institucion) e ingresar con una cuent
 | 10 | Cambiar datos y seleccionar un logo, luego Cancelar | No se guardan los cambios ni el archivo seleccionado |
 | 11 | Dejar vacío el nombre o ingresar un correo o URL inválidos | Se muestran errores y los datos anteriores permanecen intactos |
 | 12 | Intentar cargar SVG, un archivo de texto, una imagen mayor a 2 MB o con dimensiones fuera del rango | El servidor rechaza el archivo sin modificar datos ni dejar archivos guardados |
-| 13 | Cargar y retirar el logo en una misma solicitud | Se rechaza la combinación y se pide elegir una acción |
+| 13 | Enviar manualmente una solicitud que cargue y retire el logo a la vez | El servidor rechaza la combinación; la interfaz con JavaScript evita seleccionar ambas acciones |
 | 14 | Abrir el formulario en dos pestañas y guardar primero desde una | El formulario antiguo de la otra pestaña no puede sobrescribir el cambio; exige recargar |
 | 15 | Ingresar como operador y abrir /institucion o intentar actualizar por URL | Se deniega el acceso con 403 |
 | 16 | Consultar con un rol que tenga solo lectura institucional | Puede consultar, pero no editar ni cargar archivos |
@@ -89,3 +89,15 @@ La prioridad se acepta cuando los recorridos de guardado, persistencia, logo, ca
 | Base local | Migración aditiva aplicada correctamente, sin reinicializar los registros |
 
 La cuenta, los datos y los archivos usados en los recorridos automáticos son de prueba. La aceptación de la identidad visual y del contenido real de la institución se realiza con el recorrido manual anterior.
+
+## Actualización visual del editor institucional
+
+El formulario adopta una presentación inspirada en los editores de perfiles de redes sociales: cabecera decorativa, logo circular con botón Cambiar logo, nombre y eslogan con vista previa, y tarjetas de información. Mantiene los colores del sistema. La cabecera es decorativa; la imagen que se administra sigue siendo el logo institucional.
+
+En escritorio, los accesos a secciones aparecen a la izquierda; en móvil pasan a una fila sobre los campos. El acceso activo sigue la posición de lectura. La barra inferior mantiene disponibles Cancelar y Guardar institución e indica si existen cambios sin guardar. Restaurar los valores iniciales elimina el aviso de cambios pendientes. La vista previa no guarda información automáticamente.
+
+Seleccionar un nuevo logo desmarca su retiro; marcar el retiro limpia el archivo seleccionado y muestra las iniciales. Desmarcarlo restaura la vista del logo guardado. Los errores del servidor, la versión de edición, la confirmación SweetAlert2 de retiro y las comprobaciones de autorización se conservan.
+
+Se verifican 19 pruebas PHP institucionales con 136 aserciones y siete recorridos de navegador: guardado y ciclo del logo, archivo inválido, cancelación y navegación adaptable, acceso denegado, edición simultánea, validación visible y mensajes sin JavaScript. Las comprobaciones de ancho incluyen 320, 390 y 768 píxeles. Se revisan capturas de escritorio y móvil y pasan las compilaciones Vite y Blade. Los datos reales del sistema local no se modifican en estas pruebas.
+
+Las capturas del editor se generan en `APP/storage/app/private/institucion-editor-escritorio.png` e `institucion-editor-movil.png`, fuera de Git. Los estilos están en `APP/resources/css/institution-editor.css` y la interacción en `APP/resources/js/institution-editor.js`. Este cambio no requiere dependencias nuevas ni migraciones.

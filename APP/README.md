@@ -121,6 +121,8 @@ Módulos muestra el catálogo registrado en código; Navegación configura su pr
 
 La administración institucional y la carga de logo se validan según la [guía de prioridad 1](../DOCS/VALIDACION_INSTITUCION.md). El logo admite PNG, JPG o WEBP de hasta 2 MB, entre 32 y 2000 píxeles por lado. Se almacena de forma privada y no requiere crear enlaces de almacenamiento público. Las ediciones simultáneas se detectan para evitar sobrescribir cambios recientes.
 
+El editor institucional presenta una cabecera tipo perfil, vista previa de nombre, eslogan y logo, accesos a las secciones de información y una barra de guardado persistente con indicador de cambios pendientes. El diseño se adapta a escritorio, tablet y móvil. Las vistas previas se aplican al sistema al guardar.
+
 Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas posteriores previstas en la propuesta.
 
 ## Avisos y confirmaciones
