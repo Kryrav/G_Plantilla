@@ -87,4 +87,12 @@ Cada commit debe indicar el cambio concreto en el asunto y explicar en el cuerpo
 3. Las verificaciones realizadas y sus límites.
 4. La migración o configuración adicional, si el cambio la requiere.
 
-Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuarios se mantienen fuera del historial. Las migraciones y los seeders sin contraseñas fijas son la fuente reproducible de la estructura inicial.
+Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuarios se mantienen fuera del historial general del proyecto, salvo respaldos locales solicitados expresamente. Las migraciones y los seeders sin contraseñas fijas son la fuente reproducible de la estructura inicial.
+
+## Respaldo local posterior en dev_ale
+
+Asunto: chore(db): guardar el volcado local de g_plantilla_app en dev_ale.
+
+Por solicitud expresa se incorpora al historial local de dev_ale un volcado de estructura y datos de la base configurada en APP. Incluye 29 tablas y 20 sentencias INSERT. Se documentan su fecha, tamaño, SHA-256, procedimiento de exportación y límites de la comprobación en [Volcados locales](db/volcados/README.md).
+
+La exportación usa single-transaction y no modifica la base de origen. Este respaldo no se incorpora a main ni a v1 en esta actualización.
