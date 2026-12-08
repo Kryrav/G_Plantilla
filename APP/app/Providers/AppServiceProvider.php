@@ -38,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('module', fn (UsuarioInterno $user, string $module, string $flag = 'r') => app(AccesoUsuario::class)->permite($user, $module, $flag));
+        Gate::define('imprimir-credencial-empleado', function (UsuarioInterno $user) {
+            $access = app(AccesoUsuario::class);
+
+            return $access->permite($user, 'empleados') && $access->capacidad($user, 'staff.credential');
+        });
         foreach ([Contacto::class, Institucion::class, Parametro::class, Sucursal::class, Terminal::class] as $model) {
             Gate::policy($model, RegistroPolicy::class);
         }

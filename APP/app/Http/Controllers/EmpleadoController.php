@@ -64,7 +64,8 @@ class EmpleadoController extends Controller
         $history = DB::table('auditoria_operacion as audit')
             ->leftJoin('usuario_interno as account', 'account.id_persona', '=', 'audit.id_usuario')
             ->where('audit.referencia', 'empleado:'.$empleado->id)
-            ->whereIn('audit.operacion', ['empleado.crear', 'empleado.actualizar', 'empleado.baja', 'empleado.reingreso'])
+            ->whereIn('audit.operacion', ['empleado.crear', 'empleado.actualizar', 'empleado.baja', 'empleado.reingreso',
+                'empleado.foto.cargada', 'empleado.foto.reemplazada', 'empleado.foto.retirada'])
             ->latest('audit.id')->limit(20)->get(['audit.operacion', 'audit.fecha', 'account.usuario']);
 
         return view('empleados.show', ['employee' => $empleado, 'data' => $empleado->datos, 'account' => $empleado->datos->cuenta, 'history' => $history]);

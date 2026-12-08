@@ -98,6 +98,10 @@ En **Organización → Empleados** se puede buscar o registrar una identidad y c
 
 La baja cambia el estado laboral, desactiva la cuenta vinculada, revoca sus sesiones y registra el evento en una transacción. El reingreso activa la ficha laboral. Si corresponde, un administrador debe habilitar el acceso desde Usuarios. La sucursal laboral se administra en Empleados y las sucursales de acceso en Usuarios.
 
+Desde la ficha se puede guardar, reemplazar o retirar una foto JPG, PNG o WEBP de hasta 2 MB. Las fotos se almacenan en `storage/app/private/empleados/fotos` y se sirven a través de la autorización de Empleados. Incluye esta carpeta y la base de datos en el respaldo de la instalación.
+
+Para una ficha activa, **Ver credencial → Imprimir credencial** abre el diseño con el logo institucional, la foto o iniciales, el nombre, cargo, código y sucursal. El diseño imprime una tarjeta de 85,6 × 54 mm al 100 % de escala. En el diálogo de impresión desactivar encabezados y pies. El Administrador recibe el permiso de impresión al migrar. Se puede delegar la capacidad **Imprimir credenciales del personal** con alcance global a roles que ya tengan lectura de Empleados.
+
 Para una instalación existente, restaurar primero una copia privada del respaldo y ensayar `php artisan migrate --no-interaction` sobre ella. Conservar un respaldo íntegro antes de migrar la base de trabajo. Las migraciones de personal trasladan columnas y usan la restauración del respaldo como procedimiento de regreso al esquema anterior. Restaurar junto con la versión anterior del código y revisar qué operaciones se registraron después de la copia.
 
 ## Verificación

@@ -160,3 +160,11 @@ El módulo Empleados permite alta, búsqueda, edición, consulta de historial, b
 Las migraciones se ensayaron restaurando el respaldo previo en una copia MySQL aislada y comparando tres cuentas y nueve referencias. La base local se comparó con los datos previos y quedaron registradas sus tres migraciones. El respaldo con datos se conserva en la carpeta privada de trabajo, fuera del historial Git.
 
 Pasaron 53 pruebas PHP con 319 aserciones y 20 recorridos de navegador. Entre los casos nuevos están el alta laboral sin cuenta, la habilitación posterior, la revocación de sesiones, la protección del acceso del administrador y el reingreso con la cuenta inactiva. También pasaron la compilación de Vite y de vistas Blade.
+
+## Foto y credencial del personal
+
+La ficha laboral permite cargar, reemplazar y retirar una foto en almacenamiento privado. La imagen raster se vuelve a codificar y la revisión de foto evita que un formulario antiguo deshaga un cambio posterior. La auditoría registra el tipo de operación. Los reemplazos retiran la imagen anterior después del guardado.
+
+Las fichas activas pueden generar una vista de impresión de 85,6 × 54 mm con la identidad institucional y los datos laborales del empleado. El permiso de impresión se concede inicialmente al Administrador. La validación incluye archivos inválidos, reemplazos, retiro, accesos y un PDF de una sola página generado por Chromium con medidas verificadas. La impresión física usa la escala del diálogo del navegador.
+
+Pasaron 55 pruebas PHP con 357 aserciones, el recorrido de navegador de empleados con impresión, la compilación Vite y Blade, y la revisión Pint. Se aplicó la migración aditiva en MySQL local.

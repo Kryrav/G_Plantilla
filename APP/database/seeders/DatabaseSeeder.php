@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
             }
             DB::table('capacidad')->updateOrInsert(['codigo' => 'configuration.approve'], ['descripcion' => 'Aprobar parámetros institucionales protegidos', 'activo' => true]);
             DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => 'configuration.approve', 'alcance' => 'global']);
+            DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => 'staff.credential', 'alcance' => 'global']);
             foreach (config('plantilla.parameters') as $clave => $def) {
                 Parametro::firstOrCreate(['id_institucion' => $org->getKey(), 'id_sucursal' => null, 'clave' => $clave], [
                     'grupo' => explode('.', $clave)[0], 'tipo_dato' => $def['tipo'], 'valor' => $def['default'],

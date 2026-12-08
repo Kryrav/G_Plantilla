@@ -20,6 +20,6 @@ class Empleado extends Registro
 
     protected function casts(): array
     {
-        return ['fecha_ingreso' => 'date', 'fecha_baja' => 'date'];
+        return ['fecha_ingreso' => 'date', 'fecha_baja' => 'date', 'foto_version' => 'integer'];
     }
 }

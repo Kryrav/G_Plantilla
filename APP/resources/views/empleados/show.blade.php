@@ -3,7 +3,11 @@
 @section('content')
     @php
         $states = ['activo' => 'Activo', 'baja' => 'Baja', 'por_confirmar' => 'Por confirmar'];
-        $operations = ['empleado.crear' => 'Ficha creada', 'empleado.actualizar' => 'Ficha actualizada', 'empleado.baja' => 'Baja registrada', 'empleado.reingreso' => 'Reingreso registrado'];
+        $operations = [
+            'empleado.crear' => 'Ficha creada', 'empleado.actualizar' => 'Ficha actualizada',
+            'empleado.baja' => 'Baja registrada', 'empleado.reingreso' => 'Reingreso registrado',
+            'empleado.foto.cargada' => 'Foto agregada', 'empleado.foto.reemplazada' => 'Foto reemplazada', 'empleado.foto.retirada' => 'Foto retirada',
+        ];
     @endphp
     <div class="security-page">
         <header class="page-heading">
@@ -12,8 +16,42 @@
                 <h1>{{ $data->name }}</h1>
                 <p>{{ $employee->cargo ?? 'Cargo por confirmar' }} · {{ $states[$employee->estado_laboral] }}</p>
             </div>
-            @can('module', ['empleados', 'u'])<a class="button" href="{{ route('empleados.edit', $employee) }}">Editar ficha</a>@endcan
+            <div class="employee-heading-actions">
+                @can('module', ['empleados', 'u'])<a class="button secondary" href="{{ route('empleados.edit', $employee) }}">Editar ficha</a>@endcan
+                @if($employee->estado_laboral === 'activo')
+                    @can('imprimir-credencial-empleado')
+                        <a class="button" href="{{ route('empleados.credential', $employee) }}">Ver credencial</a>
+                    @endcan
+                @endif
+            </div>
         </header>
+
+        <section class="security-section employee-photo-section" aria-labelledby="employee-photo-title">
+            @include('empleados.photo', ['class' => 'employee-profile-photo'])
+            <div class="employee-photo-controls">
+                <h2 id="employee-photo-title">Foto del empleado</h2>
+                @can('module', ['empleados', 'u'])
+                    <form class="employee-photo-form" method="POST" action="{{ route('empleados.photo.update', $employee) }}" enctype="multipart/form-data">
+                        @csrf @method('PUT')
+                        <input type="hidden" name="foto_version" value="{{ $employee->foto_version }}">
+                        <label for="foto-empleado">{{ $employee->foto_path ? 'Seleccionar otra foto' : 'Seleccionar foto' }}</label>
+                        <input id="foto-empleado" type="file" name="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-foto-empleado @error('foto') error-foto-empleado @enderror" @error('foto') aria-invalid="true" @enderror required>
+                        <p id="ayuda-foto-empleado" class="security-help">JPG, PNG o WEBP. Hasta 2 MB y entre 64 y 2400 píxeles por lado.</p>
+                        @error('foto')<p id="error-foto-empleado" class="field-error">{{ $message }}</p>@enderror
+                        <button class="button" type="submit">{{ $employee->foto_path ? 'Reemplazar foto' : 'Guardar foto' }}</button>
+                    </form>
+                    @if($employee->foto_path)
+                        <form method="POST" action="{{ route('empleados.photo.delete', $employee) }}" data-confirm-title="¿Retirar la foto?" data-confirm-message="La ficha y las próximas impresiones mostrarán las iniciales del empleado." data-confirm-button="Retirar foto">
+                            @csrf @method('DELETE')
+                            <input type="hidden" name="foto_version" value="{{ $employee->foto_version }}">
+                            <button class="text-link danger" type="submit">Retirar foto</button>
+                        </form>
+                    @endif
+                @else
+                    @if(!$employee->foto_path)<p class="security-help">Todavía no se ha registrado una foto.</p>@endif
+                @endcan
+            </div>
+        </section>
 
         <div class="employee-details">
             <section class="security-section">

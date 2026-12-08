@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
@@ -40,6 +41,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/empleados/{empleado}', [EmpleadoController::class, 'show'])->whereNumber('empleado')->name('empleados.show');
     Route::get('/empleados/{empleado}/editar', [EmpleadoController::class, 'edit'])->whereNumber('empleado')->name('empleados.edit');
     Route::put('/empleados/{empleado}', [EmpleadoController::class, 'update'])->whereNumber('empleado')->name('empleados.update');
+    Route::get('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'photo'])->whereNumber('empleado')->name('empleados.photo');
+    Route::put('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'updatePhoto'])->whereNumber('empleado')->name('empleados.photo.update');
+    Route::delete('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'deletePhoto'])->whereNumber('empleado')->name('empleados.photo.delete');
+    Route::get('/empleados/{empleado}/credencial', [CredencialEmpleadoController::class, 'show'])->whereNumber('empleado')->name('empleados.credential');
     Route::post('/empleados/{empleado}/baja', [EmpleadoController::class, 'close'])->whereNumber('empleado')->name('empleados.close');
     Route::post('/empleados/{empleado}/reingreso', [EmpleadoController::class, 'reopen'])->whereNumber('empleado')->name('empleados.reopen');
     Route::get('/roles', [SeguridadController::class, 'listing'])->defaults('module', 'roles')->name('roles.index');
