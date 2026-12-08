@@ -119,7 +119,11 @@ export function ProductModal({
 
               <div className="space-y-2.5">
                 <p className={`text-xs font-medium ${theme.textMuted}`}>
-                  {store.isHospitality ? 'Plan de estancia' : 'Configuración / Presentación'}
+                  {store.isHospitality
+                    ? 'Plan de estancia'
+                    : store.isAcademy
+                    ? 'Plan de inscripción'
+                    : 'Configuración / Presentación'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {product.variants.map((variant) => {
@@ -166,7 +170,13 @@ export function ProductModal({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label={store.isHospitality ? 'Disminuir noches' : 'Disminuir cantidad'}
+                  aria-label={
+                    store.isHospitality
+                      ? 'Disminuir noches'
+                      : store.isAcademy
+                      ? 'Disminuir licencias'
+                      : 'Disminuir cantidad'
+                  }
                   className={`w-10 h-11 inline-flex items-center justify-center ${theme.textPrimary} ${theme.accentRing} focus-visible:outline-none`}
                 >
                   <Minus className="w-4 h-4" />
@@ -175,12 +185,18 @@ export function ProductModal({
                   className={`px-2 min-w-[44px] text-center text-sm font-mono-tabular font-medium ${theme.textPrimary}`}
                 >
                   {quantity}
-                  {store.isHospitality ? ' n' : ''}
+                  {store.isHospitality ? ' n' : store.isAcademy ? ' lic' : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                  aria-label={store.isHospitality ? 'Aumentar noches' : 'Aumentar cantidad'}
+                  aria-label={
+                    store.isHospitality
+                      ? 'Aumentar noches'
+                      : store.isAcademy
+                      ? 'Aumentar licencias'
+                      : 'Aumentar cantidad'
+                  }
                   className={`w-10 h-11 inline-flex items-center justify-center ${theme.textPrimary} ${theme.accentRing} focus-visible:outline-none`}
                 >
                   <Plus className="w-4 h-4" />

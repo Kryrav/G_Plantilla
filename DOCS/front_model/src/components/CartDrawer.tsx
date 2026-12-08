@@ -70,6 +70,8 @@ export function CartDrawer({
         ? 'MB'
         : store.id === 'hotel'
         ? 'CA'
+        : store.id === 'academia'
+        ? 'NA'
         : 'FT';
     const orderNum = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
     const deliveryEstimate =
@@ -79,6 +81,8 @@ export function CartDrawer({
         ? 'Envío asegurado en 24–48 horas'
         : store.id === 'hotel'
         ? `Check-in ${checkInDate || 'programado'} · 15:00 h (${guests ?? 2} huéspedes)`
+        : store.id === 'academia'
+        ? 'Acceso inmediato al campus y laboratorios Linux'
         : 'Despacho de taller en 24 horas';
 
     setReceipt({
@@ -130,16 +134,30 @@ export function CartDrawer({
                 : step === 'checkout'
                 ? store.isHospitality
                   ? 'Confirmar estancia'
+                  : store.isAcademy
+                  ? 'Activar inscripción'
                   : 'Confirmar pedido'
                 : store.isHospitality
                 ? 'Reserva confirmada'
+                : store.isAcademy
+                ? 'Matrícula activada'
                 : 'Pedido confirmado'}
             </h2>
             <p className={`text-xs ${theme.textMuted}`}>
               {step === 'receipt' && receipt
-                ? `${store.isHospitality ? 'Reserva' : 'Orden'} #${receipt.orderNumber}`
+                ? `${
+                    store.isHospitality
+                      ? 'Reserva'
+                      : store.isAcademy
+                      ? 'Matrícula'
+                      : 'Orden'
+                  } #${receipt.orderNumber}`
                 : `${items.reduce((sum, i) => sum + i.quantity, 0)} ${
-                    store.isHospitality ? 'noches seleccionadas' : 'artículos seleccionados'
+                    store.isHospitality
+                      ? 'noches seleccionadas'
+                      : store.isAcademy
+                      ? 'licencias seleccionadas'
+                      : 'artículos seleccionados'
                   }`}
             </p>
           </div>
@@ -147,7 +165,13 @@ export function CartDrawer({
           <button
             type="button"
             onClick={handleCloseDrawer}
-            aria-label={store.isHospitality ? 'Cerrar reservas' : 'Cerrar carrito'}
+            aria-label={
+              store.isHospitality
+                ? 'Cerrar reservas'
+                : store.isAcademy
+                ? 'Cerrar inscripciones'
+                : 'Cerrar carrito'
+            }
             className={`w-10 h-10 inline-flex items-center justify-center border ${theme.borderHairline} ${theme.textPrimary} ${theme.radiusControl} ${theme.accentRing} focus-visible:outline-none`}
           >
             <X className="w-4 h-4" />
@@ -164,6 +188,10 @@ export function CartDrawer({
                       ? qualifiesFreeShipping
                         ? 'Tarifa de limpieza y late check-out incluidos sin costo'
                         : `Desde ${formatPrice(store.freeShippingThreshold, store.currencySymbol)} incluimos limpieza sin cargo`
+                      : store.isAcademy
+                      ? qualifiesFreeShipping
+                        ? 'Entornos Cloud y laboratorios Linux desbloqueados sin costo'
+                        : `Desde ${formatPrice(store.freeShippingThreshold, store.currencySymbol)} incluimos laboratorios cloud gratis`
                       : qualifiesFreeShipping
                       ? 'Envío sin costo desbloqueado'
                       : `Agrega ${formatPrice(remainingForFreeShipping, store.currencySymbol)} para envío gratis`}
@@ -190,11 +218,15 @@ export function CartDrawer({
                   <p className={`text-base font-medium ${theme.textPrimary}`}>
                     {store.isHospitality
                       ? 'Aún no has seleccionado estancias'
+                      : store.isAcademy
+                      ? 'Aún no has elegido cursos'
                       : 'Tu carrito está vacío'}
                   </p>
                   <p className={`text-sm ${theme.textMuted} max-w-xs`}>
                     {store.isHospitality
                       ? `Explora las residencias y suites de ${store.brandName} para armar tu estancia.`
+                      : store.isAcademy
+                      ? `Explora las rutas de programación y sistemas de ${store.brandName} para inscribirte.`
                       : `Explora el carrusel o el catálogo de ${store.brandName} para agregar productos.`}
                   </p>
                   <button
@@ -202,7 +234,11 @@ export function CartDrawer({
                     onClick={onClose}
                     className={`mt-2 px-4 py-2.5 min-h-[42px] text-sm font-medium ${theme.accentBg} ${theme.accentBgHover} ${theme.accentText} ${theme.radiusControl}`}
                   >
-                    {store.isHospitality ? 'Explorar estancias' : 'Ver catálogo'}
+                    {store.isHospitality
+                      ? 'Explorar estancias'
+                      : store.isAcademy
+                      ? 'Explorar cursos'
+                      : 'Ver catálogo'}
                   </button>
                 </div>
               ) : (
@@ -279,11 +315,17 @@ export function CartDrawer({
                     </span>
                   </div>
                   <div className={`flex justify-between ${theme.textSecondary}`}>
-                    <span>{store.isHospitality ? 'Limpieza y preparación' : 'Envío'}</span>
+                    <span>
+                      {store.isHospitality
+                        ? 'Limpieza y preparación'
+                        : store.isAcademy
+                        ? 'Entornos Cloud y laboratorios'
+                        : 'Envío'}
+                    </span>
                     <span className="font-mono-tabular">
                       {shipping === 0
-                        ? store.isHospitality
-                          ? 'Incluida'
+                        ? store.isHospitality || store.isAcademy
+                          ? 'Incluido'
                           : 'Gratis'
                         : formatPrice(shipping, store.currencySymbol)}
                     </span>
@@ -303,7 +345,11 @@ export function CartDrawer({
                   onClick={() => setStep('checkout')}
                   className={`w-full py-3 min-h-[44px] text-sm font-medium ${theme.accentBg} ${theme.accentBgHover} ${theme.accentText} ${theme.radiusControl} transition-colors`}
                 >
-                  {store.isHospitality ? 'Continuar con tus datos' : 'Continuar al envío'}
+                  {store.isHospitality
+                    ? 'Continuar con tus datos'
+                    : store.isAcademy
+                    ? 'Continuar a matrícula'
+                    : 'Continuar al envío'}
                 </button>
               </div>
             )}
@@ -356,6 +402,8 @@ export function CartDrawer({
                 >
                   {store.isHospitality
                     ? 'Correo electrónico o notas de llegada'
+                    : store.isAcademy
+                    ? 'Correo electrónico para activar tu campus'
                     : 'Dirección de entrega y código postal'}
                 </label>
                 <input
@@ -367,6 +415,8 @@ export function CartDrawer({
                   placeholder={
                     store.isHospitality
                       ? 'Ej. andrea@correo.com · Llegada 16:00 h'
+                      : store.isAcademy
+                      ? 'Ej. dev@dominio.com (recibirás tu acceso)'
                       : 'Calle, número, colonia y CP'
                   }
                   className={`w-full px-3.5 py-2.5 min-h-[44px] text-sm border ${theme.inputBg} ${theme.radiusControl} ${theme.accentRing} focus-visible:outline-none`}
@@ -381,6 +431,8 @@ export function CartDrawer({
                     const label =
                       store.isHospitality && method === 'Contra entrega'
                         ? 'Pago al check-in'
+                        : store.isAcademy && method === 'Contra entrega'
+                        ? 'Transferencia'
                         : method;
                     return (
                       <button
@@ -421,7 +473,11 @@ export function CartDrawer({
                   type="submit"
                   className={`flex-1 py-3 min-h-[44px] text-sm font-medium ${theme.accentBg} ${theme.accentBgHover} ${theme.accentText} ${theme.radiusControl}`}
                 >
-                  {store.isHospitality ? 'Confirmar reserva' : 'Confirmar compra'}
+                  {store.isHospitality
+                    ? 'Confirmar reserva'
+                    : store.isAcademy
+                    ? 'Confirmar inscripción'
+                    : 'Confirmar compra'}
                 </button>
               </div>
             </div>
@@ -434,12 +490,18 @@ export function CartDrawer({
               <div className="space-y-2">
                 <CheckCircle2 className={`w-9 h-9 ${theme.accentTextOnSurface}`} aria-hidden="true" />
                 <h3 className={`${theme.displayFont} text-2xl font-semibold ${theme.textPrimary}`}>
-                  {store.isHospitality ? 'Reserva' : 'Pedido'} #{receipt.orderNumber} confirmada
+                  {store.isHospitality
+                    ? `Reserva #${receipt.orderNumber} confirmada`
+                    : store.isAcademy
+                    ? `Matrícula #${receipt.orderNumber} activada`
+                    : `Pedido #${receipt.orderNumber} confirmado`}
                 </h3>
                 <p className={`text-sm ${theme.textSecondary}`}>
                   Gracias, {receipt.customerName}.{' '}
                   {store.isHospitality
                     ? `Tu código de acceso digital está listo en ${receipt.storeName}.`
+                    : store.isAcademy
+                    ? `Ya tienes habilitados tus cursos y laboratorios en ${receipt.storeName}.`
                     : `Estamos preparando tu orden en ${receipt.storeName}.`}
                 </p>
               </div>
@@ -449,7 +511,11 @@ export function CartDrawer({
               >
                 <div className="flex justify-between gap-4">
                   <dt className={theme.textMuted}>
-                    {store.isHospitality ? 'Noches' : 'Artículos'}
+                    {store.isHospitality
+                      ? 'Noches'
+                      : store.isAcademy
+                      ? 'Licencias'
+                      : 'Artículos'}
                   </dt>
                   <dd className={`font-mono-tabular ${theme.textPrimary}`}>
                     {receipt.itemCount}
@@ -457,7 +523,11 @@ export function CartDrawer({
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className={theme.textMuted}>
-                    {store.isHospitality ? 'Estancia' : 'Entrega estimada'}
+                    {store.isHospitality
+                      ? 'Estancia'
+                      : store.isAcademy
+                      ? 'Disponibilidad'
+                      : 'Entrega estimada'}
                   </dt>
                   <dd className={`text-right ${theme.textPrimary}`}>
                     {receipt.estimatedDelivery}
@@ -465,7 +535,11 @@ export function CartDrawer({
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className={theme.textMuted}>
-                    {store.isHospitality ? 'Contacto / Notas' : 'Dirección'}
+                    {store.isHospitality
+                      ? 'Contacto / Notas'
+                      : store.isAcademy
+                      ? 'Cuenta de campus'
+                      : 'Dirección'}
                   </dt>
                   <dd className={`text-right ${theme.textPrimary}`}>{receipt.address}</dd>
                 </div>

@@ -81,6 +81,8 @@ export function ProofBand({ store, onSelectStore, onOpenPalette }: ProofBandProp
             <p className={`text-xs sm:text-sm ${theme.textMuted}`}>
               {store.isHospitality ? (
                 <span>{store.sectorLabel} · Reserva directa con cancelación flexible 48 h</span>
+              ) : store.isAcademy ? (
+                <span>{store.sectorLabel} · Laboratorios cloud y certificado verificable</span>
               ) : (
                 <>
                   {store.sectorLabel} · Envío gratis desde{' '}
