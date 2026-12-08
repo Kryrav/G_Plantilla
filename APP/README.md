@@ -43,7 +43,7 @@ composer run dev
 | PHPUnit | Dependencia de desarrollo | Pruebas de reglas y acceso |
 | Playwright | Dependencia de desarrollo | Pruebas de escritorio y móvil en Chrome |
 
-Composer y npm tienen sus archivos de bloqueo. Para replicar la instalación se usa composer install y npm ci; no se requieren paquetes de permisos adicionales. La aplicación conserva persona, rol, permisos y rol_capacidad como fuentes del acceso.
+Composer y npm tienen sus archivos de bloqueo. Para replicar la instalación se usa composer install y npm ci; no se requieren paquetes de permisos adicionales. La aplicación usa usuario_interno, rol, permisos y rol_capacidad como fuentes del acceso. La tabla persona almacena la ficha personal.
 
 ## Instalación en otra copia
 
@@ -72,6 +72,40 @@ app:instalar se limita al entorno local, crea la base si hace falta, genera APP_
 
 En Apache/WampServer configurar el DocumentRoot del sitio en **APP/public**. La carpeta de la aplicación, .env, DOCS y storage/app/private deben permanecer fuera del contenido servido. No se modificaron la configuración global de WampServer ni la versión de PHP del equipo.
 
+## Aplicar migraciones en una instalación existente
+
+Actualizar el código desde Git trae los archivos de migración. Laravel aplica los cambios a la base configurada para esa instalación al ejecutar `php artisan migrate` desde `APP`.
+
+1. Desde la raíz del repositorio, revisar `git status --short --branch`. Guardar los cambios locales si los hay y actualizar la rama:
+
+   ```powershell
+   git switch dev_ale
+   git pull --ff-only origin dev_ale
+   Set-Location APP
+   ```
+
+2. Revisar `DB_HOST`, `DB_PORT` y `DB_DATABASE` en `.env`. Si se cambió esa configuración y Laravel la tenía en caché, ejecutar `php artisan config:clear`. Confirmar la conexión efectiva y revisar las migraciones pendientes:
+
+   ```powershell
+   php artisan db:show
+   php artisan migrate:status
+   ```
+
+3. Antes de aplicar el cambio, crear un respaldo de la base de destino y comprobar que se puede restaurar en una base separada. Conservar la `APP_KEY` y los archivos privados, incluidos los logos y las fotos de empleados. Si la instalación está en uso, programar una ventana sin escrituras desde antes del respaldo hasta completar la verificación.
+
+4. Aplicar las migraciones pendientes y comprobar que figuren como `Ran`:
+
+   ```powershell
+   php artisan migrate
+   php artisan migrate:status
+   ```
+
+   Laravel ejecuta las pendientes en orden y registra las aplicadas. En producción, confirmar la ejecución cuando el comando lo solicite.
+
+5. Iniciar sesión con una cuenta existente. Comprobar que conserva su rol y sucursales, abrir **Organización → Empleados** y revisar la ficha y la opción **Ver credencial** de un empleado activo con una cuenta administrativa.
+
+Si falla una migración de Personal, revisar el error y el estado del esquema antes de volver a ejecutarla. Para regresar al esquema anterior, restaurar el respaldo de la base junto con los archivos privados respaldados y recuperar la versión de código que corresponde a esa copia. Revisar las operaciones registradas después del respaldo antes de restaurar. `migrate:fresh` y `migrate:refresh` reconstruyen tablas y pueden eliminar datos de una instalación existente.
+
 ## Recorrido para probar
 
 1. Ingresar como admin y cambiar la contraseña temporal. Ver el dashboard, las sucursales, el perfil de acceso y los últimos eventos.
@@ -91,6 +125,26 @@ Los cambios de rol, permisos o asignaciones revocan el acceso de sesiones anteri
 El entorno utiliza **MAIL_MAILER=log**. Los mensajes de recuperación se escriben en storage/logs/laravel.log y no se envían por SMTP. Para recibir correos reales configurar el transporte y sus credenciales en .env y usar direcciones reales en los usuarios. Los enlaces registrados contienen tokens de recuperación y deben tratarse como privados.
 
 Los usuarios existentes pueden recuperar su contraseña desde el acceso. Si se pierde toda cuenta administrativa, la persona que administra el servidor puede aprovisionar otra con app:usuario-inicial usando un nombre nuevo y retirar la cuenta anterior desde Usuarios una vez recuperado el acceso.
+
+## Gestión de empleados
+
+En **Organización → Empleados** se puede buscar o registrar una identidad y completar su ficha laboral. Desde la ficha, **Habilitar acceso** abre el formulario de Usuarios con la identidad seleccionada. Para una cuenta anterior, **Registrar como empleado** reutiliza sus datos personales. El permiso de Empleados se asigna al Administrador en la migración y puede configurarse en Roles.
+
+La baja cambia el estado laboral, desactiva la cuenta vinculada, revoca sus sesiones y registra el evento en una transacción. El reingreso activa la ficha laboral. Si corresponde, un administrador debe habilitar el acceso desde Usuarios. La sucursal laboral se administra en Empleados y las sucursales de acceso en Usuarios.
+
+Desde la ficha se puede guardar, reemplazar o retirar una foto JPG, PNG o WEBP de hasta 2 MB. Las fotos se almacenan en `storage/app/private/empleados/fotos` y se sirven a través de la autorización de Empleados. Incluye esta carpeta y la base de datos en el respaldo de la instalación.
+
+Para una ficha activa, **Ver credencial → Imprimir credencial** abre el diseño con el logo institucional, la foto o iniciales, el nombre, cargo, código y sucursal. El diseño imprime una tarjeta de 85,6 × 54 mm al 100 % de escala. En el diálogo de impresión desactivar encabezados y pies. El Administrador recibe el permiso de impresión al migrar. Se puede delegar la capacidad **Imprimir credenciales del personal** con alcance global a roles que ya tengan lectura de Empleados.
+
+Para actualizar una instalación existente, seguir el [procedimiento de migración](#aplicar-migraciones-en-una-instalación-existente).
+
+## Mi espacio
+
+El enlace **Mi perfil** del menú y el avatar de la cabecera abren **Mi espacio** (`/perfil`). La portada usa el acento del rol activo y muestra la foto del empleado o sus iniciales. En **Inicio**, Administrador prioriza Empleados, Usuarios y Roles. Operador de sucursal prioriza Sucursales, Terminales y Parámetros. Los accesos rápidos usan los permisos y la visibilidad del menú vigente. El resumen muestra las autorizaciones pendientes de revisión cuando el usuario tiene ese permiso, o la sucursal activa con sus terminales asignadas.
+
+**Información** contiene los datos personales, la ficha laboral y las asignaciones de acceso. **Mi actividad** muestra acciones de la cuenta autenticada con fecha y hora. Los valores internos de auditoría permanecen en el módulo administrativo. **Seguridad** permite cambiar la contraseña y administrar el segundo factor. En el primer acceso, el perfil pide renovar la contraseña antes de mostrar los datos personales y la actividad.
+
+La cabecera muestra **Sucursal activa** junto al rol. El selector lista las sucursales autorizadas de la cuenta. Al elegir otra, el panel actualiza el contexto, registra el cambio en auditoría y abre el resumen general.
 
 ## Verificación
 

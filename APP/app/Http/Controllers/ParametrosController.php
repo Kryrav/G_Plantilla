@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Autorizacion;
 use App\Models\Institucion;
 use App\Models\Parametro;
-use App\Models\Persona;
+use App\Models\UsuarioInterno;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
 use App\Services\Parametros;
@@ -82,7 +82,7 @@ class ParametrosController extends Controller
                 return;
             }
             abort_unless($approval->estado === 'solicitada' && $approval->expira_en->isFuture() && $approval->accion === 'configuration.update', 422, 'Solicitud vencida o ya resuelta.');
-            abort_unless(app(AccesoUsuario::class)->alcance(Persona::findOrFail($approval->solicitante), 'parametros', 'u') === 'global', 422, 'El solicitante ya no tiene autorización.');
+            abort_unless(app(AccesoUsuario::class)->alcance(UsuarioInterno::findOrFail($approval->solicitante), 'parametros', 'u') === 'global', 422, 'El solicitante ya no tiene autorización.');
             $payload = $approval->payload;
             abort_unless(hash_equals($approval->huella, hash('sha256', json_encode(Arr::sortRecursive($payload), JSON_THROW_ON_ERROR))), 422);
             $record = Parametro::lockForUpdate()->findOrFail($payload['id_config']);

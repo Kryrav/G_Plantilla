@@ -37,6 +37,13 @@ return [
             'report' => true,
         ],
 
+        'employee_photos' => [
+            'driver' => 'local',
+            'root' => env('EMPLOYEE_PHOTOS_PATH', storage_path('app/private/empleados/fotos')),
+            'throw' => true,
+            'report' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

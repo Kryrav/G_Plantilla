@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\CredencialEmpleadoController;
+use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SeguridadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -12,8 +15,9 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [PanelController::class, 'dashboard'])->name('dashboard.index');
     Route::post('/contexto/sucursal', [PanelController::class, 'switchBranch'])->name('contexto.sucursal');
-    Route::get('/perfil', [SeguridadController::class, 'profile'])->name('perfil.edit');
-    Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit'))->middleware('password.confirm')->name('perfil.confirmar');
+    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.edit');
+    Route::get('/perfil/foto', [PerfilController::class, 'photo'])->name('perfil.foto');
+    Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit')->withFragment('seguridad'))->middleware('password.confirm')->name('perfil.confirmar');
     Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
     Route::get('/institucion', [InstitucionController::class, 'index'])->name('institucion.index');
     Route::get('/institucion/logo', [InstitucionController::class, 'logo'])->name('institucion.logo');
@@ -29,9 +33,23 @@ Route::middleware('auth')->group(function () {
         Route::post('/'.$module, [PanelController::class, 'save'])->defaults('module', $module)->name($module.'.store');
         Route::put('/'.$module.'/{id}', fn (Request $request, int $id) => app(PanelController::class)->save($request, $module, $id))->whereNumber('id')->name($module.'.update');
     }
-    foreach (['usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'auditoria', 'gestiones'] as $module) {
+    foreach (['modulos', 'menu', 'sesiones', 'accesos', 'auditoria', 'gestiones'] as $module) {
         Route::get('/'.$module, [PanelController::class, 'listing'])->defaults('module', $module)->name($module.'.index');
     }
+    Route::get('/usuarios', [SeguridadController::class, 'listing'])->defaults('module', 'usuarios')->name('usuarios.index');
+    Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados.index');
+    Route::get('/empleados/nuevo', [EmpleadoController::class, 'create'])->name('empleados.create');
+    Route::post('/empleados', [EmpleadoController::class, 'store'])->name('empleados.store');
+    Route::get('/empleados/{empleado}', [EmpleadoController::class, 'show'])->whereNumber('empleado')->name('empleados.show');
+    Route::get('/empleados/{empleado}/editar', [EmpleadoController::class, 'edit'])->whereNumber('empleado')->name('empleados.edit');
+    Route::put('/empleados/{empleado}', [EmpleadoController::class, 'update'])->whereNumber('empleado')->name('empleados.update');
+    Route::get('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'photo'])->whereNumber('empleado')->name('empleados.photo');
+    Route::put('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'updatePhoto'])->whereNumber('empleado')->name('empleados.photo.update');
+    Route::delete('/empleados/{empleado}/foto', [CredencialEmpleadoController::class, 'deletePhoto'])->whereNumber('empleado')->name('empleados.photo.delete');
+    Route::get('/empleados/{empleado}/credencial', [CredencialEmpleadoController::class, 'show'])->whereNumber('empleado')->name('empleados.credential');
+    Route::post('/empleados/{empleado}/baja', [EmpleadoController::class, 'close'])->whereNumber('empleado')->name('empleados.close');
+    Route::post('/empleados/{empleado}/reingreso', [EmpleadoController::class, 'reopen'])->whereNumber('empleado')->name('empleados.reopen');
+    Route::get('/roles', [SeguridadController::class, 'listing'])->defaults('module', 'roles')->name('roles.index');
     Route::get('/usuarios/nuevo', [SeguridadController::class, 'userForm'])->name('usuarios.create');
     Route::get('/usuarios/{id}/editar', [SeguridadController::class, 'userForm'])->whereNumber('id')->name('usuarios.edit');
     Route::post('/usuarios', [SeguridadController::class, 'userSave'])->name('usuarios.store');

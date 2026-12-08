@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             }
             $parents = [];
             foreach (config('plantilla.modules') as $code => $module) {
-                DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'], 'activo' => true]);
+                DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'] === 'staff' ? 'Gestión de empleados' : $module['capacidad'], 'activo' => true]);
                 $m = Modulo::firstOrCreate(['codigo' => $code], ['titulo' => $module['titulo'], 'capacidad_base' => $module['capacidad'], 'ruta_nombre' => $code.'.index']);
                 $parent = $parents[$module['grupo']] ??= MenuItem::firstOrCreate(['titulo' => $module['grupo'], 'parent_id' => null], ['orden' => count($parents) * 10]);
                 MenuItem::firstOrCreate(['modulo_id' => $m->getKey()], ['titulo' => $module['titulo'], 'parent_id' => $parent->getKey(), 'ruta_nombre' => $code.'.index', 'orden' => $m->getKey() * 10]);
@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
             }
             DB::table('capacidad')->updateOrInsert(['codigo' => 'configuration.approve'], ['descripcion' => 'Aprobar parámetros institucionales protegidos', 'activo' => true]);
             DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => 'configuration.approve', 'alcance' => 'global']);
+            DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => 'staff.credential', 'alcance' => 'global']);
             foreach (config('plantilla.parameters') as $clave => $def) {
                 Parametro::firstOrCreate(['id_institucion' => $org->getKey(), 'id_sucursal' => null, 'clave' => $clave], [
                     'grupo' => explode('.', $clave)[0], 'tipo_dato' => $def['tipo'], 'valor' => $def['default'],

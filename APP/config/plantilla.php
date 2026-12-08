@@ -1,12 +1,24 @@
 <?php
 
 return [
+    'role_accents' => [
+        'administrador' => 'teal',
+        'operador-sucursal' => 'blue',
+        'cajero' => 'amber',
+        'bodeguero' => 'violet',
+        'usuario' => 'slate',
+    ],
+    'profile_shortcuts' => [
+        'administrador' => ['empleados', 'usuarios', 'roles'],
+        'operador-sucursal' => ['sucursales', 'terminales', 'parametros'],
+    ],
     'modules' => [
         'dashboard' => ['titulo' => 'Resumen general', 'grupo' => 'Inicio', 'capacidad' => 'dashboard'],
         'institucion' => ['titulo' => 'Institución', 'grupo' => 'Organización', 'capacidad' => 'organization'],
         'contactos' => ['titulo' => 'Contactos', 'grupo' => 'Organización', 'capacidad' => 'organization'],
         'sucursales' => ['titulo' => 'Sucursales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
         'terminales' => ['titulo' => 'Terminales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
+        'empleados' => ['titulo' => 'Empleados', 'grupo' => 'Organización', 'capacidad' => 'staff'],
         'parametros' => ['titulo' => 'Parámetros', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'gestiones' => ['titulo' => 'Gestiones y contadores', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'usuarios' => ['titulo' => 'Usuarios y asignaciones', 'grupo' => 'Seguridad', 'capacidad' => 'users'],

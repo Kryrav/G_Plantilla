@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-class Persona extends Authenticatable
+class UsuarioInterno extends Authenticatable
 {
     use Notifiable, TwoFactorAuthenticatable;
 
-    protected $table = 'persona';
+    protected $table = 'usuario_interno';
 
     protected $primaryKey = 'id_persona';
 
@@ -30,13 +33,33 @@ class Persona extends Authenticatable
         return $this->belongsTo(Rol::class, 'id_rol', 'idrol');
     }
 
+    public function datos(): BelongsTo
+    {
+        return $this->belongsTo(PersonaDatos::class, 'id_persona_datos');
+    }
+
+    public static function crearConIdentidad(array $attributes): self
+    {
+        return DB::transaction(function () use ($attributes) {
+            $personal = Arr::only($attributes, ['nombre', 'apellido']);
+            $identity = PersonaDatos::create($personal);
+
+            return $identity->cuenta()->create(Arr::except($attributes, array_keys($personal)));
+        });
+    }
+
     public function sucursales()
     {
         return $this->belongsToMany(Sucursal::class, 'persona_sucursal', 'id_usuario', 'id_sucursal')->withPivot('activo')->withTimestamps();
     }
 
+    public function sucursalPredeterminada()
+    {
+        return $this->belongsTo(Sucursal::class, 'id_sucursal_default');
+    }
+
     public function getNameAttribute(): string
     {
-        return trim($this->nombre.' '.$this->apellido);
+        return $this->datos?->name ?? '';
     }
 }

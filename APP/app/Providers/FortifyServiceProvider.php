@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\ResetPassword;
-use App\Models\Persona;
+use App\Models\UsuarioInterno;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -22,7 +22,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
         Fortify::resetUserPasswordsUsing(ResetPassword::class);
         Fortify::authenticateUsing(function ($request) {
-            $user = Persona::where('usuario', Str::lower(trim($request->string('usuario'))))->first();
+            $user = UsuarioInterno::where('usuario', Str::lower(trim($request->string('usuario'))))->first();
             if ($user && $user->status === 1 && $user->rol?->status && Hash::check($request->input('password', ''), $user->password)) {
                 if (Hash::needsRehash($user->password)) {
                     $user->forceFill(['password' => $request->input('password')])->save();

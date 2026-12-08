@@ -142,3 +142,35 @@ Actualiza `/institucion` con cabecera compartida, logo circular, nombre, eslogan
 Extrae la cabecera decorativa a una vista parcial usada por consulta y edición, y separa los estilos de consulta en institution-profile.css. Conserva los datos, formularios, rutas y reglas del servidor. No requiere paquetes nuevos ni migraciones.
 
 Validación: 19 pruebas PHP institucionales con 140 aserciones, cinco recorridos de navegador, compilaciones Vite y Blade, revisión Pint de las pruebas y git diff --check. Se amplían las verificaciones de enlaces HTTP/HTTPS, escape de texto y protocolos no permitidos, y la revisión de la ficha en 320, 390 y 768 píxeles. Las capturas de escritorio y móvil usan datos ficticios. El detalle está en [Validación institucional](VALIDACION_INSTITUCION.md).
+
+## Listados y formularios de seguridad en dev_ale
+
+Los listados de Usuarios y Roles incorporan búsqueda, filtros y tarjetas con conteos por estado. Usuarios distingue Activo, Pendiente e Inactivo y muestra el rol y la sucursal predeterminada. Roles identifica al Administrador y ofrece acceso directo a la matriz. La edición del rol propio se presenta como consulta.
+
+Los formularios tienen navegación por secciones y una barra de guardado visible al desplazarse. Las terminales se agrupan por sucursal. Si la sucursal predeterminada o una terminal contradicen las asignaciones, el error se muestra en el formulario con los datos ingresados. La contraseña debe volver a ingresarse. En Roles, la matriz se agrupa por áreas y el atajo Solo lectura modifica las acciones de su grupo en el formulario. Los alcances se eligen en su propia sección.
+
+El guardado mantiene las autorizaciones de Laravel, la auditoría, la revocación de sesiones y las confirmaciones existentes. Las pruebas cubren el alta con estado Pendiente, la conservación de asignaciones, la consulta del rol propio y la persistencia de permisos y alcance. Pasaron 51 pruebas PHP con 304 aserciones, seis recorridos de navegador, la compilación de Vite y la compilación de vistas Blade.
+
+## Gestión de personal y separación de cuentas
+
+La tabla anterior `persona` pasa a `usuario_interno` y conserva su clave histórica `id_persona` para mantener las referencias a las cuentas. La nueva `persona` guarda la identidad común. `empleado` vincula una ficha laboral a esa misma identidad. Los cargos de cuentas anteriores se conservan en fichas por confirmar, sin fechas ni códigos ficticios. El correo utilizado para recuperar el acceso sigue en la cuenta.
+
+El módulo Empleados permite alta, búsqueda, edición, consulta de historial, baja y reingreso. Los permisos del panel controlan el acceso a la ficha y la gestión de cuentas. La baja revoca las sesiones, protege la cuenta propia y al administrador activo y registra el evento en la misma transacción. El reingreso permite revisar el acceso por separado.
+
+Las migraciones se ensayaron restaurando el respaldo previo en una copia MySQL aislada y comparando tres cuentas y nueve referencias. La base local se comparó con los datos previos y quedaron registradas sus tres migraciones. El respaldo con datos se conserva en la carpeta privada de trabajo, fuera del historial Git.
+
+Pasaron 53 pruebas PHP con 319 aserciones y 20 recorridos de navegador. Entre los casos nuevos están el alta laboral sin cuenta, la habilitación posterior, la revocación de sesiones, la protección del acceso del administrador y el reingreso con la cuenta inactiva. También pasaron la compilación de Vite y de vistas Blade.
+
+## Foto y credencial del personal
+
+La ficha laboral permite cargar, reemplazar y retirar una foto en almacenamiento privado. La imagen raster se vuelve a codificar y la revisión de foto evita que un formulario antiguo deshaga un cambio posterior. La auditoría registra el tipo de operación. Los reemplazos retiran la imagen anterior después del guardado.
+
+Las fichas activas pueden generar una vista de impresión de 85,6 × 54 mm con la identidad institucional y los datos laborales del empleado. El permiso de impresión se concede inicialmente al Administrador. La validación incluye archivos inválidos, reemplazos, retiro, accesos y un PDF de una sola página generado por Chromium con medidas verificadas. La impresión física usa la escala del diálogo del navegador.
+
+Pasaron 55 pruebas PHP con 357 aserciones, el recorrido de navegador de empleados con impresión, la compilación Vite y Blade, y la revisión Pint. Se aplicó la migración aditiva en MySQL local.
+
+## Portal personal y sucursal activa en dev_ale
+
+`/perfil` abre **Mi espacio** con las secciones Inicio, Información, Mi actividad y Seguridad. Inicio presenta tres accesos priorizados para Administrador y Operador de sucursal según los permisos y la visibilidad del menú. La actividad reciente sale de la auditoría de la propia cuenta. Los usuarios con permiso de aprobación global ven las solicitudes vigentes de otras cuentas. Los demás ven la sucursal activa y sus terminales asignadas.
+
+El menú incluye un acceso directo al perfil. La cabecera del panel presenta el selector Livewire en un recuadro etiquetado **Sucursal activa**, junto al indicador del rol. La selección actualiza el contexto y queda registrada en auditoría. El portal utiliza el esquema y las dependencias de la instalación actual.

@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Institucion;
 use App\Models\MenuItem;
-use App\Models\Persona;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class PanelController extends Controller
         $dashboardScope = $access->alcance($request->user(), 'dashboard');
         $global = $dashboardScope === 'global';
         $branches = Sucursal::query()->when(! $global, fn ($q) => $q->where('id', session('sucursal_id')))->get();
-        $users = Persona::where('status', 1)->when(! $global, fn ($q) => $q->whereHas('sucursales', fn ($q) => $q->where('sucursal.id', session('sucursal_id'))->where('persona_sucursal.activo', true)))->count();
+        $users = UsuarioInterno::where('status', 1)->when(! $global, fn ($q) => $q->whereHas('sucursales', fn ($q) => $q->where('sucursal.id', session('sucursal_id'))->where('persona_sucursal.activo', true)))->count();
         if ($dashboardScope === 'propio') {
             $users = 1;
         }
@@ -124,12 +124,10 @@ class PanelController extends Controller
     {
         Gate::authorize('module', [$module]);
         $scope = app(AccesoUsuario::class)->alcance($request->user(), $module);
-        if (in_array($module, ['usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos']) && $scope !== 'global') {
+        if (in_array($module, ['modulos', 'menu', 'sesiones', 'accesos']) && $scope !== 'global') {
             abort(403);
         }
         [$table, $columns, $order] = match ($module) {
-            'usuarios' => ['persona', ['usuario' => 'Usuario', 'nombre' => 'Nombre', 'apellido' => 'Apellido', 'email' => 'Correo', 'status' => 'Estado'], 'id_persona'],
-            'roles' => ['rol', ['nombrerol' => 'Rol', 'codigo' => 'Código', 'descripcion' => 'Descripción', 'status' => 'Estado'], 'idrol'],
             'modulos' => ['modulo', ['codigo' => 'Código', 'titulo' => 'Módulo', 'capacidad_base' => 'Capacidad', 'ruta_nombre' => 'Ruta', 'status' => 'Estado'], 'idmodulo'],
             'menu' => ['menu_item', ['titulo' => 'Opción', 'ruta_nombre' => 'Ruta', 'parent_id' => 'Grupo', 'orden' => 'Orden', 'visible' => 'Visible'], 'idmenu_item'],
             'sesiones' => ['sessions', ['user_id' => 'Usuario', 'ip_address' => 'IP', 'last_activity' => 'Última actividad'], 'last_activity'],

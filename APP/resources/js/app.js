@@ -1,6 +1,9 @@
 import './bootstrap';
 import './notifications';
 import './institution-editor';
+import './security-editor';
+import './employee-credential';
+import './profile-portal';
 
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-menu-toggle]');

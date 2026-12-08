@@ -6,9 +6,9 @@ use App\Livewire\SelectorSucursal;
 use App\Models\Autorizacion;
 use App\Models\MenuItem;
 use App\Models\Parametro;
-use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\Auditoria;
 use App\Services\Parametros;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,10 +30,10 @@ class PrimeraEntregaTest extends TestCase
         $this->seed();
     }
 
-    private function user(string $role = 'administrador', string $name = 'admin', ?int $branch = null): Persona
+    private function user(string $role = 'administrador', string $name = 'admin', ?int $branch = null): UsuarioInterno
     {
         $branch ??= Sucursal::where('codigo', 'CENTRAL')->value('id');
-        $user = Persona::create(['nombre' => ucfirst($name), 'apellido' => 'Prueba', 'usuario' => $name, 'email' => $name.'@example.test', 'password' => 'PruebaSegura123!', 'id_rol' => Rol::where('codigo', $role)->value('idrol'), 'id_sucursal_default' => $branch, 'must_change_password' => false]);
+        $user = UsuarioInterno::crearConIdentidad(['nombre' => ucfirst($name), 'apellido' => 'Prueba', 'usuario' => $name, 'email' => $name.'@example.test', 'password' => 'PruebaSegura123!', 'id_rol' => Rol::where('codigo', $role)->value('idrol'), 'id_sucursal_default' => $branch, 'must_change_password' => false]);
         $user->sucursales()->attach($branch, ['activo' => true]);
 
         return $user;

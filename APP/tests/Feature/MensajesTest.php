@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -19,10 +19,10 @@ class MensajesTest extends TestCase
         $this->seed();
     }
 
-    private function user(string $role = 'administrador'): Persona
+    private function user(string $role = 'administrador'): UsuarioInterno
     {
         $branch = Sucursal::firstOrFail();
-        $user = Persona::create(['nombre' => 'Prueba', 'apellido' => 'Mensajes', 'usuario' => 'prueba', 'email' => 'prueba@example.test',
+        $user = UsuarioInterno::crearConIdentidad(['nombre' => 'Prueba', 'apellido' => 'Mensajes', 'usuario' => 'prueba', 'email' => 'prueba@example.test',
             'password' => 'PruebaSegura123!', 'id_rol' => Rol::where('codigo', $role)->value('idrol'),
             'id_sucursal_default' => $branch->id, 'must_change_password' => false]);
         $user->sucursales()->attach($branch->id, ['activo' => true]);

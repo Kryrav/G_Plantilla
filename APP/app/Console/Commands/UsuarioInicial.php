@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\Auditoria;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +20,7 @@ class UsuarioInicial extends Command
     public function handle(): int
     {
         $username = $this->argument('usuario');
-        if (! preg_match('/^[a-z0-9_-]{3,40}$/', $username) || Persona::where('usuario', $username)->exists()) {
+        if (! preg_match('/^[a-z0-9_-]{3,40}$/', $username) || UsuarioInterno::where('usuario', $username)->exists()) {
             $this->error('Usuario inválido o ya existente. No se modificó ninguna cuenta.');
 
             return self::FAILURE;
@@ -34,7 +34,7 @@ class UsuarioInicial extends Command
         }
         $password = 'Ns7!'.Str::random(20);
         DB::transaction(function () use ($username, $role, $branches, $password) {
-            $user = Persona::create(['nombre' => ucfirst($username), 'apellido' => 'Plantilla', 'usuario' => $username, 'email' => $username.'@example.test', 'password' => $password, 'id_rol' => $role->getKey(), 'id_sucursal_default' => $branches->first()->id, 'must_change_password' => true]);
+            $user = UsuarioInterno::crearConIdentidad(['nombre' => ucfirst($username), 'apellido' => 'Plantilla', 'usuario' => $username, 'email' => $username.'@example.test', 'password' => $password, 'id_rol' => $role->getKey(), 'id_sucursal_default' => $branches->first()->id, 'must_change_password' => true]);
             $user->sucursales()->sync($branches->mapWithKeys(fn ($b) => [$b->id => ['activo' => true]])->all());
             app(Auditoria::class)->registrar('usuario.aprovisionar', 'persona:'.$user->getKey(), ['usuario' => $username, 'rol' => $role->codigo]);
         });
