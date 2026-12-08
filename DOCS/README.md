@@ -10,6 +10,8 @@ La [validación de administración institucional](VALIDACION_INSTITUCION.md) des
 
 La [guía de notificaciones y confirmaciones](NOTIFICACIONES.md) documenta SweetAlert2, los avisos globales, las confirmaciones de acciones sensibles y la integración con Laravel y Livewire.
 
+La propuesta de **Mi espacio por rol** incluye una [lámina comparativa](diseno-portal-personal/referencia-roles.png) y una [maqueta interactiva](diseno-portal-personal/maqueta.html). Abre el HTML en un navegador y alterna entre Administrador y Operador de sucursal para revisar el menú, los accesos y las secciones del portal con datos ficticios.
+
 ## Referencias versionadas
 
 | Ruta | Propósito |
