@@ -72,6 +72,40 @@ app:instalar se limita al entorno local, crea la base si hace falta, genera APP_
 
 En Apache/WampServer configurar el DocumentRoot del sitio en **APP/public**. La carpeta de la aplicación, .env, DOCS y storage/app/private deben permanecer fuera del contenido servido. No se modificaron la configuración global de WampServer ni la versión de PHP del equipo.
 
+## Aplicar migraciones en una instalación existente
+
+Actualizar el código desde Git trae los archivos de migración. Laravel aplica los cambios a la base configurada para esa instalación al ejecutar `php artisan migrate` desde `APP`.
+
+1. Desde la raíz del repositorio, revisar `git status --short --branch`. Guardar los cambios locales si los hay y actualizar la rama:
+
+   ```powershell
+   git switch dev_ale
+   git pull --ff-only origin dev_ale
+   Set-Location APP
+   ```
+
+2. Revisar `DB_HOST`, `DB_PORT` y `DB_DATABASE` en `.env`. Si se cambió esa configuración y Laravel la tenía en caché, ejecutar `php artisan config:clear`. Confirmar la conexión efectiva y revisar las migraciones pendientes:
+
+   ```powershell
+   php artisan db:show
+   php artisan migrate:status
+   ```
+
+3. Antes de aplicar el cambio, crear un respaldo de la base de destino y comprobar que se puede restaurar en una base separada. Conservar la `APP_KEY` y los archivos privados, incluidos los logos y las fotos de empleados. Si la instalación está en uso, programar una ventana sin escrituras desde antes del respaldo hasta completar la verificación.
+
+4. Aplicar las migraciones pendientes y comprobar que figuren como `Ran`:
+
+   ```powershell
+   php artisan migrate
+   php artisan migrate:status
+   ```
+
+   Laravel ejecuta las pendientes en orden y registra las aplicadas. En producción, confirmar la ejecución cuando el comando lo solicite.
+
+5. Iniciar sesión con una cuenta existente. Comprobar que conserva su rol y sucursales, abrir **Organización → Empleados** y revisar la ficha y la opción **Ver credencial** de un empleado activo con una cuenta administrativa.
+
+Si falla una migración de Personal, revisar el error y el estado del esquema antes de volver a ejecutarla. Para regresar al esquema anterior, restaurar el respaldo de la base junto con los archivos privados respaldados y recuperar la versión de código que corresponde a esa copia. Revisar las operaciones registradas después del respaldo antes de restaurar. `migrate:fresh` y `migrate:refresh` reconstruyen tablas y pueden eliminar datos de una instalación existente.
+
 ## Recorrido para probar
 
 1. Ingresar como admin y cambiar la contraseña temporal. Ver el dashboard, las sucursales, el perfil de acceso y los últimos eventos.
@@ -102,7 +136,7 @@ Desde la ficha se puede guardar, reemplazar o retirar una foto JPG, PNG o WEBP d
 
 Para una ficha activa, **Ver credencial → Imprimir credencial** abre el diseño con el logo institucional, la foto o iniciales, el nombre, cargo, código y sucursal. El diseño imprime una tarjeta de 85,6 × 54 mm al 100 % de escala. En el diálogo de impresión desactivar encabezados y pies. El Administrador recibe el permiso de impresión al migrar. Se puede delegar la capacidad **Imprimir credenciales del personal** con alcance global a roles que ya tengan lectura de Empleados.
 
-Para una instalación existente, restaurar primero una copia privada del respaldo y ensayar `php artisan migrate --no-interaction` sobre ella. Conservar un respaldo íntegro antes de migrar la base de trabajo. Las migraciones de personal trasladan columnas y usan la restauración del respaldo como procedimiento de regreso al esquema anterior. Restaurar junto con la versión anterior del código y revisar qué operaciones se registraron después de la copia.
+Para actualizar una instalación existente, seguir el [procedimiento de migración](#aplicar-migraciones-en-una-instalación-existente).
 
 ## Verificación
 

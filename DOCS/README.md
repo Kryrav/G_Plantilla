@@ -4,6 +4,8 @@ La [propuesta de primera entrega](propuesta_base_organizacion_seguridad_laravel.
 
 La [bitácora de versionado](VERSIONADO.md) detalla los commits iniciales y el uso de main, v1 y dev_ale.
 
+La [guía para aplicar migraciones](../APP/README.md#aplicar-migraciones-en-una-instalación-existente) explica cómo actualizar dev_ale, comprobar la conexión, respaldar la base y verificar los cambios de estructura de una instalación existente.
+
 La [validación de administración institucional](VALIDACION_INSTITUCION.md) describe cómo probar la prioridad 1: identidad, contactos, logo, permisos, persistencia y auditoría.
 
 La [guía de notificaciones y confirmaciones](NOTIFICACIONES.md) documenta SweetAlert2, los avisos globales, las confirmaciones de acciones sensibles y la integración con Laravel y Livewire.
