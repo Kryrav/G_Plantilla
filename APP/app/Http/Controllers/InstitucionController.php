@@ -7,7 +7,6 @@ use App\Http\Requests\ActualizarInstitucionRequest;
 use App\Models\Institucion;
 use App\Services\LogoInstitucional;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class InstitucionController extends Controller
 {
@@ -38,12 +37,7 @@ class InstitucionController extends Controller
     {
         // La identidad visual está disponible a todo usuario autenticado del espacio institucional.
         $institution = Institucion::orderBy('id_institucion')->firstOrFail();
-        abort_unless($logos->existe($institution->logo_path), 404);
-        $disk = Storage::disk('institution_logos');
 
-        return response()->file($disk->path($institution->logo_path), [
-            'Content-Type' => $disk->mimeType($institution->logo_path),
-            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store',
-        ]);
+        return $logos->respuesta($institution->logo_path);
     }
 }

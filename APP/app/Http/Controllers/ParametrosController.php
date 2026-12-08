@@ -20,7 +20,9 @@ class ParametrosController extends Controller
     {
         Gate::authorize('module', ['parametros']);
         $global = app(AccesoUsuario::class)->alcance($request->user(), 'parametros') === 'global';
-        $records = Parametro::query()->when(! $global, fn ($q) => $q->where(fn ($q) => $q->whereNull('id_sucursal')->orWhere('id_sucursal', session('sucursal_id'))))->orderBy('clave')->get();
+        $records = Parametro::whereIn('clave', array_keys(config('plantilla.parameters')))
+            ->when(! $global, fn ($q) => $q->where(fn ($q) => $q->whereNull('id_sucursal')->orWhere('id_sucursal', session('sucursal_id'))))
+            ->orderBy('clave')->get();
 
         return view('panel.parameters', compact('records', 'global'));
     }

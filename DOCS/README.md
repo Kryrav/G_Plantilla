@@ -12,6 +12,8 @@ La [guía de notificaciones y confirmaciones](NOTIFICACIONES.md) documenta Sweet
 
 La propuesta de **Mi espacio por rol** incluye una [lámina comparativa](diseno-portal-personal/referencia-roles.png) y una [maqueta interactiva](diseno-portal-personal/maqueta.html). Abre el HTML en un navegador y alterna entre Administrador y Operador de sucursal para revisar el menú, los accesos y las secciones del portal con datos ficticios.
 
+El [plan del sitio web y su apariencia](PLAN_SITIO_WEB_APARIENCIA.md) define las paletas de Front Models, la vista previa y publicación institucional, y la portada de respaldo cuando los datos están temporalmente indisponibles.
+
 ## Referencias versionadas
 
 | Ruta | Propósito |

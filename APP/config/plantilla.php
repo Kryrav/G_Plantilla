@@ -21,6 +21,7 @@ return [
         'empleados' => ['titulo' => 'Empleados', 'grupo' => 'Organización', 'capacidad' => 'staff'],
         'parametros' => ['titulo' => 'Parámetros', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'gestiones' => ['titulo' => 'Gestiones y contadores', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
+        'sitio-web' => ['titulo' => 'Apariencia', 'grupo' => 'Sitio web', 'capacidad' => 'sitio-web'],
         'usuarios' => ['titulo' => 'Usuarios y asignaciones', 'grupo' => 'Seguridad', 'capacidad' => 'users'],
         'roles' => ['titulo' => 'Roles y permisos', 'grupo' => 'Seguridad', 'capacidad' => 'security'],
         'modulos' => ['titulo' => 'Módulos', 'grupo' => 'Seguridad', 'capacidad' => 'security'],
