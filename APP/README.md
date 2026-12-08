@@ -104,6 +104,8 @@ Actualizar el código desde Git trae los archivos de migración. Laravel aplica 
 
 5. Iniciar sesión con una cuenta existente. Comprobar que conserva su rol y sucursales, abrir **Organización → Empleados** y revisar la ficha y la opción **Ver credencial** de un empleado activo con una cuenta administrativa.
 
+Para las migraciones de inventario, revisar las [reglas de existencias, mermas y kardex](database/README_INVENTARIO.md#actualización-de-una-instalación-existente). Las bases con historial se validan antes de asignar lotes a movimientos anteriores.
+
 Si falla una migración de Personal, revisar el error y el estado del esquema antes de volver a ejecutarla. Para regresar al esquema anterior, restaurar el respaldo de la base junto con los archivos privados respaldados y recuperar la versión de código que corresponde a esa copia. Revisar las operaciones registradas después del respaldo antes de restaurar. `migrate:fresh` y `migrate:refresh` reconstruyen tablas y pueden eliminar datos de una instalación existente.
 
 ## Recorrido para probar
