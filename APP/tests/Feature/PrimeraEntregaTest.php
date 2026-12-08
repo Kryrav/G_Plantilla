@@ -79,7 +79,9 @@ class PrimeraEntregaTest extends TestCase
     public function test_admin_can_open_every_menu_page_and_forms(): void
     {
         $this->actingAs($this->user());
+        $dashboard = $this->get('/dashboard')->assertOk();
         foreach (array_keys(config('plantilla.modules')) as $module) {
+            $dashboard->assertSee('data-nav-option="'.$module.'"', false);
             $this->get(route($module.'.index'))->assertOk();
         }
         foreach (['sucursales', 'terminales', 'contactos', 'usuarios', 'roles'] as $module) {
@@ -186,6 +188,26 @@ class PrimeraEntregaTest extends TestCase
     {
         $this->actingAs($this->user('usuario'))->get('/dashboard')->assertOk()->assertDontSee('Roles y permisos');
         $this->get('/roles')->assertForbidden();
+    }
+
+    public function test_menu_keeps_authorized_items_moved_to_root_and_respects_visibility(): void
+    {
+        $admin = $this->user();
+        $operator = $this->user('operador-sucursal', 'operador');
+        $item = MenuItem::where('ruta_nombre', 'roles.index')->firstOrFail();
+        $this->actingAs($admin)->post('/menu/'.$item->getKey(), [
+            'titulo' => $item->titulo, 'orden' => $item->orden, 'visible' => true, 'parent_id' => null,
+        ])->assertRedirect();
+        $this->get('/dashboard')->assertOk()->assertSee('Accesos directos')->assertSee('data-nav-option="roles"', false);
+
+        $this->post('/logout')->assertRedirect();
+        $this->actingAs($operator)->get('/dashboard')->assertOk()->assertDontSee('data-nav-option="roles"', false);
+        $this->get('/roles')->assertForbidden();
+        $this->post('/logout')->assertRedirect();
+
+        $item->update(['visible' => false]);
+        $this->actingAs($admin)->get('/dashboard')->assertOk()->assertDontSee('data-nav-option="roles"', false);
+        $this->get('/roles')->assertOk();
     }
 
     public function test_admin_cannot_edit_their_own_role(): void
