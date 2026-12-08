@@ -63,15 +63,15 @@ return new class extends Migration
         Schema::create('movimiento_inventario', function (Blueprint $t) {
             $t->id('id_movimiento');
             $t->foreignId('id_producto')->constrained('producto', 'id_producto')->restrictOnDelete();
-            
-            // CAMBIO REALIZADO AQUÍ
             $t->foreignId('id_persona')->constrained('persona', 'id_persona')->restrictOnDelete();
-            
             $t->foreignId('id_sucursal')->constrained('sucursal')->restrictOnDelete();
             
+            // Nueva relación (para que en ventas futuras)
+            $t->foreignId('id_detalle_entrada')->nullable()->constrained('detalle_entrada_inventario', 'id_detalle_entrada')->restrictOnDelete();
+            
             $t->enum('tipo', ['entrada', 'salida', 'ajuste_entrada', 'ajuste_salida']);
-            $t->decimal('cantidad', 15, 3); // Unidad base
-            $t->string('referencia', 100)->nullable();
+            $t->decimal('cantidad', 15, 3);
+            $t->string('referencia', 100)->nullable(); // por si es una venta o ajuste manual
             $t->text('motivo')->nullable();
             $t->dateTime('fecha_movimiento')->useCurrent();
         });
