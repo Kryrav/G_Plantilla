@@ -10,11 +10,11 @@ El editor incluye el estilo institucional original además de las cinco paletas 
 
 En **Contenido de portada** puedes editar el título y la descripción y elegir una imagen de la biblioteca. Los campos de texto vacíos toman los valores de la ficha institucional. **Según la paleta** utiliza la imagen asociada al estilo seleccionado. En **Secciones visibles** puedes activar o desactivar Misión y Visión, el contacto y la muestra. Los cambios aparecen en la vista previa mientras editas. **Descartar cambios** restaura la versión publicada y **Publicar** guarda el conjunto de ajustes.
 
-Las etapas 3 y 4 quedan pendientes de integrar los servicios de inventario y de venta de la instalación. Las migraciones de `dev_dani` aportan el esquema inicial de catálogo y abastecimiento.
+Las etapas 3 y 4 quedan pendientes de conectar los servicios de inventario y de venta con la web. El esquema integrado ya incluye catálogo, abastecimiento, lotes, vencimientos y mermas. [Reglas de inventario](../APP/database/README_INVENTARIO.md)
 
 ## Punto de partida
 
-En `dev_ale`, `/` muestra la portada institucional y Laravel ya tiene datos de institución, logo, permisos, menú y auditoría. Las migraciones de catálogo y abastecimiento revisadas están en `dev_dani`. [Rutas actuales](../APP/routes/web.php) · [Configuración de módulos](../APP/config/plantilla.php) · [Revisión de inventario](../APP/database/README_INVENTARIO.md)
+En `dev_ale`, `/` muestra la portada institucional y Laravel ya tiene datos de institución, logo, permisos, menú y auditoría. Las migraciones de catálogo y abastecimiento de `dev_dani` se integraron al proyecto. [Rutas actuales](../APP/routes/web.php) · [Configuración de módulos](../APP/config/plantilla.php) · [Revisión de inventario](../APP/database/README_INVENTARIO.md)
 
 `front_model` reúne cinco estilos que comparten cabecera, portada, secciones destacadas y catálogo. Las fichas, precios, pedidos y reservas de la maqueta son de referencia. El sitio se construiría con Blade y Vite, tomando de la maqueta los estilos, la estructura y las imágenes seleccionadas. [Modelos y paletas](front_model/src/data/stores.ts) · [Composición de las plantillas](front_model/src/App.tsx) · [Imágenes](front_model/src/assets/images)
 

@@ -4,7 +4,7 @@
 
 Esta propuesta describe cómo extender inventario para controlar existencias por lote, vigencia y sucursal, aplicar la salida FEFO (*First Expired, First Out*, primero en vencer, primero en salir) y registrar mermas con trazabilidad. Es un diseño de análisis, no una migración ejecutable ni una aprobación de reglas fiscales o sanitarias.
 
-Las migraciones de catálogo y abastecimiento examinadas previamente están en la rama `dev_dani`. La rama actual `dev_ale` no las contiene todavía. El esquema siguiente es una propuesta que debe integrarse con esas migraciones cuando las ramas y el alcance de inventario se acuerden.
+Las migraciones de catálogo y abastecimiento de `dev_dani` ya forman parte de la base del proyecto. La implementación incorpora un lote por renglón de entrada, saldo físico por lote, mermas con detalle y reversiones en el kardex. El documento conserva el diseño de referencia para las etapas de reservas, venta y alertas. [Esquema implementado y actualización](README_INVENTARIO.md)
 
 ## Esquema relacional
 

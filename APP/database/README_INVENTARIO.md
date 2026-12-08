@@ -1,13 +1,38 @@
 # Revisión previa de las migraciones de inventario
 
-Este documento registra los puntos que deben definirse antes de ejecutar las migraciones de catálogo, stock y abastecimiento en una instalación del proyecto. Resume los riesgos del esquema actual para que el equipo pueda decidir reglas de negocio, integridad y alcance antes de iniciar la implementación de las pantallas y operaciones.
+El esquema de catálogo, abastecimiento e inventario incorpora restricciones para relacionar productos, presentaciones, sucursales y cuentas. También incluye existencias por lote, vencimientos, mermas y un kardex que actualiza los saldos dentro de la misma transacción.
 
 ## Migraciones revisadas
 
 - `migrations/2026_12_07_120000_create_inventory_catalog.php`, que crea categorías, productos, presentaciones y stock por sucursal.
 - `migrations/2026_12_07_120100_create_supply_management.php`, que crea proveedores, entradas, detalles y movimientos de inventario.
+- `migrations/2026_12_08_130000_reforzar_relaciones_de_inventario.php`, que vincula a los responsables con `usuario_interno`, completa el origen del movimiento en instalaciones anteriores y exige coincidencia de producto, presentación y sucursal.
+- `migrations/2026_12_08_130100_registrar_lotes_y_mermas.php`, que incorpora lotes, documentos de merma y sus detalles, reconstruye saldos de un historial conciliado y agrega el indicador de publicación web.
+- `migrations/2026_12_08_130200_proteger_kardex_y_existencias.php`, que valida las cantidades, impide duplicar recepciones y reversos, y actualiza el saldo de lote y el stock por sucursal al registrar el movimiento.
 
-## Observaciones antes de implementar
+## Reglas del esquema actual
+
+| Operación | Regla |
+|---|---|
+| Recepción | El renglón identifica la sucursal de la cabecera y una presentación del mismo producto. Se crea un lote con ese origen por cada renglón. Si una recepción llega en varios lotes, se registra un renglón por lote. |
+| Entrada al stock | El lote nuevo empieza en cero. El movimiento `entrada` se registra una vez por renglón y por la cantidad total en unidades base. El código y la fecha de vencimiento son obligatorios cuando el producto lo requiere. |
+| Disponibilidad | `stock_actual` muestra el saldo físico agregado. Para obtener el saldo vendible, filtrar lotes con saldo positivo, habilitados y vigentes según la fecha local de la sucursal. El índice de lotes permite ordenarlos por vencimiento para FEFO. |
+| Salida | El movimiento identifica el lote, producto, sucursal y cuenta responsable. La salida se valida contra la fecha del movimiento, que debe registrarse en la hora local de la sucursal. Un lote es válido durante su fecha de vencimiento. |
+| Merma | El detalle conserva la causa, la cantidad y el costo del lote. Un ajuste de salida vinculado requiere un documento confirmado y se admite una sola vez por detalle. |
+| Reversión | El kardex conserva el movimiento original. La reversión debe compensar su cantidad en el mismo lote. Para anular una recepción o merma aplicada, primero se registran las reversiones correspondientes. |
+
+El código de aplicación debe crear el documento, los detalles, los lotes y sus movimientos en una transacción. Las cantidades de lote y stock se corrigen mediante el kardex. Los módulos futuros definirán reservas, políticas de aprobación y la selección automática FEFO en los flujos de venta.
+
+## Actualización de una instalación existente
+
+Aplicar desde `APP` después de restaurar una copia del respaldo y comprobar que se conservan las cuentas, sucursales y parámetros. [Procedimiento del proyecto](../README.md#aplicar-migraciones-en-una-instalación-existente)
+
+1. Ejecutar `php artisan migrate:status` y confirmar la base de destino.
+2. Ejecutar `php artisan migrate`. En una instalación de Dani, las migraciones nuevas se encargan de completar la columna de origen y las relaciones pendientes.
+3. Si se detectan movimientos sin origen identificable, saldos negativos o diferencias entre stock y kardex, conciliar el historial con los documentos de respaldo. Una salida sin renglón asociado se puede migrar a una apertura por producto y sucursal cuando ese contexto tiene un historial sin lotes y el saldo cuadra.
+4. Confirmar que las migraciones figuran como `Ran`. Validar una recepción, una salida, una merma y sus reversiones en una base de prueba. Para volver al esquema anterior con sus datos, usar el respaldo tomado antes de actualizar.
+
+## Observaciones iniciales del modelo de Dani
 
 | Área | Observación | Qué analizar antes de implementar | Riesgo si no se resuelve |
 |---|---|---|---|
@@ -35,15 +60,13 @@ Este documento registra los puntos que deben definirse antes de ejecutar las mig
 | Proveedor | El RUC es obligatorio y único, y se guarda razón social y contacto. | Confirmar formato del identificador fiscal, proveedores sin RUC y posible alcance institucional de la unicidad. | Rechazar proveedores válidos o imponer unicidad incorrecta. |
 | Catálogo inicial | No se describen unidades base, familias, impuestos ni clasificación fiscal del producto. | Acordar los datos mínimos del producto para inventario y futura facturación. | Tener que alterar el catálogo al iniciar ventas o facturación. |
 | Alcance de la primera entrega | Las migraciones incluyen inventario y abastecimiento, pero no definen ventas ni facturación. | Separar el alcance inicial del modelo futuro y conservar compatibilidad con documentos de venta. | Acoplar compras e inventario de forma que complique ventas posteriores. |
-| Pruebas de aceptación | No se identifican casos de prueba para los flujos de compra y stock. | Preparar casos de alta, recepción, anulación, permisos, errores, concurrencia y rollback. | Implementar un esquema que migra, pero no sostiene los flujos reales. |
+| Pruebas de aceptación | El modelo inicial no incluía pruebas de los flujos de compra y stock. | Mantener las pruebas de recepción, merma y reversión al integrar las pantallas y servicios. | Introducir errores en los flujos operativos aunque el esquema migre correctamente. |
 
-## Secuencia sugerida de revisión
+## Puntos para las siguientes etapas
 
 1. Acordar reglas del inventario, las presentaciones, las unidades, los lotes y el cálculo de costos.
 2. Definir los flujos de recepción, aplicación al stock, ajustes y anulación conservando su trazabilidad.
 3. Confirmar las relaciones con cuentas internas, sucursales, permisos y auditoría del sistema.
 4. Verificar el alcance institucional de códigos, nombres y proveedores, junto con las convenciones de claves e índices.
-5. Probar las migraciones `up` y `down` en una base aislada con el mismo motor que se usará en cada entorno objetivo.
-6. Escribir los casos de aceptación antes de aplicar las migraciones a bases con datos.
-
-Este archivo documenta observaciones de diseño. No modifica el esquema ni aplica migraciones.
+5. Probar próximas actualizaciones y la restauración del respaldo en una base aislada con el mismo motor del entorno de destino.
+6. Ampliar los casos de aceptación al incorporar los flujos de venta, reserva y devolución.
