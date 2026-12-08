@@ -75,7 +75,7 @@
                                 <td>
                                     <div class="security-person">
                                         @if($isUsers)
-                                            <span class="security-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($record->nombre, 0, 1).mb_substr($record->apellido, 0, 1)) }}</span>
+                                            <span class="security-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($record->datos->nombre, 0, 1).mb_substr($record->datos->apellido, 0, 1)) }}</span>
                                         @endif
                                         <div>
                                             <strong>{{ $isUsers ? $record->name : $record->nombrerol }}</strong>

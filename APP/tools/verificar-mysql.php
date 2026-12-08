@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\ParametrosController;
 use App\Models\Autorizacion;
-use App\Models\Persona;
+use App\Models\UsuarioInterno;
 use App\Services\Parametros;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -26,7 +26,7 @@ foreach ($tables as $table) {
 $db->beginTransaction();
 try {
     $session = $app['session']->driver();
-    $makeRequest = function (string $uri, array $data, Persona $user) use ($app, $session) {
+    $makeRequest = function (string $uri, array $data, UsuarioInterno $user) use ($app, $session) {
         auth()->setUser($user);
         $request = Request::create($uri, 'POST', $data);
         $request->setLaravelSession($session);
@@ -35,8 +35,8 @@ try {
 
         return $request;
     };
-    $admin = Persona::where('usuario', 'admin')->firstOrFail();
-    $reviewer = Persona::where('usuario', 'revisor')->firstOrFail();
+    $admin = UsuarioInterno::where('usuario', 'admin')->firstOrFail();
+    $reviewer = UsuarioInterno::where('usuario', 'revisor')->firstOrFail();
     $controller = $app->make(ParametrosController::class);
     $before = $app->make(Parametros::class)->valor('seguridad.sesion_minutos');
     $controller->save($makeRequest('/parametros', ['clave' => 'seguridad.sesion_minutos', 'valor' => '45', 'motivo' => 'Verificación transaccional de MySQL'], $admin));

@@ -20,7 +20,7 @@
         <div class="sidebar-bottom"><span class="pill">Fase 01</span><p>Una base para crecer.</p><small>Organización y acceso seguro</small></div>
     </aside>
     <div class="app-main">
-        <header class="topbar"><div class="topbar-left"><button type="button" class="menu-toggle" data-menu-toggle aria-label="Abrir menú" aria-expanded="false">☰</button><span class="breadcrumb">Administración <span>/</span> <strong>@yield('title', 'Resumen general')</strong></span></div><div class="topbar-right"><livewire:selector-sucursal /><a href="{{ route('perfil.edit') }}" class="avatar" title="Mi perfil">{{ mb_substr(auth()->user()->nombre, 0, 1) }}</a><form action="{{ route('logout') }}" method="POST">@csrf<button class="text-button" type="submit">Salir</button></form></div></header>
+        <header class="topbar"><div class="topbar-left"><button type="button" class="menu-toggle" data-menu-toggle aria-label="Abrir menú" aria-expanded="false">☰</button><span class="breadcrumb">Administración <span>/</span> <strong>@yield('title', 'Resumen general')</strong></span></div><div class="topbar-right"><livewire:selector-sucursal /><a href="{{ route('perfil.edit') }}" class="avatar" title="Mi perfil">{{ mb_substr(auth()->user()->name, 0, 1) }}</a><form action="{{ route('logout') }}" method="POST">@csrf<button class="text-button" type="submit">Salir</button></form></div></header>
         <main class="page-content">@include('partials.messages') @yield('content')</main>
         <footer class="panel-footer"><span>{{ $institution?->nombre }} · Gestión institucional</span><span>Primera entrega · {{ date('Y') }}</span></footer>
     </div>

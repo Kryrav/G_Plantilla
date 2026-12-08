@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
 use App\Http\Controllers\PanelController;
@@ -33,6 +34,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/'.$module, [PanelController::class, 'listing'])->defaults('module', $module)->name($module.'.index');
     }
     Route::get('/usuarios', [SeguridadController::class, 'listing'])->defaults('module', 'usuarios')->name('usuarios.index');
+    Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados.index');
+    Route::get('/empleados/nuevo', [EmpleadoController::class, 'create'])->name('empleados.create');
+    Route::post('/empleados', [EmpleadoController::class, 'store'])->name('empleados.store');
+    Route::get('/empleados/{empleado}', [EmpleadoController::class, 'show'])->whereNumber('empleado')->name('empleados.show');
+    Route::get('/empleados/{empleado}/editar', [EmpleadoController::class, 'edit'])->whereNumber('empleado')->name('empleados.edit');
+    Route::put('/empleados/{empleado}', [EmpleadoController::class, 'update'])->whereNumber('empleado')->name('empleados.update');
+    Route::post('/empleados/{empleado}/baja', [EmpleadoController::class, 'close'])->whereNumber('empleado')->name('empleados.close');
+    Route::post('/empleados/{empleado}/reingreso', [EmpleadoController::class, 'reopen'])->whereNumber('empleado')->name('empleados.reopen');
     Route::get('/roles', [SeguridadController::class, 'listing'])->defaults('module', 'roles')->name('roles.index');
     Route::get('/usuarios/nuevo', [SeguridadController::class, 'userForm'])->name('usuarios.create');
     Route::get('/usuarios/{id}/editar', [SeguridadController::class, 'userForm'])->whereNumber('id')->name('usuarios.edit');

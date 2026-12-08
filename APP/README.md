@@ -43,7 +43,7 @@ composer run dev
 | PHPUnit | Dependencia de desarrollo | Pruebas de reglas y acceso |
 | Playwright | Dependencia de desarrollo | Pruebas de escritorio y móvil en Chrome |
 
-Composer y npm tienen sus archivos de bloqueo. Para replicar la instalación se usa composer install y npm ci; no se requieren paquetes de permisos adicionales. La aplicación conserva persona, rol, permisos y rol_capacidad como fuentes del acceso.
+Composer y npm tienen sus archivos de bloqueo. Para replicar la instalación se usa composer install y npm ci; no se requieren paquetes de permisos adicionales. La aplicación usa usuario_interno, rol, permisos y rol_capacidad como fuentes del acceso. La tabla persona almacena la ficha personal.
 
 ## Instalación en otra copia
 
@@ -91,6 +91,14 @@ Los cambios de rol, permisos o asignaciones revocan el acceso de sesiones anteri
 El entorno utiliza **MAIL_MAILER=log**. Los mensajes de recuperación se escriben en storage/logs/laravel.log y no se envían por SMTP. Para recibir correos reales configurar el transporte y sus credenciales en .env y usar direcciones reales en los usuarios. Los enlaces registrados contienen tokens de recuperación y deben tratarse como privados.
 
 Los usuarios existentes pueden recuperar su contraseña desde el acceso. Si se pierde toda cuenta administrativa, la persona que administra el servidor puede aprovisionar otra con app:usuario-inicial usando un nombre nuevo y retirar la cuenta anterior desde Usuarios una vez recuperado el acceso.
+
+## Gestión de empleados
+
+En **Organización → Empleados** se puede buscar o registrar una identidad y completar su ficha laboral. Desde la ficha, **Habilitar acceso** abre el formulario de Usuarios con la identidad seleccionada. Para una cuenta anterior, **Registrar como empleado** reutiliza sus datos personales. El permiso de Empleados se asigna al Administrador en la migración y puede configurarse en Roles.
+
+La baja cambia el estado laboral, desactiva la cuenta vinculada, revoca sus sesiones y registra el evento en una transacción. El reingreso activa la ficha laboral. Si corresponde, un administrador debe habilitar el acceso desde Usuarios. La sucursal laboral se administra en Empleados y las sucursales de acceso en Usuarios.
+
+Para una instalación existente, restaurar primero una copia privada del respaldo y ensayar `php artisan migrate --no-interaction` sobre ella. Conservar un respaldo íntegro antes de migrar la base de trabajo. Las migraciones de personal trasladan columnas y usan la restauración del respaldo como procedimiento de regreso al esquema anterior. Restaurar junto con la versión anterior del código y revisar qué operaciones se registraron después de la copia.
 
 ## Verificación
 

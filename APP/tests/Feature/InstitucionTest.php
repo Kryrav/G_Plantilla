@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Institucion;
 use App\Models\Modulo;
-use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\Auditoria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -25,10 +25,10 @@ class InstitucionTest extends TestCase
         $this->seed();
     }
 
-    private function user(string $role = 'administrador', string $username = 'admin'): Persona
+    private function user(string $role = 'administrador', string $username = 'admin'): UsuarioInterno
     {
         $branch = Sucursal::firstOrFail();
-        $user = Persona::create(['nombre' => ucfirst($username), 'apellido' => 'Prueba', 'usuario' => $username,
+        $user = UsuarioInterno::crearConIdentidad(['nombre' => ucfirst($username), 'apellido' => 'Prueba', 'usuario' => $username,
             'email' => $username.'@example.test', 'password' => 'PruebaSegura123!',
             'id_rol' => Rol::where('codigo', $role)->value('idrol'), 'must_change_password' => false,
             'id_sucursal_default' => $branch->id]);

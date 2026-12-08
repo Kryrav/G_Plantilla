@@ -24,6 +24,7 @@
             @csrf
             @if($record->exists) @method('PUT') @endif
             <input type="hidden" name="_editor" value="usuario">
+            @if($employee)<input type="hidden" name="id_empleado" value="{{ $employee->id }}">@endif
 
             <div class="security-editor">
                 <nav class="security-editor-nav" aria-label="Secciones del usuario">
@@ -34,9 +35,26 @@
                 <div class="security-sections">
                     <section id="cuenta" class="security-section" aria-labelledby="cuenta-title" tabindex="-1">
                         <h2 id="cuenta-title">Datos de la cuenta</h2>
-                        <p class="security-help">El nombre de usuario se usa para ingresar al sistema.</p>
+                        @if($employee || $record->exists)
+                            <p class="security-help">Ficha personal: <strong>{{ $employee?->datos->name ?? $record->name }}</strong>.
+                                @if($employee)
+                                    <a class="text-link" href="{{ route('empleados.show', $employee) }}">Ver ficha laboral</a>
+                                @elseif($record->datos->empleado)
+                                    @can('module', ['empleados'])<a class="text-link" href="{{ route('empleados.show', $record->datos->empleado) }}">Ver ficha laboral</a>@endcan
+                                @else
+                                    @can('module', ['empleados', 'w'])<a class="text-link" href="{{ route('empleados.create', ['persona' => $record->id_persona_datos]) }}">Registrar como empleado</a>@endcan
+                                @endif
+                            </p>
+                        @endif
+                        <p class="security-help">Usa el nombre de usuario para ingresar y el correo de acceso para recuperar la contraseña.</p>
                         <div class="form-grid">
-                            @foreach(['nombre' => ['Nombre', 80, 'text'], 'apellido' => ['Apellido', 100, 'text'], 'usuario' => ['Nombre de usuario', 50, 'text'], 'email' => ['Correo', 255, 'email']] as $key => [$label, $max, $type])
+                            @php
+                                $fields = ['usuario' => ['Nombre de usuario', 50, 'text'], 'email' => ['Correo', 255, 'email']];
+                                if (!$employee && !$record->exists) {
+                                    $fields = ['nombre' => ['Nombre', 80, 'text'], 'apellido' => ['Apellido', 100, 'text']] + $fields;
+                                }
+                            @endphp
+                            @foreach($fields as $key => [$label, $max, $type])
                                 <div>
                                     <label for="user-{{ $key }}">{{ $label }}</label>
                                     <input id="user-{{ $key }}" name="{{ $key }}" type="{{ $type }}" maxlength="{{ $max }}"

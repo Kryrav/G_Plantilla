@@ -7,6 +7,7 @@ return [
         'contactos' => ['titulo' => 'Contactos', 'grupo' => 'Organización', 'capacidad' => 'organization'],
         'sucursales' => ['titulo' => 'Sucursales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
         'terminales' => ['titulo' => 'Terminales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
+        'empleados' => ['titulo' => 'Empleados', 'grupo' => 'Organización', 'capacidad' => 'staff'],
         'parametros' => ['titulo' => 'Parámetros', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'gestiones' => ['titulo' => 'Gestiones y contadores', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'usuarios' => ['titulo' => 'Usuarios y asignaciones', 'grupo' => 'Seguridad', 'capacidad' => 'users'],

@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Modulo;
-use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\Correlativos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +36,7 @@ class IntegridadAdministrativaTest extends TestCase
 
     public function test_role_editor_saves_crud_flags_and_dotted_capabilities(): void
     {
-        $admin = Persona::create(['nombre' => 'Admin', 'apellido' => 'Prueba', 'usuario' => 'admin', 'email' => 'admin@example.test', 'password' => 'PruebaSegura123!', 'id_rol' => Rol::where('codigo', 'administrador')->value('idrol'), 'must_change_password' => false]);
+        $admin = UsuarioInterno::crearConIdentidad(['nombre' => 'Admin', 'apellido' => 'Prueba', 'usuario' => 'admin', 'email' => 'admin@example.test', 'password' => 'PruebaSegura123!', 'id_rol' => Rol::where('codigo', 'administrador')->value('idrol'), 'must_change_password' => false]);
         $admin->sucursales()->attach(Sucursal::first()->id, ['activo' => true]);
         $module = Modulo::where('codigo', 'dashboard')->firstOrFail();
         $this->actingAs($admin)->post('/roles', [

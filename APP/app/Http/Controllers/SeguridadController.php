@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Empleado;
 use App\Models\Modulo;
-use App\Models\Persona;
+use App\Models\PersonaDatos;
 use App\Models\Rol;
 use App\Models\Sucursal;
 use App\Models\Terminal;
+use App\Models\UsuarioInterno;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
 use Illuminate\Http\Request;
@@ -29,7 +31,7 @@ class SeguridadController extends Controller
         $this->authorizeGlobal($request, $module, 'r');
         $isUsers = $module === 'usuarios';
         $states = $isUsers ? [1 => 'Activo', 2 => 'Pendiente', 0 => 'Inactivo'] : [1 => 'Activo', 0 => 'Inactivo'];
-        $query = $isUsers ? Persona::with(['rol', 'sucursalPredeterminada']) : Rol::query();
+        $query = $isUsers ? UsuarioInterno::with(['datos', 'rol', 'sucursalPredeterminada']) : Rol::query();
         $counts = (clone $query)->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $search = $request->query('q');
         $search = is_string($search) ? mb_substr(trim($search), 0, 100) : '';
@@ -37,8 +39,13 @@ class SeguridadController extends Controller
         $state = is_string($state) && array_key_exists($state, $states) ? $state : '';
 
         if ($search !== '') {
-            $columns = $isUsers ? ['nombre', 'apellido', 'usuario', 'email'] : ['nombrerol', 'codigo', 'descripcion'];
-            $query->whereAny($columns, 'like', '%'.$search.'%');
+            $pattern = '%'.$search.'%';
+            if ($isUsers) {
+                $query->where(fn ($accounts) => $accounts->whereAny(['usuario', 'email'], 'like', $pattern)
+                    ->orWhereHas('datos', fn ($identity) => $identity->whereAny(['nombre', 'apellido'], 'like', $pattern)));
+            } else {
+                $query->whereAny(['nombrerol', 'codigo', 'descripcion'], 'like', $pattern);
+            }
         }
         if ($state !== '') {
             $query->where('status', (int) $state);
@@ -51,23 +58,38 @@ class SeguridadController extends Controller
     public function userForm(Request $request, ?int $id = null)
     {
         $this->authorizeGlobal($request, 'usuarios', $id ? 'u' : 'w');
-        $record = $id ? Persona::findOrFail($id) : new Persona;
+        $record = $id ? UsuarioInterno::findOrFail($id) : new UsuarioInterno;
+        $employeeId = ! $id ? (int) $request->query('empleado') : 0;
+        $employee = $employeeId ? $this->employeeForAccount($request, $employeeId) : null;
         $roles = Rol::where('status', true)->orderBy('nombrerol')->get();
         $branches = Sucursal::where('activo', true)->orderBy('nombre')->get();
         $terminals = Terminal::where('activo', true)->whereIn('id_sucursal', $branches->modelKeys())->orderBy('nombre')->get()->groupBy('id_sucursal');
         $assignedBranches = $id ? $record->sucursales()->wherePivot('activo', true)->pluck('sucursal.id')->all() : [];
         $assignedTerminals = $id ? DB::table('terminal_usuario')->where('id_usuario', $id)->pluck('id_terminal')->all() : [];
 
-        return view('panel.user', compact('record', 'roles', 'branches', 'terminals', 'assignedBranches', 'assignedTerminals'));
+        return view('panel.user', compact('record', 'employee', 'roles', 'branches', 'terminals', 'assignedBranches', 'assignedTerminals'));
+    }
+
+    private function employeeForAccount(Request $request, int $id, bool $lock = false): Empleado
+    {
+        $this->authorizeGlobal($request, 'empleados', 'r');
+        $employee = Empleado::query()->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($id);
+        if ($employee->estado_laboral !== 'activo' || $employee->datos->cuenta()->exists()) {
+            throw ValidationException::withMessages(['id_empleado' => 'El empleado debe estar activo y no tener otra cuenta.']);
+        }
+
+        return $employee;
     }
 
     public function userSave(Request $request, ?int $id = null)
     {
         $this->authorizeGlobal($request, 'usuarios', $id ? 'u' : 'w');
         $data = $request->validate([
-            'nombre' => 'required|string|max:80', 'apellido' => 'required|string|max:100',
-            'usuario' => ['required', 'alpha_dash:ascii', 'lowercase', 'max:50', Rule::unique('persona')->ignore($id, 'id_persona')],
-            'email' => ['required', 'email', 'max:255', Rule::unique('persona')->ignore($id, 'id_persona')],
+            'id_empleado' => [$id ? 'prohibited' : 'nullable', 'integer', 'min:1'],
+            'nombre' => [! $id && ! $request->filled('id_empleado') ? 'required' : 'nullable', 'string', 'max:80'],
+            'apellido' => [! $id && ! $request->filled('id_empleado') ? 'required' : 'nullable', 'string', 'max:100'],
+            'usuario' => ['required', 'alpha_dash:ascii', 'lowercase', 'max:50', Rule::unique('usuario_interno')->ignore($id, 'id_persona')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('usuario_interno')->ignore($id, 'id_persona')],
             'id_rol' => ['required', Rule::exists('rol', 'idrol')->where('status', true)],
             'status' => ['required', Rule::in([0, 1, 2])],
             'password' => [$id ? 'nullable' : 'required', Password::min(12)->letters()->numbers()->mixedCase()],
@@ -85,7 +107,16 @@ class SeguridadController extends Controller
         }
         DB::transaction(function () use ($request, $data, $branches, $terminals, $id) {
             Rol::query()->lockForUpdate()->get();
-            $user = $id ? Persona::lockForUpdate()->findOrFail($id) : new Persona;
+            $user = $id ? UsuarioInterno::lockForUpdate()->findOrFail($id) : new UsuarioInterno;
+            if (! $id) {
+                $identity = isset($data['id_empleado'])
+                    ? $this->employeeForAccount($request, $data['id_empleado'], true)->datos
+                    : PersonaDatos::create(['nombre' => $data['nombre'], 'apellido' => $data['apellido']]);
+                $user->datos()->associate($identity);
+            }
+            if ($id && (int) $data['status'] === 1 && $user->datos->empleado?->estado_laboral === 'baja') {
+                throw ValidationException::withMessages(['status' => 'Registra el reingreso del empleado antes de activar su cuenta.']);
+            }
             if ($id && $id === (int) $request->user()->getKey()) {
                 abort_if((int) $data['id_rol'] !== $user->id_rol || (int) $data['status'] !== $user->status, 403, 'No puedes modificar tus propios privilegios o estado.');
             }
@@ -93,12 +124,12 @@ class SeguridadController extends Controller
                 Gate::authorize('module', ['usuarios', 'd']);
             }
             if ($id && $user->rol->codigo === 'administrador' && ((int) $data['id_rol'] !== $user->id_rol || (int) $data['status'] !== 1)) {
-                abort_unless(Persona::where('id_rol', $user->id_rol)->where('status', 1)->whereKeyNot($id)->exists(), 422, 'Debe permanecer un administrador activo.');
+                abort_unless(UsuarioInterno::where('id_rol', $user->id_rol)->where('status', 1)->whereKeyNot($id)->exists(), 422, 'Debe permanecer un administrador activo.');
             }
             $before = $user->toArray();
             $before['sucursales'] = $user->exists ? $user->sucursales()->wherePivot('activo', true)->pluck('sucursal.id')->all() : [];
             $before['terminales'] = $user->exists ? DB::table('terminal_usuario')->where('id_usuario', $user->getKey())->pluck('id_terminal')->all() : [];
-            $values = collect($data)->except(['sucursales', 'terminales', 'password'])->all();
+            $values = collect($data)->except(['sucursales', 'terminales', 'password', 'id_empleado', 'nombre', 'apellido'])->all();
             if (! empty($data['password'])) {
                 $values['password'] = $data['password'];
                 $values['must_change_password'] = true;

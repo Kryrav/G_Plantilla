@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Persona;
+use App\Models\UsuarioInterno;
 
 return [
 
@@ -64,7 +64,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => Persona::class,
+            'model' => UsuarioInterno::class,
         ],
 
         // 'users' => [

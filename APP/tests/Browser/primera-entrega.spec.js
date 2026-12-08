@@ -40,6 +40,42 @@ test('alta de usuario conserva asignaciones tras un error y muestra Pendiente al
     await page.screenshot({ path: 'storage/app/private/seguridad-usuarios.png' });
 });
 
+test('ficha laboral sin cuenta, alta de acceso, baja y reingreso', async ({ page }) => {
+    await login(page);
+    await page.goto('/empleados');
+    await page.getByRole('link', { name: 'Nuevo empleado' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Personal');
+    await page.getByLabel('Apellido', { exact: true }).fill('Piloto');
+    await page.getByLabel('Código de empleado').fill('PILOTO-001');
+    await page.getByLabel('Cargo', { exact: true }).fill('Cajero');
+    await page.getByLabel('Sucursal laboral').selectOption({ label: 'Casa matriz' });
+    await page.getByLabel('Fecha de ingreso').fill('2026-01-01');
+    await page.getByRole('button', { name: 'Guardar empleado' }).click();
+    await expect(page.getByRole('heading', { name: 'Personal Piloto' })).toBeVisible();
+    const employeeUrl = page.url();
+    await expect(page.getByText('Esta ficha no tiene una cuenta interna.')).toBeVisible();
+    await page.getByRole('link', { name: 'Habilitar acceso' }).click();
+    await page.getByLabel('Nombre de usuario').fill('personal_piloto');
+    await page.getByLabel('Correo', { exact: true }).fill('personal_piloto@example.test');
+    await page.getByLabel('Contraseña inicial').fill(process.env.E2E_PASSWORD);
+    await page.getByLabel('Rol', { exact: true }).selectOption({ label: 'Usuario' });
+    await page.getByRole('checkbox', { name: 'Casa matriz', exact: true }).check();
+    await page.getByLabel('Sucursal predeterminada', { exact: true }).selectOption({ label: 'Casa matriz' });
+    await page.getByRole('button', { name: 'Guardar usuario' }).click();
+    await expect(page).toHaveURL(/\/usuarios$/);
+    await page.goto(employeeUrl);
+    await expect(page.getByText('personal_piloto', { exact: true })).toBeVisible();
+    await page.getByLabel('Motivo', { exact: true }).fill('Finalización de actividad de prueba');
+    await page.getByRole('button', { name: 'Registrar baja', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Registrar baja', exact: true }).click();
+    await expect(page.getByText('Baja registrada', { exact: true })).toBeVisible();
+    await expect(page.getByText('Inactivo', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Registrar reingreso', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Registrar reingreso', exact: true }).click();
+    await expect(page.getByText('Reingreso registrado', { exact: true })).toBeVisible();
+    await expect(page.getByText('Inactivo', { exact: true })).toBeVisible();
+});
+
 test('atajo de lectura permanece en su grupo y conserva el alcance al guardar el rol', async ({ page }) => {
     await login(page);
     await page.goto('/roles');

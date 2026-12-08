@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             }
             $parents = [];
             foreach (config('plantilla.modules') as $code => $module) {
-                DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'], 'activo' => true]);
+                DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'] === 'staff' ? 'Gestión de empleados' : $module['capacidad'], 'activo' => true]);
                 $m = Modulo::firstOrCreate(['codigo' => $code], ['titulo' => $module['titulo'], 'capacidad_base' => $module['capacidad'], 'ruta_nombre' => $code.'.index']);
                 $parent = $parents[$module['grupo']] ??= MenuItem::firstOrCreate(['titulo' => $module['grupo'], 'parent_id' => null], ['orden' => count($parents) * 10]);
                 MenuItem::firstOrCreate(['modulo_id' => $m->getKey()], ['titulo' => $module['titulo'], 'parent_id' => $parent->getKey(), 'ruta_nombre' => $code.'.index', 'orden' => $m->getKey() * 10]);

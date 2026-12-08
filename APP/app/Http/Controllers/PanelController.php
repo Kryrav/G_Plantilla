@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Institucion;
 use App\Models\MenuItem;
-use App\Models\Persona;
 use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class PanelController extends Controller
         $dashboardScope = $access->alcance($request->user(), 'dashboard');
         $global = $dashboardScope === 'global';
         $branches = Sucursal::query()->when(! $global, fn ($q) => $q->where('id', session('sucursal_id')))->get();
-        $users = Persona::where('status', 1)->when(! $global, fn ($q) => $q->whereHas('sucursales', fn ($q) => $q->where('sucursal.id', session('sucursal_id'))->where('persona_sucursal.activo', true)))->count();
+        $users = UsuarioInterno::where('status', 1)->when(! $global, fn ($q) => $q->whereHas('sucursales', fn ($q) => $q->where('sucursal.id', session('sucursal_id'))->where('persona_sucursal.activo', true)))->count();
         if ($dashboardScope === 'propio') {
             $users = 1;
         }

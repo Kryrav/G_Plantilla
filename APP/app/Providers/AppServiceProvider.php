@@ -7,9 +7,9 @@ use App\Models\Institucion;
 use App\Models\MenuItem;
 use App\Models\Modulo;
 use App\Models\Parametro;
-use App\Models\Persona;
 use App\Models\Sucursal;
 use App\Models\Terminal;
+use App\Models\UsuarioInterno;
 use App\Policies\RegistroPolicy;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('module', fn (Persona $user, string $module, string $flag = 'r') => app(AccesoUsuario::class)->permite($user, $module, $flag));
+        Gate::define('module', fn (UsuarioInterno $user, string $module, string $flag = 'r') => app(AccesoUsuario::class)->permite($user, $module, $flag));
         foreach ([Contacto::class, Institucion::class, Parametro::class, Sucursal::class, Terminal::class] as $model) {
             Gate::policy($model, RegistroPolicy::class);
         }

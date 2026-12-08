@@ -150,3 +150,13 @@ Los listados de Usuarios y Roles incorporan búsqueda, filtros y tarjetas con co
 Los formularios tienen navegación por secciones y una barra de guardado visible al desplazarse. Las terminales se agrupan por sucursal. Si la sucursal predeterminada o una terminal contradicen las asignaciones, el error se muestra en el formulario con los datos ingresados. La contraseña debe volver a ingresarse. En Roles, la matriz se agrupa por áreas y el atajo Solo lectura modifica las acciones de su grupo en el formulario. Los alcances se eligen en su propia sección.
 
 El guardado mantiene las autorizaciones de Laravel, la auditoría, la revocación de sesiones y las confirmaciones existentes. Las pruebas cubren el alta con estado Pendiente, la conservación de asignaciones, la consulta del rol propio y la persistencia de permisos y alcance. Pasaron 51 pruebas PHP con 304 aserciones, seis recorridos de navegador, la compilación de Vite y la compilación de vistas Blade.
+
+## Gestión de personal y separación de cuentas
+
+La tabla anterior `persona` pasa a `usuario_interno` y conserva su clave histórica `id_persona` para mantener las referencias a las cuentas. La nueva `persona` guarda la identidad común. `empleado` vincula una ficha laboral a esa misma identidad. Los cargos de cuentas anteriores se conservan en fichas por confirmar, sin fechas ni códigos ficticios. El correo utilizado para recuperar el acceso sigue en la cuenta.
+
+El módulo Empleados permite alta, búsqueda, edición, consulta de historial, baja y reingreso. Los permisos del panel controlan el acceso a la ficha y la gestión de cuentas. La baja revoca las sesiones, protege la cuenta propia y al administrador activo y registra el evento en la misma transacción. El reingreso permite revisar el acceso por separado.
+
+Las migraciones se ensayaron restaurando el respaldo previo en una copia MySQL aislada y comparando tres cuentas y nueve referencias. La base local se comparó con los datos previos y quedaron registradas sus tres migraciones. El respaldo con datos se conserva en la carpeta privada de trabajo, fuera del historial Git.
+
+Pasaron 53 pruebas PHP con 319 aserciones y 20 recorridos de navegador. Entre los casos nuevos están el alta laboral sin cuenta, la habilitación posterior, la revocación de sesiones, la protección del acceso del administrador y el reingreso con la cuenta inactiva. También pasaron la compilación de Vite y de vistas Blade.
