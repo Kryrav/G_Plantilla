@@ -29,7 +29,7 @@ class AccesoUsuario
         if (! $scope) {
             return false;
         }
-        if (in_array($module, ['institucion', 'contactos', 'empleados', 'usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos'], true) && $scope !== 'global') {
+        if (in_array($module, ['institucion', 'contactos', 'empleados', 'usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'sitio-web'], true) && $scope !== 'global') {
             return false;
         }
         if ($sucursal !== null) {

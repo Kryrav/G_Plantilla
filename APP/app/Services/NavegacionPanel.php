@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MenuItem;
 use App\Models\Modulo;
 use App\Models\UsuarioInterno;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
 class NavegacionPanel
@@ -17,14 +18,17 @@ class NavegacionPanel
         $visible = MenuItem::where('visible', true)->where('status', true)->where('implemented', true)->orderBy('orden')->get();
         $children = $visible->whereNotNull('parent_id')->groupBy('parent_id');
         $groups = [];
+        $direct = [];
 
         foreach ($visible->whereNull('parent_id') as $parent) {
+            if ($link = $this->link($parent, $modules, $user)) {
+                $direct[] = $link;
+            }
+
             $items = [];
             foreach ($children->get($parent->getKey(), []) as $item) {
-                $module = $modules->get($item->modulo_id);
-                if ($module && filled($item->ruta_nombre) && $item->ruta_nombre === $module->ruta_nombre && Route::has($item->ruta_nombre)
-                    && $this->access->permite($user, $module->codigo)) {
-                    $items[] = ['codigo' => $module->codigo, 'titulo' => $item->titulo, 'ruta' => $item->ruta_nombre];
+                if ($link = $this->link($item, $modules, $user)) {
+                    $items[] = $link;
                 }
             }
             if ($items !== []) {
@@ -32,6 +36,21 @@ class NavegacionPanel
             }
         }
 
+        if ($direct !== []) {
+            array_unshift($groups, ['titulo' => 'Accesos directos', 'items' => $direct]);
+        }
+
         return $groups;
+    }
+
+    private function link(MenuItem $item, Collection $modules, UsuarioInterno $user): ?array
+    {
+        $module = $modules->get($item->modulo_id);
+        if (! $module || blank($item->ruta_nombre) || $item->ruta_nombre !== $module->ruta_nombre
+            || ! Route::has($item->ruta_nombre) || ! $this->access->permite($user, $module->codigo)) {
+            return null;
+        }
+
+        return ['codigo' => $module->codigo, 'titulo' => $item->titulo, 'ruta' => $item->ruta_nombre];
     }
 }

@@ -5,6 +5,7 @@
 @import './employee-credential.css';
 @import './role-accent.css';
 @import './my-profile.css';
+@import './sidebar-navigation.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

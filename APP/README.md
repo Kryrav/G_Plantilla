@@ -146,6 +146,12 @@ El enlace **Mi perfil** del menú y el avatar de la cabecera abren **Mi espacio*
 
 La cabecera muestra **Sucursal activa** junto al rol. El selector lista las sucursales autorizadas de la cuenta. Al elegir otra, el panel actualiza el contexto, registra el cambio en auditoría y abre el resumen general.
 
+## Menú lateral
+
+El menú usa grupos desplegables y abre el grupo del módulo actual. **Buscar módulos** encuentra enlaces por título o grupo y reconoce palabras con o sin tilde. Pulsa **Esc** para limpiar la búsqueda y recuperar los grupos que tenías abiertos. En móvil, con la búsqueda vacía, **Esc** cierra el menú y devuelve el foco a su botón de apertura.
+
+El menú sigue el orden, los grupos y la visibilidad definidos en **Seguridad → Navegación**. Los enlaces que se ubiquen en la raíz se muestran en **Accesos directos**. La lista del panel y los resultados de búsqueda están limitados a los módulos habilitados que cada cuenta puede consultar.
+
 ## Verificación
 
 ```powershell

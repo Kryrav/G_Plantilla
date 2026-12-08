@@ -172,6 +172,62 @@ function BespokeStudioArtwork({
     );
   }
 
+  if (storeId === 'academia') {
+    return (
+      <div className="relative w-full h-full bg-[#E9EFF5] flex items-center justify-center overflow-hidden p-8">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              'linear-gradient(90deg, rgba(15,110,110,0.06) 1px, transparent 1px), linear-gradient(rgba(15,110,110,0.06) 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }}
+        />
+        {artwork === 'academy-cloud' && (
+          <svg viewBox="0 0 360 240" className="w-full max-w-[300px] h-auto relative z-10" aria-hidden="true">
+            <rect x="44" y="42" width="84" height="52" rx="6" fill="#FFFFFF" stroke="#0F6E6E" strokeWidth="2" />
+            <rect x="138" y="94" width="84" height="52" rx="6" fill="#0F6E6E" />
+            <rect x="232" y="42" width="84" height="52" rx="6" fill="#FFFFFF" stroke="#94ABC2" strokeWidth="2" />
+            <rect x="232" y="146" width="84" height="52" rx="6" fill="#FFFFFF" stroke="#94ABC2" strokeWidth="2" />
+            <line x1="128" y1="68" x2="180" y2="94" stroke="#0F172A" strokeWidth="1.5" />
+            <line x1="222" y1="108" x2="232" y2="74" stroke="#0F172A" strokeWidth="1.5" />
+            <line x1="222" y1="132" x2="232" y2="168" stroke="#0F172A" strokeWidth="1.5" />
+            <circle cx="86" cy="68" r="7" fill="#0F6E6E" />
+            <rect x="154" y="114" width="52" height="12" rx="3" fill="#E9EFF5" />
+            <line x1="248" y1="68" x2="300" y2="68" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+            <line x1="248" y1="172" x2="294" y2="172" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        )}
+        {artwork === 'academy-db' && (
+          <svg viewBox="0 0 360 240" className="w-full max-w-[300px] h-auto relative z-10" aria-hidden="true">
+            <ellipse cx="122" cy="70" rx="54" ry="18" fill="#0F6E6E" />
+            <path d="M68 70 L68 164 C68 174 92 182 122 182 C152 182 176 174 176 164 L176 70" fill="#FFFFFF" stroke="#0F6E6E" strokeWidth="2" />
+            <ellipse cx="122" cy="116" rx="54" ry="14" fill="none" stroke="#94ABC2" strokeWidth="1.5" />
+            <rect x="202" y="54" width="106" height="132" rx="6" fill="#FFFFFF" stroke="#94ABC2" strokeWidth="2" />
+            <line x1="218" y1="80" x2="290" y2="80" stroke="#0F6E6E" strokeWidth="3" strokeLinecap="round" />
+            <line x1="218" y1="104" x2="278" y2="104" stroke="#64748B" strokeWidth="2" strokeLinecap="round" />
+            <line x1="218" y1="126" x2="286" y2="126" stroke="#64748B" strokeWidth="2" strokeLinecap="round" />
+            <line x1="218" y1="148" x2="266" y2="148" stroke="#64748B" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        )}
+        {(artwork === 'academy-code' || artwork === 'academy-linux') && (
+          <svg viewBox="0 0 360 240" className="w-full max-w-[300px] h-auto relative z-10" aria-hidden="true">
+            <rect x="48" y="38" width="264" height="164" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="2" />
+            <rect x="48" y="38" width="264" height="28" rx="8" fill="#1E293B" />
+            <circle cx="68" cy="52" r="4" fill="#64748B" />
+            <circle cx="84" cy="52" r="4" fill="#64748B" />
+            <circle cx="100" cy="52" r="4" fill="#0F6E6E" />
+            <line x1="72" y1="92" x2="144" y2="92" stroke="#2DD4BF" strokeWidth="3" strokeLinecap="round" />
+            <line x1="92" y1="114" x2="218" y2="114" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="92" y1="136" x2="196" y2="136" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="72" y1="158" x2="244" y2="158" stroke="#2DD4BF" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="72" y1="178" x2="162" y2="178" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full h-full bg-[#E8EAEF] flex items-center justify-center overflow-hidden p-8">
       <div

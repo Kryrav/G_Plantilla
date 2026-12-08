@@ -1,4 +1,4 @@
-export type StoreId = 'computadoras' | 'abarrotes' | 'ferreteria' | 'hotel';
+export type StoreId = 'computadoras' | 'abarrotes' | 'ferreteria' | 'hotel' | 'academia';
 
 export type ArtworkVariant =
   | 'pc-monitor'
@@ -16,7 +16,11 @@ export type ArtworkVariant =
   | 'hotel-villa'
   | 'hotel-suite'
   | 'hotel-cabin'
-  | 'hotel-loft';
+  | 'hotel-loft'
+  | 'academy-code'
+  | 'academy-linux'
+  | 'academy-cloud'
+  | 'academy-db';
 
 export interface PaletteSwatch {
   role: string;
@@ -40,6 +44,8 @@ export interface Product {
   category: string;
   price: number;
   unitLabel?: string;
+  level?: 'Inicial' | 'Intermedio' | 'Avanzado';
+  hours?: number;
   availability: string;
   shortSpec: string;
   description: string;
@@ -105,6 +111,7 @@ export interface StoreModel {
   brandName: string;
   sectorLabel: string;
   isHospitality?: boolean;
+  isAcademy?: boolean;
   navCatalogLabel?: string;
   cartLabel?: string;
   actionLabel?: string;

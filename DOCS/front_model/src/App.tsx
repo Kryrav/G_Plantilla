@@ -5,6 +5,7 @@ import { StoreSwitcherBar } from './components/StoreSwitcherBar';
 import { StoreHeader } from './components/StoreHeader';
 import { HeroCarousel } from './components/HeroCarousel';
 import { BookingStrip } from './components/BookingStrip';
+import { AcademyStrip } from './components/AcademyStrip';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { CatalogSection } from './components/CatalogSection';
 import { ProofBand } from './components/ProofBand';
@@ -13,7 +14,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { PaletteInspectorModal } from './components/PaletteInspectorModal';
 
 export default function App() {
-  const [activeStoreId, setActiveStoreId] = useState<StoreId>('hotel');
+  const [activeStoreId, setActiveStoreId] = useState<StoreId>('academia');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -23,6 +24,10 @@ export default function App() {
   const [stayNights, setStayNights] = useState(3);
   const [guests, setGuests] = useState(2);
   const [hotelDestination, setHotelDestination] = useState('Todos');
+
+  const [academyTrack, setAcademyTrack] = useState('Todos');
+  const [academyLevel, setAcademyLevel] = useState('Todos');
+  const [academyWeeklyHours, setAcademyWeeklyHours] = useState(8);
 
   const activeStore = STORE_MODELS[activeStoreId];
   const { theme } = activeStore;
@@ -36,6 +41,15 @@ export default function App() {
     () => activeStoreCart.reduce((sum, item) => sum + item.quantity, 0),
     [activeStoreCart]
   );
+
+  const matchingAcademyCount = useMemo(() => {
+    if (!activeStore.isAcademy) return 0;
+    return activeStore.products.filter((course) => {
+      const matchesTrack = academyTrack === 'Todos' || course.category === academyTrack;
+      const matchesLevel = academyLevel === 'Todos' || course.level === academyLevel;
+      return matchesTrack && matchesLevel;
+    }).length;
+  }, [activeStore, academyTrack, academyLevel]);
 
   const handleSelectStore = (id: StoreId) => {
     setActiveStoreId(id);
@@ -166,6 +180,19 @@ export default function App() {
           />
         )}
 
+        {activeStore.isAcademy && (
+          <AcademyStrip
+            store={activeStore}
+            track={academyTrack}
+            level={academyLevel}
+            weeklyHours={academyWeeklyHours}
+            matchingCoursesCount={matchingAcademyCount}
+            onChangeTrack={setAcademyTrack}
+            onChangeLevel={setAcademyLevel}
+            onChangeWeeklyHours={setAcademyWeeklyHours}
+          />
+        )}
+
         <FeaturedCarousel
           store={activeStore}
           onSelectProduct={setSelectedProduct}
@@ -175,8 +202,29 @@ export default function App() {
         <CatalogSection
           key={activeStore.id}
           store={activeStore}
-          selectedCategory={activeStore.isHospitality ? hotelDestination : undefined}
-          onCategoryChange={activeStore.isHospitality ? setHotelDestination : undefined}
+          selectedCategory={
+            activeStore.isHospitality
+              ? hotelDestination
+              : activeStore.isAcademy
+              ? academyTrack
+              : undefined
+          }
+          selectedLevel={activeStore.isAcademy ? academyLevel : 'Todos'}
+          onCategoryChange={
+            activeStore.isHospitality
+              ? setHotelDestination
+              : activeStore.isAcademy
+              ? setAcademyTrack
+              : undefined
+          }
+          onResetFilters={
+            activeStore.isAcademy
+              ? () => {
+                  setAcademyTrack('Todos');
+                  setAcademyLevel('Todos');
+                }
+              : undefined
+          }
           onSelectProduct={setSelectedProduct}
           onQuickAdd={handleQuickAdd}
         />

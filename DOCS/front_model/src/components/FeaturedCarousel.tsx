@@ -153,7 +153,13 @@ export function FeaturedCarousel({
                       {isAdded ? (
                         <>
                           <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{store.isHospitality ? 'Añadida' : 'Agregado'}</span>
+                          <span>
+                            {store.isHospitality
+                              ? 'Añadida'
+                              : store.isAcademy
+                              ? 'Inscrito'
+                              : 'Agregado'}
+                          </span>
                         </>
                       ) : (
                         <>

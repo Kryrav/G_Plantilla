@@ -7,7 +7,9 @@ import { ProductVisual } from './ProductVisual';
 interface CatalogSectionProps {
   store: StoreModel;
   selectedCategory?: string;
+  selectedLevel?: string;
   onCategoryChange?: (category: string) => void;
+  onResetFilters?: () => void;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
 }
@@ -15,7 +17,9 @@ interface CatalogSectionProps {
 export function CatalogSection({
   store,
   selectedCategory,
+  selectedLevel = 'Todos',
   onCategoryChange,
+  onResetFilters,
   onSelectProduct,
   onQuickAdd,
 }: CatalogSectionProps) {
@@ -42,14 +46,18 @@ export function CatalogSection({
     return store.products.filter((item) => {
       const matchesCategory =
         effectiveCategory === 'Todos' || item.category === effectiveCategory;
+      const matchesLevel =
+        !selectedLevel ||
+        selectedLevel === 'Todos' ||
+        item.level === selectedLevel;
       const matchesSearch =
         !query ||
         item.name.toLowerCase().includes(query) ||
         item.category.toLowerCase().includes(query) ||
         item.shortSpec.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesLevel && matchesSearch;
     });
-  }, [store.products, effectiveCategory, searchQuery]);
+  }, [store.products, effectiveCategory, selectedLevel, searchQuery]);
 
   const handleQuickAdd = (product: Product) => {
     onQuickAdd(product);
@@ -135,6 +143,10 @@ export function CatalogSection({
             ? filteredProducts.length === 1
               ? 'alojamiento disponible'
               : 'alojamientos disponibles'
+            : store.isAcademy
+            ? filteredProducts.length === 1
+              ? 'curso disponible'
+              : 'cursos disponibles'
             : filteredProducts.length === 1
             ? 'artículo disponible'
             : 'artículos disponibles'}
@@ -146,13 +158,16 @@ export function CatalogSection({
           className={`p-12 text-center border ${theme.borderHairline} ${theme.surfaceBg} ${theme.radiusCard} space-y-4`}
         >
           <p className={`text-base font-medium ${theme.textPrimary}`}>
-            No encontramos artículos que coincidan con "{searchQuery}".
+            {searchQuery
+              ? `No encontramos resultados para "${searchQuery}".`
+              : 'No hay programas con esta combinación de filtros.'}
           </p>
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
               setActiveCategory('Todos');
+              onResetFilters?.();
             }}
             className={`px-4 py-2.5 min-h-[42px] text-sm font-medium ${theme.accentBg} ${theme.accentBgHover} ${theme.accentText} ${theme.radiusControl}`}
           >
@@ -216,8 +231,11 @@ export function CatalogSection({
                         )}
                       </p>
                       <p className={`text-xs ${theme.textMuted}`}>
-                        {product.variants.length}{' '}
-                        {store.isHospitality ? 'planes de estancia' : 'opciones disponibles'}
+                        {store.isAcademy && product.unitLabel
+                          ? product.unitLabel
+                          : `${product.variants.length} ${
+                              store.isHospitality ? 'planes de estancia' : 'opciones disponibles'
+                            }`}
                       </p>
                     </div>
 
@@ -229,7 +247,7 @@ export function CatalogSection({
                           theme.isDark ? 'hover:bg-[#1E2633]' : 'hover:bg-black/[0.04]'
                         } ${theme.accentRing} focus-visible:outline-none`}
                       >
-                        Detalles
+                        {store.isAcademy ? 'Temario' : 'Detalles'}
                       </button>
 
                       <button

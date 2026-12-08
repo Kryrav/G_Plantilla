@@ -65,7 +65,7 @@ export function PaletteInspectorModal({
               id="palette-modal-title"
               className={`${theme.displayFont} text-2xl sm:text-3xl font-semibold tracking-tight ${theme.textPrimary}`}
             >
-              Paletas equilibradas de los 4 modelos
+              Paletas equilibradas de los 5 modelos
             </h2>
             <p className={`text-sm ${theme.textSecondary} max-w-2xl`}>
               Cada modelo distribuye 60% en lienzo neutro, 30% en superficies estructurales y 10%

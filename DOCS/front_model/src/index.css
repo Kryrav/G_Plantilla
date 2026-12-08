@@ -45,6 +45,10 @@
   font-family: 'Playfair Display', Georgia, serif;
 }
 
+.font-display-academy {
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
 .font-mono-tabular {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;

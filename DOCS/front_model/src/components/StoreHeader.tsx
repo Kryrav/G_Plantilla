@@ -1,4 +1,4 @@
-import { CalendarCheck, ShoppingBag } from 'lucide-react';
+import { CalendarCheck, GraduationCap, ShoppingBag } from 'lucide-react';
 import { StoreModel } from '../types/store';
 
 interface StoreHeaderProps {
@@ -63,6 +63,8 @@ export function StoreHeader({ store, cartCount, onOpenCart }: StoreHeaderProps) 
           >
             {store.isHospitality ? (
               <CalendarCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : store.isAcademy ? (
+              <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}

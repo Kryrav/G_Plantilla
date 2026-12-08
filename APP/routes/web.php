@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AparienciaWebController;
 use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
@@ -11,7 +12,6 @@ use App\Http\Controllers\SeguridadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [PanelController::class, 'dashboard'])->name('dashboard.index');
     Route::post('/contexto/sucursal', [PanelController::class, 'switchBranch'])->name('contexto.sucursal');
@@ -21,6 +21,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
     Route::get('/institucion', [InstitucionController::class, 'index'])->name('institucion.index');
     Route::get('/institucion/logo', [InstitucionController::class, 'logo'])->name('institucion.logo');
+    Route::get('/sitio-web/apariencia', [AparienciaWebController::class, 'index'])->name('sitio-web.index');
+    Route::match(['get', 'post'], '/sitio-web/apariencia/vista-previa', [AparienciaWebController::class, 'preview'])->name('sitio-web.preview');
+    Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
     foreach (array_keys(config('recursos')) as $module) {
