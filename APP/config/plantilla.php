@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'role_accents' => [
+        'administrador' => 'teal',
+        'operador-sucursal' => 'blue',
+        'cajero' => 'amber',
+        'bodeguero' => 'violet',
+        'usuario' => 'slate',
+    ],
     'modules' => [
         'dashboard' => ['titulo' => 'Resumen general', 'grupo' => 'Inicio', 'capacidad' => 'dashboard'],
         'institucion' => ['titulo' => 'Institución', 'grupo' => 'Organización', 'capacidad' => 'organization'],

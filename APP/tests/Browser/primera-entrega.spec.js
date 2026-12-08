@@ -155,6 +155,8 @@ test('portada, dashboard, cambio de sucursal y navegación administrativa', asyn
 
 test('operador ve solo su sucursal y no puede abrir seguridad', async ({ page }) => {
     await login(page, 'operador');
+    await expect(page.locator('.session-role')).toHaveText('Rol activo Operador de sucursal');
+    await expect(page.locator('.session-role')).toHaveCSS('background-color', 'rgb(236, 243, 252)');
     await expect(page.getByRole('navigation')).not.toContainText('Roles y permisos');
     await page.goto('/sucursales');
     await expect(page.locator('main')).toContainText('Sucursal Norte');
@@ -176,6 +178,9 @@ test('primer acceso obliga a cambiar la contraseña', async ({ page }) => {
 test('dashboard móvil y menú desplegable sin desbordamiento horizontal', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page);
+    await expect(page.locator('.session-role')).toHaveText('Rol activo Administrador');
+    await expect(page.locator('.session-role')).toHaveCSS('background-color', 'rgb(234, 245, 240)');
+    await expect(page.locator('main')).toContainText('Hola, Admin.');
     await page.getByRole('button', { name: 'Abrir menú' }).click();
     await expect(page.locator('#sidebar')).toHaveClass(/is-open/);
     await expect(page.getByRole('navigation')).toBeVisible();

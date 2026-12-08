@@ -3,6 +3,7 @@
 @import './institution-profile.css';
 @import './security.css';
 @import './employee-credential.css';
+@import './role-accent.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
