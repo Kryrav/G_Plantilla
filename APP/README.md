@@ -138,6 +138,12 @@ Para una ficha activa, **Ver credencial → Imprimir credencial** abre el diseñ
 
 Para actualizar una instalación existente, seguir el [procedimiento de migración](#aplicar-migraciones-en-una-instalación-existente).
 
+## Mi perfil
+
+El avatar de la cabecera abre **Mi perfil**. La portada usa el acento del rol activo y muestra la foto del empleado o sus iniciales. Desde allí se consultan los datos personales, la ficha laboral vinculada y las sucursales y terminales autorizadas.
+
+**Mi actividad** muestra acciones de la cuenta autenticada, como el ingreso, el cambio de sucursal o cambios de seguridad, con fecha y hora. Los valores internos de auditoría permanecen en el módulo administrativo. **Seguridad** permite cambiar la contraseña y administrar el segundo factor. En el primer acceso, el perfil pide renovar la contraseña antes de mostrar los datos personales y la actividad.
+
 ## Verificación
 
 ```powershell

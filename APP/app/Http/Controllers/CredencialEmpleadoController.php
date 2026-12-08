@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class CredencialEmpleadoController extends Controller
@@ -29,14 +28,8 @@ class CredencialEmpleadoController extends Controller
     public function photo(Empleado $empleado, FotoEmpleado $photos)
     {
         Gate::authorize('module', ['empleados']);
-        abort_unless($photos->existe($empleado->foto_path), 404);
-        $disk = Storage::disk('employee_photos');
 
-        return response()->file($disk->path($empleado->foto_path), [
-            'Content-Type' => $disk->mimeType($empleado->foto_path),
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ])->setPrivate();
+        return $photos->respuesta($empleado->foto_path);
     }
 
     public function updatePhoto(Request $request, Empleado $empleado, FotoEmpleado $photos)

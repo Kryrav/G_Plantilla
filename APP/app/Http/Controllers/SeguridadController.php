@@ -212,14 +212,6 @@ class SeguridadController extends Controller
         return redirect()->route('roles.index')->with('status', 'Rol y matriz de permisos guardados.')->with('status_type', 'success');
     }
 
-    public function profile(Request $request)
-    {
-        return view('panel.profile', [
-            'record' => $request->user(),
-            'sensitiveVerified' => time() - (int) $request->session()->get('auth.password_confirmed_at', 0) < config('auth.password_timeout', 10800),
-        ]);
-    }
-
     public function password(Request $request)
     {
         $data = $request->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', 'different:current_password', Password::min(12)->letters()->numbers()->mixedCase()]]);

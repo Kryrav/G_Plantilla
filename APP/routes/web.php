@@ -6,6 +6,7 @@ use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SeguridadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +15,8 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [PanelController::class, 'dashboard'])->name('dashboard.index');
     Route::post('/contexto/sucursal', [PanelController::class, 'switchBranch'])->name('contexto.sucursal');
-    Route::get('/perfil', [SeguridadController::class, 'profile'])->name('perfil.edit');
+    Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.edit');
+    Route::get('/perfil/foto', [PerfilController::class, 'photo'])->name('perfil.foto');
     Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit'))->middleware('password.confirm')->name('perfil.confirmar');
     Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
     Route::get('/institucion', [InstitucionController::class, 'index'])->name('institucion.index');

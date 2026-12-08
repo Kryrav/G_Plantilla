@@ -165,6 +165,24 @@ test('operador ve solo su sucursal y no puede abrir seguridad', async ({ page })
     expect(response.status()).toBe(403);
 });
 
+test('perfil móvil muestra datos y actividad propia junto a la seguridad de la cuenta', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page, 'operador');
+    await page.getByRole('link', { name: 'Mi perfil' }).click();
+    await expect(page.getByRole('heading', { name: 'Operador Navegador' })).toBeVisible();
+    await expect(page.getByText('Iniciaste sesión', { exact: true })).toBeVisible();
+    const sections = page.getByRole('navigation', { name: 'Secciones de mi perfil' });
+    await sections.getByRole('link', { name: 'Seguridad' }).click();
+    await expect(page).toHaveURL(/\/perfil#seguridad$/);
+    await expect(page.getByRole('button', { name: 'Actualizar contraseña' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Configurar segundo factor' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: 'storage/app/private/mi-perfil-movil.png', fullPage: true, animations: 'disabled' });
+    await page.setViewportSize({ width: 1440, height: 1050 });
+    await page.goto('/perfil');
+    await page.screenshot({ path: 'storage/app/private/mi-perfil-escritorio.png', animations: 'disabled' });
+});
+
 test('primer acceso obliga a cambiar la contraseña', async ({ page }) => {
     await login(page, 'inicial');
     await expect(page.getByRole('alert').or(page.getByRole('status'))).toContainText('cambiar');
