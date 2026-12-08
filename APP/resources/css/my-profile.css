@@ -80,13 +80,43 @@
 }
 
 .my-profile-links { display: flex; flex-wrap: wrap; gap: 5px 20px; padding-inline: 28px; border-top: 1px solid var(--border); }
-.my-profile-links a { padding: 13px 4px; border-bottom: 2px solid transparent; color: var(--role-ink); font-size: 13px; font-weight: 650; }
-.my-profile-links a:hover, .my-profile-links a:focus-visible { border-bottom-color: var(--role-ink); }
-.my-profile-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 20px; align-items: start; }
-.my-profile-information { display: grid; gap: 14px; }
+.my-profile-links a { padding: 13px 4px; border-bottom: 3px solid transparent; color: #496174; font-size: 13px; font-weight: 650; }
+.my-profile-links a:hover, .my-profile-links a[aria-current="location"] { border-bottom-color: var(--role-ink); color: var(--role-ink); }
+.my-profile [data-profile-section][hidden] { display: none; }
+.my-profile-section-title, .my-space-heading { margin-bottom: 12px; }
+.my-profile-information { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
 .my-profile-card { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: white; }
 .my-profile [tabindex="-1"] { scroll-margin-top: 16px; }
-.my-profile :target { outline: 2px solid var(--role-border); outline-offset: 3px; }
+.my-profile [tabindex="-1"]:focus-visible, .my-profile a:focus-visible { outline: 2px solid var(--role-ink); outline-offset: 3px; }
+
+.my-space-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+    gap: 14px;
+}
+
+.my-space-shortcut {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 4px 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--role-border);
+    border-radius: 12px;
+    background: var(--role-tint);
+    color: var(--role-ink);
+}
+.my-space-shortcut:hover { border-color: var(--role-ink); }
+.my-space-shortcut-label { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.my-space-shortcut-arrow { font-size: 16px; font-weight: 650; line-height: 1.25; }
+.my-space-shortcut-description { grid-column: 1 / -1; color: #40566a; font-size: 12px; }
+.my-space-overview { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 18px; }
+.my-space-overview h3, .my-profile-information h3 { font-size: 16px; font-weight: 700; color: var(--navy); }
+.my-space-context { border-color: var(--role-border); border-inline-start: 4px solid var(--role-ink); background: var(--role-tint); }
+.my-space-context .my-profile-facts > div { border-color: var(--role-border); }
+.my-space-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--role-ink); font-size: 13px; font-weight: 650; }
+.my-space-link:hover { text-decoration: underline; }
 .my-profile-facts { margin: 12px 0 0; }
 .my-profile-facts > div { padding: 9px 0; border-top: 1px solid #edf0f4; }
 .my-profile-facts > div:last-child { padding-bottom: 0; }
@@ -122,7 +152,7 @@
 .my-profile-second-factor .button { white-space: normal; }
 
 @media (max-width: 700px) {
-    .my-profile-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .my-space-overview { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .my-profile-header { margin-bottom: 14px; }
     .my-profile-identity { gap: 13px; padding: 0 16px 15px; }
     .my-profile-identity > div:last-child { padding-top: 10px; }
@@ -130,4 +160,9 @@
     .my-profile-links { gap: 2px 12px; padding-inline: 12px; }
     .my-profile-links a { font-size: 12px; }
     .my-profile-card { padding: 16px; }
+}
+
+@media (max-width: 380px) {
+    .my-profile-links { justify-content: space-between; gap: 2px 3px; padding-inline: 8px; }
+    .my-profile-links a { padding-inline: 2px; }
 }

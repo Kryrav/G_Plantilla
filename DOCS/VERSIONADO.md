@@ -168,3 +168,9 @@ La ficha laboral permite cargar, reemplazar y retirar una foto en almacenamiento
 Las fichas activas pueden generar una vista de impresión de 85,6 × 54 mm con la identidad institucional y los datos laborales del empleado. El permiso de impresión se concede inicialmente al Administrador. La validación incluye archivos inválidos, reemplazos, retiro, accesos y un PDF de una sola página generado por Chromium con medidas verificadas. La impresión física usa la escala del diálogo del navegador.
 
 Pasaron 55 pruebas PHP con 357 aserciones, el recorrido de navegador de empleados con impresión, la compilación Vite y Blade, y la revisión Pint. Se aplicó la migración aditiva en MySQL local.
+
+## Portal personal y sucursal activa en dev_ale
+
+`/perfil` abre **Mi espacio** con las secciones Inicio, Información, Mi actividad y Seguridad. Inicio presenta tres accesos priorizados para Administrador y Operador de sucursal según los permisos y la visibilidad del menú. La actividad reciente sale de la auditoría de la propia cuenta. Los usuarios con permiso de aprobación global ven las solicitudes vigentes de otras cuentas. Los demás ven la sucursal activa y sus terminales asignadas.
+
+El menú incluye un acceso directo al perfil. La cabecera del panel presenta el selector Livewire en un recuadro etiquetado **Sucursal activa**, junto al indicador del rol. La selección actualiza el contexto y queda registrada en auditoría. El portal utiliza el esquema y las dependencias de la instalación actual.

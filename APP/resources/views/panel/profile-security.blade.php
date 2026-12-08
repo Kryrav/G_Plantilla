@@ -1,4 +1,4 @@
-<section id="seguridad" class="my-profile-security" aria-labelledby="seguridad-propia-titulo" tabindex="-1">
+<section id="seguridad" class="my-profile-security" data-profile-section aria-labelledby="seguridad-propia-titulo" tabindex="-1">
     <h2 id="seguridad-propia-titulo">Seguridad de mi cuenta</h2>
     <div class="my-profile-security-cards">
         <form class="my-profile-card" method="POST" action="{{ route('perfil.password') }}">

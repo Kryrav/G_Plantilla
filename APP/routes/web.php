@@ -17,7 +17,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/contexto/sucursal', [PanelController::class, 'switchBranch'])->name('contexto.sucursal');
     Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.edit');
     Route::get('/perfil/foto', [PerfilController::class, 'photo'])->name('perfil.foto');
-    Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit'))->middleware('password.confirm')->name('perfil.confirmar');
+    Route::get('/perfil/confirmar', fn () => redirect()->route('perfil.edit')->withFragment('seguridad'))->middleware('password.confirm')->name('perfil.confirmar');
     Route::post('/perfil/password', [SeguridadController::class, 'password'])->name('perfil.password');
     Route::get('/institucion', [InstitucionController::class, 'index'])->name('institucion.index');
     Route::get('/institucion/logo', [InstitucionController::class, 'logo'])->name('institucion.logo');

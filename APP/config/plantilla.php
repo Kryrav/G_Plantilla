@@ -8,6 +8,10 @@ return [
         'bodeguero' => 'violet',
         'usuario' => 'slate',
     ],
+    'profile_shortcuts' => [
+        'administrador' => ['empleados', 'usuarios', 'roles'],
+        'operador-sucursal' => ['sucursales', 'terminales', 'parametros'],
+    ],
     'modules' => [
         'dashboard' => ['titulo' => 'Resumen general', 'grupo' => 'Inicio', 'capacidad' => 'dashboard'],
         'institucion' => ['titulo' => 'Institución', 'grupo' => 'Organización', 'capacidad' => 'organization'],

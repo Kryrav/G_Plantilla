@@ -143,8 +143,15 @@ test('portada, dashboard, cambio de sucursal y navegación administrativa', asyn
         page.getByLabel('Sucursal activa').selectOption({ label: 'Sucursal Norte' }),
     ]);
     await expect(page.getByLabel('Sucursal activa')).toHaveValue('2');
+    await expect(page.locator('.branch-context')).toHaveCSS('background-color', 'rgb(237, 245, 250)');
     await expect(page.locator('[wire\\:loading]')).not.toBeVisible();
     await expect(page.locator('.app-toast')).toContainText('Sucursal activa actualizada.');
+    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Mi perfil' }).click();
+    const home = page.locator('#inicio');
+    await expect(home.locator('.my-space-shortcut-label')).toHaveText(['Empleados', 'Usuarios y asignaciones', 'Roles y permisos']);
+    await expect(home.getByRole('heading', { name: 'Por revisar' })).toBeVisible();
+    await expect(home.getByText('Sucursal Norte', { exact: true })).toBeVisible();
+    await page.screenshot({ path: 'storage/app/private/mi-espacio-administrador.png', animations: 'disabled' });
     for (const route of ['institucion', 'sucursales', 'terminales', 'contactos', 'usuarios', 'roles', 'modulos', 'menu', 'parametros', 'gestiones', 'sesiones', 'auditoria', 'accesos', 'autorizaciones']) {
         const response = await page.goto('/' + route);
         expect(response.status(), route).toBe(200);
@@ -166,14 +173,34 @@ test('operador ve solo su sucursal y no puede abrir seguridad', async ({ page })
 });
 
 test('perfil móvil muestra datos y actividad propia junto a la seguridad de la cuenta', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 320, height: 844 });
     await login(page, 'operador');
-    await page.getByRole('link', { name: 'Mi perfil' }).click();
+    await page.getByRole('link', { name: 'Abrir mi perfil' }).click();
     await expect(page.getByRole('heading', { name: 'Operador Navegador' })).toBeVisible();
-    await expect(page.getByText('Iniciaste sesión', { exact: true })).toBeVisible();
+    const home = page.locator('#inicio');
+    await expect(home.locator('.my-space-shortcut-label')).toHaveText(['Sucursales', 'Terminales', 'Parámetros']);
+    await expect(home.getByRole('heading', { name: 'Mi sucursal' })).toBeVisible();
+    await expect(home.getByText('Sucursal Norte', { exact: true })).toBeVisible();
+    await expect(home.getByText('Iniciaste sesión', { exact: true }).first()).toBeVisible();
+    await expect(page.getByLabel('Sucursal activa')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: 'storage/app/private/mi-espacio-operador-movil.png', animations: 'disabled' });
+
     const sections = page.getByRole('navigation', { name: 'Secciones de mi perfil' });
+    const tabRows = await sections.getByRole('link').evaluateAll((links) => new Set(links.map((link) => link.offsetTop)).size);
+    expect(tabRows).toBe(1);
+    await expect(sections.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'location');
+    await home.getByRole('link', { name: 'Ver mi actividad' }).click();
+    await expect(page).toHaveURL(/\/perfil#actividad$/);
+    await expect(page.locator('#actividad')).toBeVisible();
+    await expect(home).toBeHidden();
+    await page.goBack();
+    await expect(home).toBeVisible();
+    await sections.getByRole('link', { name: 'Información' }).click();
+    await expect(page.getByRole('heading', { name: 'Datos personales' })).toBeVisible();
     await sections.getByRole('link', { name: 'Seguridad' }).click();
     await expect(page).toHaveURL(/\/perfil#seguridad$/);
+    await page.reload();
     await expect(page.getByRole('button', { name: 'Actualizar contraseña' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Configurar segundo factor' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

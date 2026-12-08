@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Autorizacion;
+use App\Models\MenuItem;
 use App\Models\Rol;
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
@@ -15,6 +17,45 @@ use Tests\TestCase;
 class PerfilTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_shortcuts_follow_role_permissions_and_menu_visibility(): void
+    {
+        $this->seed();
+        $operator = $this->account('operador', 'operador-sucursal');
+
+        $this->actingAs($operator)->get('/perfil')->assertOk()
+            ->assertViewHas('shortcuts', fn (array $links) => array_column($links, 'codigo') === ['sucursales', 'terminales', 'parametros']);
+
+        MenuItem::where('ruta_nombre', 'terminales.index')->update(['visible' => false]);
+        $this->get('/perfil')->assertOk()
+            ->assertViewHas('shortcuts', fn (array $links) => array_column($links, 'codigo') === ['sucursales', 'parametros'])
+            ->assertDontSee(route('terminales.index'));
+        $this->get('/usuarios')->assertForbidden();
+    }
+
+    public function test_approval_summary_counts_pending_requests_from_other_accounts_for_reviewers(): void
+    {
+        $this->seed();
+        $reviewer = $this->account('revisor', 'administrador');
+        $operator = $this->account('operador', 'operador-sucursal');
+        foreach ([[$operator, now()->addHour()], [$operator, now()->subHour()], [$reviewer, now()->addHour()]] as [$requester, $expiration]) {
+            Autorizacion::create([
+                'solicitante' => $requester->getKey(),
+                'accion' => 'configuration.update',
+                'documento' => 'configuracion:1',
+                'motivo' => 'Cambio de prueba',
+                'payload' => [],
+                'huella' => hash('sha256', '[]'),
+                'expira_en' => $expiration,
+            ]);
+        }
+
+        $this->actingAs($reviewer)->get('/perfil')->assertOk()
+            ->assertViewHas('approvals', 1)->assertSee('Por revisar')
+            ->assertViewHas('shortcuts', fn (array $links) => array_column($links, 'codigo') === ['empleados', 'usuarios', 'roles']);
+        DB::table('rol_capacidad')->where('id_rol', $reviewer->id_rol)->where('capacidad', 'configuration.approve')->delete();
+        $this->get('/perfil')->assertOk()->assertViewHas('approvals', fn ($count) => $count === null)->assertDontSee('Por revisar');
+    }
 
     public function test_profile_shows_only_own_activity_without_audit_details(): void
     {
@@ -78,13 +119,13 @@ class PerfilTest extends TestCase
         $this->get('/perfil/foto')->assertForbidden();
     }
 
-    private function account(string $login): UsuarioInterno
+    private function account(string $login, string $role = 'usuario'): UsuarioInterno
     {
         $branch = Sucursal::firstOrFail();
         $account = UsuarioInterno::crearConIdentidad([
             'nombre' => ucfirst($login), 'apellido' => 'Piloto', 'usuario' => $login,
             'email' => $login.'@example.test', 'password' => 'SoloPruebas234!',
-            'id_rol' => Rol::where('codigo', 'usuario')->value('idrol'),
+            'id_rol' => Rol::where('codigo', $role)->value('idrol'),
             'id_sucursal_default' => $branch->id, 'must_change_password' => false,
         ]);
         $account->sucursales()->attach($branch->id, ['activo' => true]);

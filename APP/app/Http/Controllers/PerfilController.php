@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Autorizacion;
 use App\Models\Terminal;
+use App\Models\UsuarioInterno;
+use App\Services\AccesoUsuario;
 use App\Services\FotoEmpleado;
+use App\Services\NavegacionPanel;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +30,7 @@ class PerfilController extends Controller
         'institucion.actualizar' => 'Actualizaste los datos institucionales',
         'parametro.actualizar' => 'Actualizaste un parámetro',
         'parametro.solicitar_cambio' => 'Solicitaste un cambio de parámetro',
+        'autorizacion.ejecutada' => 'Aprobaste una solicitud',
         'empleado.crear' => 'Registraste una ficha laboral',
         'empleado.actualizar' => 'Actualizaste una ficha laboral',
         'empleado.baja' => 'Registraste una baja laboral',
@@ -35,7 +40,16 @@ class PerfilController extends Controller
         'empleado.foto.retirada' => 'Retiraste una foto del personal',
     ];
 
-    public function show(Request $request, FotoEmpleado $photos)
+    private const DESCRIPCIONES = [
+        'empleados' => 'Consulta fichas y gestiona al personal.',
+        'usuarios' => 'Revisa cuentas y asignaciones de acceso.',
+        'roles' => 'Consulta los roles y su matriz de permisos.',
+        'sucursales' => 'Consulta la información de tu sucursal.',
+        'terminales' => 'Revisa los puestos de trabajo disponibles.',
+        'parametros' => 'Consulta los ajustes del sistema.',
+    ];
+
+    public function show(Request $request, FotoEmpleado $photos, NavegacionPanel $navigation, AccesoUsuario $access)
     {
         $record = $request->user()->loadMissing('datos');
         $view = [
@@ -56,17 +70,22 @@ class PerfilController extends Controller
                 ->where('terminal.activo', true)
                 ->whereIn('terminal.id_sucursal', $branches->modelKeys())
                 ->orderBy('sucursal.nombre')->orderBy('terminal.nombre')
-                ->get(['terminal.nombre', 'sucursal.nombre as sucursal']);
+                ->get(['terminal.nombre', 'terminal.id_sucursal', 'sucursal.nombre as sucursal']);
 
-            $activity = DB::table('auditoria_operacion')
+            $timeline = DB::table('auditoria_operacion')
                 ->where('id_usuario', $record->getKey())
-                ->orderByDesc('fecha')->orderByDesc('id')
-                ->simplePaginate(8, ['operacion', 'fecha'], 'actividad')
+                ->orderByDesc('fecha')->orderByDesc('id');
+            $formatActivity = fn ($event) => [
+                'label' => self::ACTIVIDAD[$event->operacion] ?? 'Registraste una operación',
+                'date' => Carbon::parse($event->fecha)->timezone($timezone),
+            ];
+            $activity = (clone $timeline)->simplePaginate(8, ['operacion', 'fecha'], 'actividad')
                 ->fragment('actividad')
-                ->through(fn ($event) => [
-                    'label' => self::ACTIVIDAD[$event->operacion] ?? 'Registraste una operación',
-                    'date' => Carbon::parse($event->fecha)->timezone($timezone),
-                ]);
+                ->through($formatActivity);
+            $recentActivity = $activity->onFirstPage() ? $activity->getCollection()->take(3)
+                : $timeline->limit(3)->get(['operacion', 'fecha'])->map($formatActivity);
+            $groups = $navigation->para($record);
+            $links = collect($groups)->pluck('items')->collapse()->keyBy('codigo');
 
             $view += [
                 'employee' => $employee,
@@ -76,10 +95,41 @@ class PerfilController extends Controller
                 'branch' => $branch,
                 'terminals' => $terminals,
                 'activity' => $activity,
+                'recentActivity' => $recentActivity,
+                'navigation' => $groups,
+                'shortcuts' => $this->shortcuts($record, $links->all()),
+                'approvals' => isset($links['autorizaciones']) ? $this->pendingApprovals($record, $access) : null,
             ];
         }
 
         return response()->view('panel.profile', $view)->header('Cache-Control', 'private, no-store');
+    }
+
+    private function shortcuts(UsuarioInterno $user, array $links): array
+    {
+        $priority = config('plantilla.profile_shortcuts', [])[$user->rol->codigo] ?? [];
+        if (count($links) > 1) {
+            unset($links['dashboard']);
+        }
+        $ordered = array_intersect($priority, array_keys($links));
+        $ordered = array_slice(array_unique(array_merge($ordered, array_keys($links))), 0, 3);
+
+        return array_map(fn ($code) => $links[$code] + ['descripcion' => self::DESCRIPCIONES[$code] ?? null], $ordered);
+    }
+
+    private function pendingApprovals(UsuarioInterno $user, AccesoUsuario $access): ?int
+    {
+        if ($access->alcance($user, 'autorizaciones') !== 'global'
+            || ! $access->permite($user, 'autorizaciones', 'u')
+            || ! $access->capacidad($user, 'configuration.approve')) {
+            return null;
+        }
+
+        return Autorizacion::where('estado', 'solicitada')
+            ->where('accion', 'configuration.update')
+            ->where('solicitante', '!=', $user->getKey())
+            ->where('expira_en', '>', now())
+            ->count();
     }
 
     public function photo(Request $request, FotoEmpleado $photos)

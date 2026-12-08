@@ -1,7 +1,11 @@
 @extends('layouts.panel')
-@section('title', 'Mi perfil y seguridad')
+@section('title', 'Mi espacio')
 @section('content')
-    <div class="my-profile">
+    @php
+        $securityFeedback = $errors->any() || isset(config('notifications.auth_statuses', [])[session('status', '')]);
+        $defaultSection = $securityFeedback ? 'seguridad' : (request()->integer('actividad', 1) > 1 ? 'actividad' : 'inicio');
+    @endphp
+    <div class="my-profile" data-profile-portal data-default-section="{{ $defaultSection }}">
         <header class="my-profile-header">
             <div class="my-profile-cover" aria-hidden="true"></div>
             <div class="my-profile-identity">
@@ -20,18 +24,22 @@
             </div>
             @unless($record->must_change_password)
                 <nav class="my-profile-links" aria-label="Secciones de mi perfil">
-                    <a href="#informacion">Información</a>
-                    <a href="#actividad">Mi actividad</a>
-                    <a href="#seguridad">Seguridad</a>
+                    <a href="#inicio" data-profile-tab>Inicio</a>
+                    <a href="#informacion" data-profile-tab>Información</a>
+                    <a href="#actividad" data-profile-tab>Mi actividad</a>
+                    <a href="#seguridad" data-profile-tab>Seguridad</a>
                 </nav>
             @endunless
         </header>
 
         @unless($record->must_change_password)
-            <div class="my-profile-columns">
-                <div id="informacion" class="my-profile-information" aria-label="Información de mi perfil" tabindex="-1">
+            @include('panel.profile-home')
+
+            <section id="informacion" data-profile-section aria-labelledby="informacion-propia-titulo" tabindex="-1">
+                <h2 id="informacion-propia-titulo" class="my-profile-section-title">Mi información</h2>
+                <div class="my-profile-information">
                     <section class="my-profile-card" aria-labelledby="datos-personales-titulo">
-                        <h2 id="datos-personales-titulo">Datos personales</h2>
+                        <h3 id="datos-personales-titulo">Datos personales</h3>
                         <dl class="my-profile-facts">
                             <div>
                                 <dt>Documento</dt><dd>{{ $record->datos->numero_documento ? $record->datos->tipo_documento.' '.$record->datos->numero_documento : 'Sin registrar' }}</dd>
@@ -43,7 +51,7 @@
 
                     @if($employee)
                         <section class="my-profile-card" aria-labelledby="ficha-laboral-titulo">
-                            <h2 id="ficha-laboral-titulo">Ficha laboral</h2>
+                            <h3 id="ficha-laboral-titulo">Ficha laboral</h3>
                             <dl class="my-profile-facts">
                                 <div><dt>Código de empleado</dt><dd>{{ $employee->codigo_empleado ?: 'Por confirmar' }}</dd></div>
                                 <div><dt>Cargo</dt><dd>{{ $employee->cargo ?: 'Por confirmar' }}</dd></div>
@@ -54,7 +62,7 @@
                     @endif
 
                     <section class="my-profile-card" aria-labelledby="acceso-propio-titulo">
-                        <h2 id="acceso-propio-titulo">Acceso al sistema</h2>
+                        <h3 id="acceso-propio-titulo">Acceso al sistema</h3>
                         <dl class="my-profile-facts">
                             <div><dt>Correo de acceso</dt><dd>{{ $record->email }}</dd></div>
                             <div><dt>Sucursal activa</dt><dd>{{ $branch?->nombre ?? 'Sin sucursal activa' }}</dd></div>
@@ -81,39 +89,29 @@
                         </dl>
                     </section>
                 </div>
+            </section>
 
-                <section id="actividad" class="my-profile-card my-profile-activity" aria-labelledby="actividad-propia-titulo" tabindex="-1">
-                    <header>
-                        <h2 id="actividad-propia-titulo">Mi actividad</h2>
-                        <p>Acciones recientes registradas con tu cuenta.</p>
-                    </header>
-                    @if($activity->isEmpty())
-                        <p class="my-profile-empty">Todavía no hay actividad en esta página.</p>
-                    @else
-                        <ol class="my-profile-timeline">
-                            @foreach($activity as $event)
-                                <li>
-                                    <span class="my-profile-event-dot" aria-hidden="true"></span>
-                                    <div>
-                                        <strong>{{ $event['label'] }}</strong>
-                                        <time datetime="{{ $event['date']->toIso8601String() }}">{{ $event['date']->format('d/m/Y · H:i') }}</time>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ol>
-                    @endif
-                    @if($activity->hasPages())
-                        <nav class="my-profile-activity-pages" aria-label="Páginas de mi actividad">
-                            @if($activity->previousPageUrl())
-                                <a class="button secondary" href="{{ $activity->previousPageUrl() }}" rel="prev">Más reciente</a>
-                            @endif
-                            @if($activity->nextPageUrl())
-                                <a class="button secondary" href="{{ $activity->nextPageUrl() }}" rel="next">Más antigua</a>
-                            @endif
-                        </nav>
-                    @endif
-                </section>
-            </div>
+            <section id="actividad" class="my-profile-card my-profile-activity" data-profile-section aria-labelledby="actividad-propia-titulo" tabindex="-1">
+                <header>
+                    <h2 id="actividad-propia-titulo">Mi actividad</h2>
+                    <p>Acciones recientes registradas con tu cuenta.</p>
+                </header>
+                @if($activity->isEmpty())
+                    <p class="my-profile-empty">Todavía no hay actividad en esta página.</p>
+                @else
+                    @include('panel.profile-timeline', ['events' => $activity])
+                @endif
+                @if($activity->hasPages())
+                    <nav class="my-profile-activity-pages" aria-label="Páginas de mi actividad">
+                        @if($activity->previousPageUrl())
+                            <a class="button secondary" href="{{ $activity->previousPageUrl() }}" rel="prev">Más reciente</a>
+                        @endif
+                        @if($activity->nextPageUrl())
+                            <a class="button secondary" href="{{ $activity->nextPageUrl() }}" rel="next">Más antigua</a>
+                        @endif
+                    </nav>
+                @endif
+            </section>
         @endunless
 
         @include('panel.profile-security')

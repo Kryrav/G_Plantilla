@@ -4,8 +4,6 @@ namespace App\Providers;
 
 use App\Models\Contacto;
 use App\Models\Institucion;
-use App\Models\MenuItem;
-use App\Models\Modulo;
 use App\Models\Parametro;
 use App\Models\Sucursal;
 use App\Models\Terminal;
@@ -13,6 +11,7 @@ use App\Models\UsuarioInterno;
 use App\Policies\RegistroPolicy;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
+use App\Services\NavegacionPanel;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -63,22 +62,11 @@ class AppServiceProvider extends ServiceProvider
             });
         }
         View::composer('layouts.panel', function ($view) {
-            $user = auth()->user();
-            $access = app(AccesoUsuario::class);
-            $modules = Modulo::all()->keyBy('idmodulo');
-            $visible = MenuItem::where('visible', true)->where('status', true)->where('implemented', true)->orderBy('orden')->get();
-            $groups = [];
-            foreach ($visible->whereNull('parent_id') as $parent) {
-                $children = $visible->where('parent_id', $parent->getKey())->filter(function ($item) use ($modules, $user, $access) {
-                    $module = $modules->get($item->modulo_id);
-
-                    return $module && $module->status && $module->implemented && $item->ruta_nombre === $module->ruta_nombre && $access->permite($user, $module->codigo);
-                });
-                if ($children->isNotEmpty()) {
-                    $groups[] = ['titulo' => $parent->titulo, 'items' => $children];
-                }
-            }
-            $view->with(['navigation' => $groups, 'institution' => Institucion::first(), 'activeBranch' => Sucursal::find(session('sucursal_id'))]);
+            $view->with([
+                'navigation' => $view->getData()['navigation'] ?? app(NavegacionPanel::class)->para(auth()->user()),
+                'institution' => Institucion::first(),
+                'activeBranch' => Sucursal::find(session('sucursal_id')),
+            ]);
         });
     }
 

@@ -138,11 +138,13 @@ Para una ficha activa, **Ver credencial → Imprimir credencial** abre el diseñ
 
 Para actualizar una instalación existente, seguir el [procedimiento de migración](#aplicar-migraciones-en-una-instalación-existente).
 
-## Mi perfil
+## Mi espacio
 
-El avatar de la cabecera abre **Mi perfil**. La portada usa el acento del rol activo y muestra la foto del empleado o sus iniciales. Desde allí se consultan los datos personales, la ficha laboral vinculada y las sucursales y terminales autorizadas.
+El enlace **Mi perfil** del menú y el avatar de la cabecera abren **Mi espacio** (`/perfil`). La portada usa el acento del rol activo y muestra la foto del empleado o sus iniciales. En **Inicio**, Administrador prioriza Empleados, Usuarios y Roles. Operador de sucursal prioriza Sucursales, Terminales y Parámetros. Los accesos rápidos usan los permisos y la visibilidad del menú vigente. El resumen muestra las autorizaciones pendientes de revisión cuando el usuario tiene ese permiso, o la sucursal activa con sus terminales asignadas.
 
-**Mi actividad** muestra acciones de la cuenta autenticada, como el ingreso, el cambio de sucursal o cambios de seguridad, con fecha y hora. Los valores internos de auditoría permanecen en el módulo administrativo. **Seguridad** permite cambiar la contraseña y administrar el segundo factor. En el primer acceso, el perfil pide renovar la contraseña antes de mostrar los datos personales y la actividad.
+**Información** contiene los datos personales, la ficha laboral y las asignaciones de acceso. **Mi actividad** muestra acciones de la cuenta autenticada con fecha y hora. Los valores internos de auditoría permanecen en el módulo administrativo. **Seguridad** permite cambiar la contraseña y administrar el segundo factor. En el primer acceso, el perfil pide renovar la contraseña antes de mostrar los datos personales y la actividad.
+
+La cabecera muestra **Sucursal activa** junto al rol. El selector lista las sucursales autorizadas de la cuenta. Al elegir otra, el panel actualiza el contexto, registra el cambio en auditoría y abre el resumen general.
 
 ## Verificación
 

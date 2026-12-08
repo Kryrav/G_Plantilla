@@ -68,6 +68,40 @@
     background: currentColor;
 }
 
+.branch-selector.branch-context {
+    flex: 0 1 auto;
+    gap: 9px;
+    min-width: 0;
+    padding: 5px 10px;
+    border: 1px solid #c9deea;
+    border-radius: 8px;
+    background: #edf5fa;
+    color: #234862;
+}
+
+.branch-context-dot {
+    flex: 0 0 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #367a9c;
+}
+
+.branch-context-field { display: grid; gap: 1px; min-width: 0; line-height: 1.2; }
+.branch-context-field label { font-size: 10px; color: #3c5c73; }
+.branch-context .branch-context-field select {
+    min-height: 21px;
+    max-width: 190px;
+    padding: 0 4px 0 0;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.branch-context .branch-context-field select:focus-visible { outline: 2px solid #367a9c; outline-offset: 2px; }
+.branch-context .branch-context-field select:disabled { opacity: 0.7; cursor: default; }
+.branch-context.branch-switching { border-color: #367a9c; }
+
 .panel-body[data-role-accent] .workspace-dot { background: var(--role-indicator); }
 .panel-body[data-role-accent] .nav-item.active {
     background: var(--role-nav-surface);
@@ -91,6 +125,8 @@
 
     .panel-body[data-role-accent] .topbar-left .breadcrumb { display: none; }
     .panel-body[data-role-accent] .topbar-right { grid-column: 2; grid-row: 1; justify-content: end; min-width: 0; }
+    .panel-body[data-role-accent] .topbar-right .avatar { flex-shrink: 0; }
+    .branch-context .branch-context-field select { max-width: min(38vw, 184px); }
     .session-role { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-inline-start: 0; }
     .panel-body[data-role-accent] .swal2-container.swal2-top-end { padding-top: 106px; }
 }
