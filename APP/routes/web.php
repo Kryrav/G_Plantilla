@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\AparienciaWebController;
 use App\Http\Controllers\CredencialEmpleadoController;
@@ -26,6 +26,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
+    Route::view('/catalogo-productos', 'panel.catalogo-productos')->name('catalogo-productos.index');
+    Route::view('/abastecimiento', 'panel.abastecimiento')->name('abastecimiento.index');
+    Route::view('/operacion-comercial', 'panel.operacion-comercial')->name('operacion-comercial.index');
     foreach (array_keys(config('recursos')) as $module) {
         if ($module === 'institucion') {
             continue;
@@ -70,3 +73,4 @@ Route::middleware('auth')->group(function () {
     Route::post('/gestiones', [GestionController::class, 'save'])->name('gestiones.save');
     Route::post('/gestiones/estado', [GestionController::class, 'close'])->name('gestiones.close');
 });
+

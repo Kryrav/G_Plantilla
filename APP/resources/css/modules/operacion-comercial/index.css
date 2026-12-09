@@ -1,0 +1,59 @@
+﻿.op-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.op-kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.op-kpi-label{font-size:11px;color:#68768a;display:block}
+.op-kpi-value{display:block;font-size:28px;letter-spacing:-.8px;font-weight:650;color:#1e2b3d;margin-top:6px;line-height:1.1}
+.op-kpi-icon{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;background:#eff8f3;border:1px solid #daede4;color:var(--teal);font-size:11px;font-weight:700;flex-shrink:0}
+.op-kpi-icon.warm{background:#fff8eb;border-color:#f0dfbf;color:#a86a16}
+.op-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#f4f7f6;border:1px solid var(--border);border-radius:10px;margin-bottom:18px}
+.op-tab{border:0;background:transparent;color:#647587;padding:10px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer}
+.op-tab.is-active{background:var(--teal);color:#fff;box-shadow:0 4px 12px #137c7422}
+.op-panel{display:none}.op-panel.is-active{display:block}
+.op-card{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.op-card-head{padding:20px 22px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.op-card-head h2{font-size:16px}.op-card-head p{font-size:11px;color:#8a96a6;margin-top:5px}
+.op-card-body{padding:20px 22px}
+.op-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.op-grid .span-2{grid-column:span 2}.op-grid .span-3{grid-column:span 3}.op-grid .span-4{grid-column:span 4}
+.op-grid label{margin:0}
+.op-table-wrap{overflow-x:auto}
+.op-table{width:100%;border-collapse:collapse;text-align:left}
+.op-table th{background:#f9fafb;font-size:10px;color:#8490a0;letter-spacing:.3px;font-weight:700;padding:13px 18px;border-bottom:1px solid var(--border);white-space:nowrap}
+.op-table td{font-size:12px;padding:15px 18px;border-bottom:1px solid #eef1f4;vertical-align:middle;color:#425165}
+.op-table td strong{color:#24374a;font-weight:600}.op-table tbody tr:hover{background:#f7fbfa}
+.op-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.op-table .actions{text-align:right;white-space:nowrap}
+.mono{font-family:Consolas,'SFMono-Regular',monospace;font-size:12px;color:#5a697a}
+.pill-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid #daede4;background:#eff8f3;color:#4b8d71;white-space:nowrap}
+.pill-status .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill-status.warn{color:#9a6518;background:#fff7e8;border-color:#f2dfb2}
+.pill-status.danger{color:#a34a44;background:#fff3f1;border-color:#f0d7d2}
+.pill-status.info{color:#4a6882;background:#eff5fa;border-color:#dae5ee}
+.pill-status.neutral{color:#647587;background:#f3f5f7;border-color:#dfe5ea}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;color:#425165;font-size:11px;font-weight:600;cursor:pointer}
+.btn-sm:hover{background:#f8faf9;border-color:#ccd8d3;color:#1f635d}
+.btn-sm.primary{background:#eff8f3;border-color:#cfe3d8;color:#2f6f5a}
+.btn-sm.warn{background:#fff8eb;border-color:#f0dfbf;color:#a86a16}
+.btn-sm.danger{background:#fff3f1;border-color:#f0d7d2;color:#a34a44}
+.op-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:18px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.op-toolbar-left,.op-toolbar-right{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.op-toolbar label{min-width:170px}.op-toolbar input,.op-toolbar select{margin-top:6px}
+.op-split{display:grid;grid-template-columns:1.7fr 1fr;gap:20px}.op-split > .op-card{margin:0}
+.op-stat-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.op-stat{padding:16px;border:1px solid var(--border);border-radius:9px;background:#f8fbfa}
+.op-stat span{display:block;font-size:10px;color:#7a8797;margin-bottom:6px}
+.op-stat strong{font-size:22px;color:#24374a;letter-spacing:-.5px}
+.op-stat strong.teal{color:var(--teal)}
+.op-total-bar{padding:16px 22px;background:#f8fbfa;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.op-total-label{font-size:12px;color:#6a7888;font-weight:600}
+.op-total-value{font-size:28px;font-weight:700;color:var(--teal);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.op-muted{font-size:11px;color:#8a96a6}
+.op-summary{display:grid;gap:10px}.op-summary-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#5d6d7d}
+.op-summary-row.total{padding-top:10px;border-top:1px solid var(--border);font-size:16px;font-weight:700;color:#24374a}
+.op-summary-row.total strong{color:var(--teal);font-size:28px;letter-spacing:-.6px}
+.pos-layout{display:grid;grid-template-columns:1.75fr 1fr;gap:20px;align-items:start}
+.pos-layout .op-card{margin:0}
+.op-subtabs{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;background:#f4f7f6;border:1px solid var(--border);border-radius:9px}
+.op-subtab{border:0;background:transparent;color:#647587;padding:8px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer}
+.op-subtab.is-active{background:#fff;color:#1f635d;border:1px solid #d5e6df}
+.op-subpanel{display:none}.op-subpanel.is-active{display:block}
+@media(max-width:1150px){.op-kpis,.op-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.op-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.op-grid .span-3,.op-grid .span-4{grid-column:span 2}.op-split,.pos-layout{grid-template-columns:1fr}}
+@media(max-width:620px){.op-kpis{grid-template-columns:1fr 1fr;gap:10px}.op-kpi{padding:14px}.op-kpi-value{font-size:22px}.op-stat-row,.op-grid{grid-template-columns:1fr}.op-grid .span-2,.op-grid .span-3,.op-grid .span-4{grid-column:span 1}.op-card-head,.op-card-body,.op-toolbar,.op-total-bar{padding-left:16px;padding-right:16px}.op-toolbar label,.op-toolbar-left,.op-toolbar-right{width:100%}}
