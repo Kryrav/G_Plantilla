@@ -1,0 +1,203 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Rol;
+use App\Models\Sucursal;
+use App\Models\UsuarioInterno;
+use Closure;
+use Database\Seeders\CatalogosComercialesSeeder;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class IntegridadComercialTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function beforeRefreshingDatabase(): void
+    {
+        $database = DB::connection()->getDatabaseName();
+        if (DB::getDriverName() === 'mysql' && ($database !== getenv('COMERCIAL_TEST_DB')
+            || ! preg_match('/^codex_com_limpia_\d{8}_\d{6}_[a-f0-9]{6}$/D', $database))) {
+            throw new \LogicException('Las pruebas comerciales de MySQL requieren una base de ensayo limpia y explícita.');
+        }
+    }
+
+    public function test_pos_enforces_permissions_and_commits_fefo_cash_and_the_ticket_once(): void
+    {
+        $d = $this->preparar();
+        $this->actingAs($d['actor']);
+        $apertura = ['id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00'];
+        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertForbidden();
+        $this->habilitar($d['actor']);
+        $caja = $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertOk()->json('id_sesion');
+        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertOk()->assertJsonPath('id_sesion', $caja);
+
+        $venta = [
+            'clave' => 'venta-prueba-1', 'id_sesion' => $caja,
+            'lineas' => [['id_producto' => $d['producto'], 'cantidad' => '5.000']],
+            'pagos' => [['id_forma_pago' => $d['efectivo'], 'monto' => '27.50', 'recibido' => '30.00']],
+        ];
+        $respuesta = $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertJsonPath('total', '27.50')->json();
+        $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
+        $this->postJson('/operacion-comercial/pos/ventas', array_replace($venta, ['id_cliente' => 42]))->assertConflict();
+        $this->assertDatabaseHas('venta', ['id_venta' => $respuesta['id_venta'], 'estado' => 'pagada']);
+        $this->assertDatabaseHas('pago_venta', ['monto' => 27.5, 'monto_recibido' => 30, 'cambio' => 2.5]);
+        $this->assertDatabaseCount('venta', 1);
+        $this->assertDatabaseCount('caja_movimiento', 1);
+        $this->assertDatabaseCount('movimiento_origen', 2);
+        $this->assertDatabaseHas('lote_inventario', ['id_lote' => $d['primero'], 'cantidad_disponible' => 0]);
+        $this->assertDatabaseHas('lote_inventario', ['id_lote' => $d['segundo'], 'cantidad_disponible' => 2]);
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'id_sucursal' => $d['branch']->id, 'cantidad_disponible' => 2]);
+        $this->assertDatabaseHas('auditoria_operacion', ['operacion' => 'comercial.venta.registrar']);
+
+        $this->postJson("/operacion-comercial/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '70.00'])->assertUnprocessable();
+        $this->postJson("/operacion-comercial/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '77.50'])->assertOk()
+            ->assertJsonPath('estado', 'cerrada')->assertJsonPath('efectivo_esperado', '77.50');
+        $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
+        $this->postJson('/operacion-comercial/pos/ventas', array_replace($venta, ['clave' => 'otra']))->assertConflict();
+        $this->rechaza(fn () => DB::table('venta')->where('id_venta', $respuesta['id_venta'])->update(['total' => 1]));
+        $this->rechaza(fn () => DB::table('movimiento_origen')->delete());
+    }
+
+    public function test_database_rejects_context_crossings_and_pos_cannot_use_reserved_stock(): void
+    {
+        $d = $this->preparar();
+        $this->actingAs($d['actor']);
+        $this->habilitar($d['actor']);
+        $this->rechaza(fn () => DB::table('turno_asignacion')->insert([
+            'id_institucion' => $d['branch']->id_institucion, 'id_sucursal' => Sucursal::where('codigo', 'NORTE')->value('id'),
+            'id_turno' => $d['turno'], 'id_usuario' => $d['actor']->getKey(), 'fecha' => $d['fecha'],
+        ]));
+        $this->postJson('/operacion-comercial/pos/cajas', [
+            'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['otraTerminal'], 'monto_inicial' => '0.00',
+        ])->assertUnprocessable()->assertJsonPath('message', 'La terminal no está activa en la sucursal.');
+        $caja = $this->postJson('/operacion-comercial/pos/cajas', [
+            'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '0.00',
+        ])->assertOk()->json('id_sesion');
+
+        $reserva = $this->detallePedido($d);
+        $this->rechaza(fn () => DB::table('reserva_inventario')->insert(array_replace($reserva, ['cantidad' => 9])));
+        DB::table('reserva_inventario')->insert($reserva);
+        $this->postJson('/operacion-comercial/pos/ventas', [
+            'clave' => 'prueba-reserva', 'id_sesion' => $caja,
+            'lineas' => [['id_producto' => $d['producto'], 'cantidad' => 6]],
+            'pagos' => [['id_forma_pago' => $d['efectivo'], 'monto' => '33.00']],
+        ])->assertUnprocessable()->assertJsonPath('message', 'Existencia vendible insuficiente para Producto POS.');
+        $this->assertDatabaseCount('venta', 0);
+        $this->assertDatabaseCount('pago_venta', 0);
+        $this->assertDatabaseCount('caja_movimiento', 0);
+        $this->assertDatabaseCount('movimiento_origen', 0);
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'cantidad_disponible' => 7]);
+        $this->rechaza(fn () => DB::table('movimiento_origen')->insert(['id_movimiento' => DB::table('movimiento_inventario')->min('id_movimiento')]));
+
+        $pedidoId = (int) DB::table('pedido')->value('id_pedido');
+        $this->postJson("/operacion-comercial/pedidos/{$pedidoId}/cancelacion")->assertOk()->assertJsonPath('estado', 'cancelado');
+        $this->assertDatabaseCount('reserva_inventario', 1);
+        $this->assertDatabaseHas('reserva_inventario', ['estado' => 'liberada']);
+        $this->detallePedido($d, 'PED-TEST-2');
+        $otroPedido = (int) DB::table('pedido')->max('id_pedido');
+        $vence = now($d['branch']->zona_horaria)->addDay()->toDateTimeString();
+        $this->postJson("/operacion-comercial/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])
+            ->assertOk()->assertJsonPath('estado', 'confirmado')->assertJsonPath('reservas', 2);
+        $this->assertDatabaseHas('reserva_inventario', ['id_lote' => $d['primero'], 'estado' => 'activa', 'cantidad' => 2]);
+        $this->assertDatabaseHas('reserva_inventario', ['id_lote' => $d['segundo'], 'estado' => 'activa', 'cantidad' => 1]);
+        $this->postJson("/operacion-comercial/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])->assertOk()->assertJsonPath('reservas', 2);
+
+        $initial = DB::table('pedido_estado')->where('codigo', 'pendiente')->first();
+        $this->rechaza(fn () => DB::table('pedido_estado')->insert([
+            'codigo' => 'otro-inicial', 'nombre' => 'Otro inicial', 'es_inicial' => true,
+        ]));
+        DB::table('pedido_estado')->where('id_estado_pedido', $initial->id_estado_pedido)->update(['nombre' => 'Personalizado']);
+        $this->seed(CatalogosComercialesSeeder::class);
+        $this->assertDatabaseHas('pedido_estado', ['codigo' => 'pendiente', 'nombre' => 'Personalizado']);
+    }
+
+    private function preparar(): array
+    {
+        $this->travelTo(now('America/La_Paz')->startOfYear()->addDays(10)->setHour(12));
+        $this->seed();
+        $branch = Sucursal::where('codigo', 'CENTRAL')->firstOrFail();
+        $actor = UsuarioInterno::crearConIdentidad([
+            'nombre' => 'Cajero', 'apellido' => 'Prueba', 'usuario' => 'caja-test', 'email' => 'caja-test@example.test',
+            'password' => 'Caja9!Prueba', 'id_rol' => Rol::where('codigo', 'administrador')->value('idrol'),
+            'id_sucursal_default' => $branch->id, 'must_change_password' => false,
+        ]);
+        $actor->sucursales()->attach($branch->id, ['activo' => true]);
+        $fecha = now($branch->zona_horaria)->toDateString();
+        $turno = DB::table('turno')->insertGetId([
+            'id_institucion' => $branch->id_institucion, 'id_sucursal' => $branch->id, 'codigo' => 'T1',
+            'nombre' => 'Prueba', 'hora_inicio' => '08:00:00', 'hora_fin' => '17:00:00', 'orden' => 1,
+        ], 'id_turno');
+        $asignacion = DB::table('turno_asignacion')->insertGetId([
+            'id_institucion' => $branch->id_institucion, 'id_sucursal' => $branch->id, 'id_turno' => $turno,
+            'id_usuario' => $actor->getKey(), 'fecha' => $fecha,
+        ], 'id_asignacion');
+        $terminal = DB::table('terminal')->where('id_sucursal', $branch->id)->value('id');
+        $otraTerminal = DB::table('terminal')->where('id_sucursal', '<>', $branch->id)->value('id');
+        $efectivo = DB::table('forma_pago')->where('codigo', 'efectivo')->value('id_forma_pago');
+        $category = DB::table('categoria')->insertGetId(['nombre' => 'Abarrotes'], 'id_categoria');
+        $producto = DB::table('producto')->insertGetId([
+            'id_categoria' => $category, 'nombre' => 'Producto POS', 'precio_venta' => 5.5, 'requiere_lote' => true, 'requiere_vencimiento' => true,
+        ], 'id_producto');
+        $lote = function (string $code, int $days, int $amount) use ($branch, $actor, $producto, $fecha): int {
+            $id = DB::table('lote_inventario')->insertGetId([
+                'id_producto' => $producto, 'id_sucursal' => $branch->id, 'codigo_lote' => $code,
+                'fecha_vencimiento' => now($branch->zona_horaria)->addDays($days)->toDateString(), 'costo_unitario' => 2,
+            ], 'id_lote');
+            DB::table('movimiento_inventario')->insert([
+                'id_producto' => $producto, 'id_sucursal' => $branch->id, 'id_lote' => $id,
+                'id_persona' => $actor->getKey(), 'tipo' => 'ajuste_entrada', 'cantidad' => $amount, 'fecha_movimiento' => $fecha.' 10:00:00',
+            ]);
+
+            return $id;
+        };
+        $segundo = $lote('L2', 5, 5);
+        $primero = $lote('L1', 3, 2);
+
+        return compact('branch', 'actor', 'fecha', 'turno', 'asignacion', 'terminal', 'otraTerminal', 'efectivo', 'producto', 'primero', 'segundo');
+    }
+
+    private function detallePedido(array $d, string $numero = 'PED-TEST'): array
+    {
+        $cliente = DB::table('cliente')->insertGetId([
+            'id_institucion' => $d['branch']->id_institucion, 'nombre' => 'Cliente de prueba', 'numero_documento' => 'CI-'.$numero,
+        ], 'id_cliente');
+        $pedido = DB::table('pedido')->insertGetId([
+            'id_institucion' => $d['branch']->id_institucion, 'id_sucursal' => $d['branch']->id,
+            'id_cliente' => $cliente, 'id_usuario' => $d['actor']->getKey(),
+            'gestion' => (int) substr($d['fecha'], 0, 4), 'numero_pedido' => $numero,
+            'id_estado_pedido' => DB::table('pedido_estado')->where('codigo', 'pendiente')->value('id_estado_pedido'),
+            'id_estado_pago' => DB::table('pedido_pago_estado')->where('codigo', 'sin_pago')->value('id_estado_pago'),
+        ], 'id_pedido');
+        $detalle = DB::table('detalle_pedido')->insertGetId([
+            'id_pedido' => $pedido, 'id_producto' => $d['producto'], 'cantidad' => 3,
+            'cantidad_base' => 3, 'factor' => 1, 'precio_unitario' => 5.5, 'subtotal' => 16.5,
+        ], 'id_detalle_pedido');
+
+        return [
+            'id_detalle_pedido' => $detalle, 'id_lote' => $d['segundo'], 'id_producto' => $d['producto'],
+            'id_sucursal' => $d['branch']->id, 'id_usuario' => $d['actor']->getKey(), 'cantidad' => 3,
+            'vence_en' => now($d['branch']->zona_horaria)->addDay()->toDateTimeString(),
+            'created_at' => now($d['branch']->zona_horaria)->toDateTimeString(),
+        ];
+    }
+
+    private function habilitar(UsuarioInterno $actor): void
+    {
+        DB::table('permisos')->where('rolid', $actor->id_rol)->where('moduloid',
+            DB::table('modulo')->where('codigo', 'operacion-comercial')->value('idmodulo'))->update(['w' => true, 'u' => true]);
+    }
+
+    private function rechaza(Closure $operation): void
+    {
+        try {
+            $operation();
+            $this->fail('La base aceptó una operación inválida.');
+        } catch (QueryException) {
+            $this->addToAssertionCount(1);
+        }
+    }
+}

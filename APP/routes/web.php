@@ -9,6 +9,7 @@ use App\Http\Controllers\ModuloComercialController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\PuntoDeVentaController;
 use App\Http\Controllers\SeguridadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,16 @@ Route::middleware('auth')->group(function () {
     foreach (['catalogo-productos', 'abastecimiento', 'operacion-comercial'] as $module) {
         Route::get('/'.$module, [ModuloComercialController::class, 'show'])->defaults('module', $module)->name($module.'.index');
     }
+    Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
+        Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
+        Route::post('/cajas', [PuntoDeVentaController::class, 'abrirCaja'])->can('module', ["'operacion-comercial'", "'w'"])->name('cajas.abrir');
+        Route::post('/cajas/{sesion}/cierre', [PuntoDeVentaController::class, 'cerrarCaja'])->whereNumber('sesion')->can('module', ["'operacion-comercial'", "'u'"])->name('cajas.cerrar');
+        Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
+    });
+    Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])
+        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'w'"])->name('pedidos.reservar');
+    Route::post('/operacion-comercial/pedidos/{pedido}/cancelacion', [PuntoDeVentaController::class, 'cancelarPedido'])
+        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'u'"])->name('pedidos.cancelar');
     foreach (array_keys(config('recursos')) as $module) {
         if ($module === 'institucion') {
             continue;
