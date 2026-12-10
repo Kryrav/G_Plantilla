@@ -1,30 +1,30 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
-  if (!document.querySelector('[data-cat-tab]')) return;
-(function () {
-    const tabs = Array.from(document.querySelectorAll('[data-catalog-tab]'));
-    const panels = Array.from(document.querySelectorAll('.catalog-panel'));
+import { commercialFilters, commercialTabs } from '../commercial-tabs.js';
+
+const root = document.querySelector('[data-module="catalogo-productos"]');
+
+if (root) {
+    const showTab = commercialTabs(root, '[data-catalog-tab]', tab => tab.dataset.catalogTab,
+        tab => document.getElementById('tab-' + tab.dataset.catalogTab));
+    commercialFilters(root);
     const mocks = Array.from(document.querySelectorAll('.modal-mock'));
     const productFilter = document.getElementById('presentacion-product-filter');
     const subtitle = document.getElementById('presentaciones-subtitle');
 
-    function showTab(name) {
-        tabs.forEach((tab) => {
-            const active = tab.dataset.catalogTab === name;
-            tab.classList.toggle('is-active', active);
-            tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        panels.forEach((panel) => panel.classList.toggle('is-active', panel.id === 'tab-' + name));
-    }
+    let opener;
 
     function closeMocks() {
         mocks.forEach((modal) => { modal.hidden = true; });
+        opener?.focus({ preventScroll: true });
+        opener = null;
     }
 
-    function openMock(id) {
+    function openMock(button) {
         closeMocks();
-        const modal = document.getElementById(id);
+        const modal = document.getElementById(button.dataset.openMock);
         if (modal) {
+            opener = button;
             modal.hidden = false;
+            modal.querySelector('[data-close-mock]').focus({ preventScroll: true });
             modal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     }
@@ -42,14 +42,18 @@
         }
     }
 
-    tabs.forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.catalogTab)));
-
     document.querySelectorAll('[data-open-mock]').forEach((button) => {
-        button.addEventListener('click', () => openMock(button.dataset.openMock));
+        button.addEventListener('click', () => openMock(button));
     });
 
     document.querySelectorAll('[data-close-mock]').forEach((button) => {
         button.addEventListener('click', closeMocks);
+    });
+
+    root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !opener) return;
+        event.preventDefault();
+        closeMocks();
     });
 
     document.querySelectorAll('[data-open-product]').forEach((button) => {
@@ -74,7 +78,4 @@
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     });
-})();
-
-});
-
+}

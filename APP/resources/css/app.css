@@ -1,4 +1,4 @@
-﻿@import 'tailwindcss';
+@import 'tailwindcss';
 @import './institution-editor.css';
 @import './institution-profile.css';
 @import './security.css';
@@ -9,6 +9,7 @@
 @import './modules/abastecimiento/index.css';
 @import './modules/catalogo-productos/index.css';
 @import './modules/operacion-comercial/index.css';
+@import './modules/commercial-theme.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -38,117 +39,3 @@
 @media(max-width:1150px){.sidebar{width:220px;padding-left:14px;padding-right:14px}.app-main{margin-left:220px}.topbar{padding:0 25px}.page-content{padding:28px 25px}.stats-grid{gap:10px}.stat{padding:18px 15px}.org-graphic{width:270px;padding:8px}.overview-banner{padding:25px}.overview-banner h2{font-size:26px}.breadcrumb{font-size:11px}.topbar-right{gap:12px}h1{font-size:26px}.landing h1{font-size:46px}.landing-grid{gap:35px}}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.is-open{transform:translateX(0)}.app-main{margin-left:0}.menu-toggle{display:block}.page-content{padding:25px 22px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-columns{grid-template-columns:1fr 1fr}.landing h1{font-size:42px}.landing{margin-top:30px}.landing-grid{gap:25px}.landing .org-graphic{padding:35px 25px}}
 @media(max-width:620px){.topbar{padding:0 15px;height:68px;gap:8px}.breadcrumb{display:none}.topbar-right{gap:11px}.branch-selector select{max-width:150px;font-size:11px}.page-content{padding:23px 16px}.page-heading{align-items:flex-start;margin-bottom:21px;flex-wrap:wrap}h1{font-size:25px}.page-heading p{font-size:12px}.date-chip{display:none}.overview-banner{padding:25px;display:block}.overview-banner h2{font-size:28px}.overview-banner>.org-graphic{display:none}.stats-grid{gap:10px;margin:17px 0}.stat{padding:16px}.stat>span{font-size:10px}.stat>strong.stat-text{font-size:15px}.dashboard-columns{grid-template-columns:1fr;gap:16px}.card-header{padding:20px}.branch-list,.activity-list{padding-left:20px;padding-right:20px}.form-grid,.checkbox-grid{grid-template-columns:1fr}.panel-footer{padding:16px;gap:15px;font-size:9px}.scope-note{padding:15px}.public-header{padding:23px}.public-header>.small{display:none}.landing{padding:0 23px;margin-top:28px}.landing-grid{grid-template-columns:1fr;gap:35px}.landing h1{font-size:43px}.landing-intro{font-size:14px}.landing .org-graphic{padding:30px;max-width:390px}.landing-features{grid-template-columns:1fr;gap:20px;margin-top:35px}.public-footer{padding:20px 23px;gap:15px;font-size:9px}.auth-shell{margin-top:20px}.form-card{padding:20px}.inline-form{flex-wrap:wrap}.form-actions{flex-wrap:wrap}.desktop-only{display:none}}
-
-/* =========================================================
-   Mi Negrita - Paleta de modulos (NUEVA SECCION)
-   No altera estilos existentes. Usar clase .mn-module en
-   el contenedor rai­z de cada modulo para aplicarla.
-   ========================================================= */
-:root{
-  /* Paleta Mi Negrita (modulos) */
-  --mn-primary:#176B50;
-  --mn-on-primary:#FFFFFF;
-  --mn-primary-container:#DFF3E8;
-  --mn-on-primary-container:#002116;
-  --mn-primary-hover:#00513B;
-  --mn-accent:#F4A340;
-  --mn-on-accent:#2B1700;
-  --mn-accent-container:#FFEEDF;
-  --mn-on-accent-container:#482900;
-  --mn-background:#F3F5F4;
-  --mn-on-background:#343A40;
-  --mn-surface:#FFFFFF;
-  --mn-on-surface:#343A40;
-  --mn-on-surface-variant:#56615B;
-  --mn-surface-container-low:#FAFDF9;
-  --mn-surface-container:#EEF2ED;
-  --mn-surface-container-high:#E0E3DF;
-  --mn-outline:#89938D;
-  --mn-outline-variant:#DAE5DD;
-  --mn-success:#176B50;
-  --mn-on-success:#FFFFFF;
-  --mn-success-container:#DFF3E8;
-  --mn-on-success-container:#002116;
-  --mn-warning:#B26A00;
-  --mn-on-warning:#0F0F0F;
-  --mn-warning-container:#FFEEDF;
-  --mn-on-warning-container:#482900;
-  --mn-error:#BA1A1A;
-  --mn-on-error:#FFFFFF;
-  --mn-error-container:#FFDAD6;
-  --mn-on-error-container:#410002;
-  --mn-radius-sm:6px;--mn-radius:8px;--mn-radius-md:10px;--mn-radius-lg:12px;--mn-radius-xl:16px;
-}
-
-/* Alcance: modulos comerciales (catalogo, abastecimiento, operacion comercial y nuevos) */
-.mn-module{
-  --teal:var(--mn-primary)!important;
-  --navy:var(--mn-on-surface)!important;
-  --muted:var(--mn-on-surface-variant)!important;
-  --border:var(--mn-outline-variant)!important;
-  color:var(--mn-on-surface)!important;
-  font-family:'Poppins','Segoe UI',Arial,sans-serif;
-}
-.mn-module h1,.mn-module h2,.mn-module h3{color:var(--mn-on-surface)!important;font-family:'Poppins','Segoe UI',Arial,sans-serif;}
-.mn-module .eyebrow{color:var(--mn-primary)!important;}
-.mn-module .page-heading p{color:var(--mn-on-surface-variant)!important;}
-.mn-module .date-chip{background:var(--mn-surface)!important;border-color:var(--mn-outline-variant)!important;color:var(--mn-on-surface-variant)!important;}
-/* tarjetas/kpis */
-.mn-module .catalog-kpi,.mn-module .ab-kpi,.mn-module .op-kpi,
-.mn-module .catalog-card,.mn-module .ab-card,.mn-module .op-card{background:var(--mn-surface)!important;border-color:var(--mn-outline-variant)!important;border-radius:var(--mn-radius-lg)!important;}
-.mn-module .catalog-kpi-label,.mn-module .ab-kpi-label,.mn-module .op-kpi-label{color:var(--mn-on-surface-variant)!important;}
-.mn-module .catalog-kpi-value,.mn-module .ab-kpi-value,.mn-module .op-kpi-value{color:var(--mn-on-surface)!important;}
-.mn-module .catalog-kpi-icon,.mn-module .ab-kpi-icon,.mn-module .op-kpi-icon{background:var(--mn-primary-container)!important;border:1px solid #b9d9c9!important;color:var(--mn-primary)!important;}
-.mn-module .catalog-kpi-icon.warm,.mn-module .ab-kpi-icon.warm,.mn-module .op-kpi-icon.warm{background:var(--mn-accent-container)!important;border-color:#f3d9b8!important;color:var(--mn-warning)!important;}
-/* tabs */
-.mn-module .catalog-tabs,.mn-module .ab-tabs,.mn-module .op-tabs,
-.mn-module .catalog-subtabs,.mn-module .ab-subtabs,.mn-module .op-subtabs{background:var(--mn-surface-container)!important;border-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-tab,.mn-module .ab-tab,.mn-module .op-tab,
-.mn-module .catalog-subtab,.mn-module .ab-subtab,.mn-module .op-subtab{color:var(--mn-on-surface-variant)!important;}
-.mn-module .catalog-tab.is-active,.mn-module .ab-tab.is-active,.mn-module .op-tab.is-active{background:var(--mn-primary)!important;color:var(--mn-on-primary)!important;box-shadow:0 4px 12px #176B5022!important;}
-.mn-module .catalog-subtab.is-active,.mn-module .ab-subtab.is-active,.mn-module .op-subtab.is-active{background:var(--mn-surface)!important;color:var(--mn-primary)!important;border:1px solid #b9d9c9!important;}
-/* tablas */
-.mn-module .catalog-table th,.mn-module .ab-table th,.mn-module .op-table th{background:var(--mn-surface-container-low)!important;color:var(--mn-on-surface-variant)!important;border-bottom-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-table td,.mn-module .ab-table td,.mn-module .op-table td{color:#42524A!important;border-bottom-color:#E7ECE9!important;}
-.mn-module .catalog-table td strong,.mn-module .ab-table td strong,.mn-module .op-table td strong{color:var(--mn-on-surface)!important;}
-.mn-module .catalog-table tbody tr:hover,.mn-module .ab-table tbody tr:hover,.mn-module .op-table tbody tr:hover{background:#F6FAF7!important;}
-/* pills/badges */
-.mn-module .pill-status{background:var(--mn-success-container)!important;color:var(--mn-success)!important;border-color:#b9d9c9!important;}
-.mn-module .pill-status.warn{background:var(--mn-warning-container)!important;color:var(--mn-warning)!important;border-color:#f3d9b8!important;}
-.mn-module .pill-status.danger{background:var(--mn-error-container)!important;color:var(--mn-error)!important;border-color:#f2cfc9!important;}
-.mn-module .pill-status.info{background:#EDF4F1!important;color:#2F6A57!important;border-color:#D3E5DB!important;}
-.mn-module .pill-status.neutral{background:var(--mn-surface-container)!important;color:var(--mn-on-surface-variant)!important;border-color:var(--mn-outline-variant)!important;}
-/* botones */
-.mn-module .btn-sm{background:var(--mn-surface)!important;color:var(--mn-on-surface)!important;border-color:var(--mn-outline-variant)!important;}
-.mn-module .btn-sm:hover{background:var(--mn-surface-container-low)!important;border-color:#b9d9c9!important;color:var(--mn-primary)!important;}
-.mn-module .btn-sm.primary{background:var(--mn-primary-container)!important;border-color:#b9d9c9!important;color:var(--mn-primary)!important;}
-.mn-module .btn-sm.warn{background:var(--mn-accent-container)!important;border-color:#f3d9b8!important;color:var(--mn-warning)!important;}
-.mn-module .btn-sm.danger{background:var(--mn-error-container)!important;border-color:#f2cfc9!important;color:var(--mn-error)!important;}
-.mn-module .primary,.mn-module button.primary{background:var(--mn-primary)!important;color:var(--mn-on-primary)!important;border-color:var(--mn-primary)!important;}
-.mn-module .primary:hover,.mn-module button.primary:hover{background:var(--mn-primary-hover)!important;}
-/* campos */
-.mn-module input,.mn-module select,.mn-module textarea{border-color:#CFDAD4!important;color:var(--mn-on-surface)!important;background:var(--mn-surface)!important;border-radius:var(--mn-radius)!important;}
-.mn-module input:focus,.mn-module select:focus,.mn-module textarea:focus{border-color:var(--mn-primary)!important;outline:2px solid #176B501A!important;}
-.mn-module label{color:#42524A!important;}
-/* toolbars / totales / stats / misc */
-.mn-module .catalog-toolbar,.mn-module .ab-toolbar,.mn-module .op-toolbar{border-bottom-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-total-bar,.mn-module .ab-total-bar,.mn-module .op-total-bar{background:var(--mn-surface-container-low)!important;border-top-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-total-value,.mn-module .ab-total-value,.mn-module .op-total-value{color:var(--mn-primary)!important;}
-.mn-module .catalog-stat,.mn-module .ab-stat,.mn-module .op-stat{background:var(--mn-surface-container-low)!important;border-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-stat strong,.mn-module .ab-stat strong,.mn-module .op-stat strong{color:var(--mn-on-surface)!important;}
-.mn-module .catalog-stat strong.teal,.mn-module .ab-stat strong.teal,.mn-module .op-stat strong.teal{color:var(--mn-primary)!important;}
-.mn-module .catalog-muted,.mn-module .ab-muted,.mn-module .op-muted{color:var(--mn-on-surface-variant)!important;}
-.mn-module .mono{color:#5A6A62!important;}
-.mn-module .op-summary-row{color:var(--mn-on-surface-variant)!important;}
-.mn-module .op-summary-row.total{border-top-color:var(--mn-outline-variant)!important;color:var(--mn-on-surface)!important;}
-.mn-module .op-summary-row.total strong{color:var(--mn-primary)!important;}
-/* modal genÃ©rico de mÃ³dulos */
-.mn-module .catalog-backdrop,.mn-module .ab-backdrop{background:#1f2b2440!important;}
-.mn-module .catalog-modal,.mn-module .ab-modal{border-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-modal-head,.mn-module .ab-modal-head{background:var(--mn-surface-container-low)!important;border-bottom-color:var(--mn-outline-variant)!important;}
-.mn-module .catalog-modal-foot,.mn-module .ab-modal-foot{background:var(--mn-surface-container-low)!important;border-top-color:var(--mn-outline-variant)!important;}
-/* ajuste de acentos duros usados en mÃ³dulos */
-.mn-module [style*="color:#1f635d"]{color:var(--mn-primary)!important;}
-
-
-

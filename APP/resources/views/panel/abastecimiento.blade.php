@@ -1,7 +1,8 @@
-﻿@extends('layouts.panel')
+@extends($commercialPreview ? 'layouts.commercial-preview' : 'layouts.panel')
 @section('title', 'Abastecimiento')
 @section('content')
-<div class="mn-module" data-module="abastecimiento">
+<div class="mn-module" data-module="abastecimiento" data-commercial-theme="{{ $commercialTheme }}">
+@include('panel.commercial.preview-notice')
 <div class="page-heading">
     <div>
         <span class="eyebrow">ABASTECIMIENTO</span>
@@ -18,7 +19,7 @@
     <article class="ab-kpi"><div><span class="ab-kpi-label">Compras del mes</span><strong class="ab-kpi-value">12</strong></div><span class="ab-kpi-icon">CMP</span></article>
     <article class="ab-kpi"><div><span class="ab-kpi-label">Pendientes de recepción</span><strong class="ab-kpi-value">2</strong></div><span class="ab-kpi-icon warm">!</span></article>
     <article class="ab-kpi"><div><span class="ab-kpi-label">Entradas registradas</span><strong class="ab-kpi-value">9</strong></div><span class="ab-kpi-icon">ENT</span></article>
-    <article class="ab-kpi"><div><span class="ab-kpi-label">Total comprado (mes)</span><strong class="ab-kpi-value">$3,240</strong></div><span class="ab-kpi-icon">$</span></article>
+    <article class="ab-kpi"><div><span class="ab-kpi-label">Total comprado (mes)</span><strong class="ab-kpi-value">Bs 3,240</strong></div><span class="ab-kpi-icon">$</span></article>
 </div>
 
 <div class="ab-tabs" role="tablist" aria-label="Secciones de abastecimiento">
@@ -67,8 +68,8 @@
                     <label>Cantidad<input id="cmp-cant" type="number" min="1" step="0.001" value="2"></label>
                     <label>Factor<input id="cmp-factor" type="number" value="50" readonly></label>
                     <label>Cantidad base<input id="cmp-base" type="number" value="100.000" readonly></label>
-                    <label>Costo unitario ($)<input id="cmp-costo" type="number" min="0" step="0.01" value="68.50"></label>
-                    <label>Costo base ($)<input id="cmp-costobase" type="number" value="1.3700" readonly></label>
+                    <label>Costo unitario (Bs)<input id="cmp-costo" type="number" min="0" step="0.01" value="68.50"></label>
+                    <label>Costo base (Bs)<input id="cmp-costobase" type="number" value="1.3700" readonly></label>
                     <label class="span-3">Descripción / observación de línea<input type="text" placeholder="Ej. Lote diciembre 2026"></label>
                     <div style="display:flex;align-items:flex-end"><button type="button" class="button" style="width:100%" id="cmp-add-line">Agregar línea</button></div>
                 </div>
@@ -84,16 +85,16 @@
                 <table class="ab-table">
                     <thead><tr><th>Producto</th><th>Presentación</th><th class="num">Cantidad</th><th class="num">Factor</th><th class="num">Cant. base</th><th class="num">Costo unit.</th><th class="num">Costo base</th><th>Descripción</th><th class="num">Subtotal</th><th class="actions">Acción</th></tr></thead>
                     <tbody id="cmp-lines-body">
-                        <tr><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">2.000</td><td class="num">50.00</td><td class="num">100.000</td><td class="num">$68.50</td><td class="num">$1.3700</td><td>Lote 12-2026</td><td class="num"><strong>$137.00</strong></td><td class="actions"><button type="button" class="btn-sm" data-remove-line>Quitar</button></td></tr>
-                        <tr><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Caja 24 latas</td><td class="num">3.000</td><td class="num">24.00</td><td class="num">72.000</td><td class="num">$24.00</td><td class="num">$1.0000</td><td>Reposición semanal</td><td class="num"><strong>$72.00</strong></td><td class="actions"><button type="button" class="btn-sm" data-remove-line>Quitar</button></td></tr>
+                        <tr><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">2.000</td><td class="num">50.00</td><td class="num">100.000</td><td class="num">Bs 68.50</td><td class="num">Bs 1.3700</td><td>Lote 12-2026</td><td class="num"><strong>Bs 137.00</strong></td><td class="actions"><button type="button" class="btn-sm" data-remove-line>Quitar</button></td></tr>
+                        <tr><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Caja 24 latas</td><td class="num">3.000</td><td class="num">24.00</td><td class="num">72.000</td><td class="num">Bs 24.00</td><td class="num">Bs 1.0000</td><td>Reposición semanal</td><td class="num"><strong>Bs 72.00</strong></td><td class="actions"><button type="button" class="btn-sm" data-remove-line>Quitar</button></td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="ab-total-bar">
                 <div><span class="ab-total-label">Total de la compra</span><div class="ab-muted">Se recalcula según las líneas agregadas.</div></div>
                 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-                    <strong class="ab-total-value" id="cmp-total">$209.00</strong>
-                    <button type="button" class="button" id="cmp-save" data-ab-compra="lista">Guardar compra</button>
+                    <strong class="ab-total-value" id="cmp-total">Bs 209.00</strong>
+                    <button type="button" class="button" disabled>Guardar compra</button>
                 </div>
             </div>
         </article>
@@ -106,22 +107,26 @@
             </div>
             <div class="ab-toolbar">
                 <div class="ab-toolbar-left">
-                    <label>Buscar<input type="search" placeholder="Proveedor o documento"></label>
-                    <label>Estado<select><option>Todos</option><option>Recibida</option><option>Pendiente</option><option>Cancelada</option></select></label>
+                    <label>Buscar<input type="search" data-filter-column="any" placeholder="Proveedor o documento"></label>
+                    <label>Estado<select data-filter-column="3"><option value="">Todos</option><option>Recibida</option><option>Pendiente</option><option>Cancelada</option></select></label>
                 </div>
-                <div class="ab-toolbar-right"><button type="button" class="button secondary">Filtrar</button></div>
+                <div class="ab-toolbar-right"><button type="button" class="button secondary" data-filter-apply>Filtrar</button></div>
             </div>
             <div class="ab-table-wrap">
                 <table class="ab-table">
                     <thead><tr><th>Proveedor</th><th>Documento</th><th>Fecha</th><th>Estado</th><th class="num">Total</th><th class="actions">Acciones</th></tr></thead>
                     <tbody>
-                        <tr><td><strong>Distribuidora San Marcos S.A.C.</strong></td><td><span class="mono">FAC-001-04892</span></td><td><span class="mono">08/12/2026 08:10</span></td><td><span class="pill-status"><span class="dot"></span>Recibida</span></td><td class="num"><strong>$209.00</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-001-04892">Ver detalle</button></td></tr>
-                        <tr><td><strong>Alicorp Mayorista Centro</strong></td><td><span class="mono">FAC-002-01944</span></td><td><span class="mono">07/12/2026 16:40</span></td><td><span class="pill-status warn"><span class="dot"></span>Pendiente</span></td><td class="num"><strong>$340.50</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-002-01944">Ver detalle</button></td></tr>
-                        <tr><td><strong>Embotelladora del Sur</strong></td><td><span class="mono">FAC-008-00311</span></td><td><span class="mono">05/12/2026 11:20</span></td><td><span class="pill-status danger"><span class="dot"></span>Cancelada</span></td><td class="num"><strong>$96.00</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-008-00311">Ver detalle</button></td></tr>
+                        <tr><td><strong>Distribuidora San Marcos S.A.C.</strong></td><td><span class="mono">FAC-001-04892</span></td><td><span class="mono">08/12/2026 08:10</span></td><td><span class="pill-status"><span class="dot"></span>Recibida</span></td><td class="num"><strong>Bs 209.00</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-001-04892">Ver detalle</button></td></tr>
+                        <tr><td><strong>Alicorp Mayorista Centro</strong></td><td><span class="mono">FAC-002-01944</span></td><td><span class="mono">07/12/2026 16:40</span></td><td><span class="pill-status warn"><span class="dot"></span>Pendiente</span></td><td class="num"><strong>Bs 340.50</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-002-01944">Ver detalle</button></td></tr>
+                        <tr><td><strong>Embotelladora del Sur</strong></td><td><span class="mono">FAC-008-00311</span></td><td><span class="mono">05/12/2026 11:20</span></td><td><span class="pill-status danger"><span class="dot"></span>Cancelada</span></td><td class="num"><strong>Bs 96.00</strong></td><td class="actions"><button type="button" class="btn-sm primary" data-view-compra="FAC-008-00311">Ver detalle</button></td></tr>
                     </tbody>
                 </table>
             </div>
         </article>
+    </div>
+    <div id="compra-resumen" class="ab-card ab-card-body" tabindex="-1" hidden>
+        <h3></h3>
+        <p></p>
     </div>
 </section>
 <section id="ab-main-entradas" class="ab-panel" role="tabpanel">
@@ -138,10 +143,19 @@
                 <label>Fecha de entrada<input type="date" value="2026-12-08"></label>
                 <label>Estado<select><option selected>Registrada</option><option>Anulada</option></select></label>
                 <label class="span-3">Observaciones<input type="text" placeholder="Notas de recepción en bodega..."></label>
+                <label>Producto recibido
+                    <select id="entry-product">
+                        <option data-requires-lot data-requires-expiration>Leche evaporada</option>
+                        <option data-requires-lot>Arroz en saco</option>
+                        <option>Bolsa reutilizable</option>
+                    </select>
+                </label>
+                <label>Lote<input id="entry-lot" type="text" placeholder="Ej. LE-2026-12" maxlength="80" required><small>Obligatorio</small></label>
+                <label>Vencimiento<input id="entry-expiration" type="date" required><small>Obligatoria</small></label>
             </div>
             <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap">
-                <button type="button" class="button secondary">Cancelar</button>
-                <button type="button" class="button">Registrar entrada</button>
+                <button type="reset" class="button secondary" disabled>Cancelar</button>
+                <button type="button" class="button" disabled>Registrar entrada</button>
             </div>
         </div>
     </article>
@@ -155,13 +169,13 @@
                 <thead><tr><th>Proveedor</th><th>Nro. documento</th><th>Fecha de entrada</th><th>Estado</th><th class="num">Total</th><th>Observaciones</th><th class="actions">Acciones</th></tr></thead>
                 <tbody id="entrada-rows">
                     <tr class="ab-row-selected" data-entry="ENT-00412" data-entry-status="Registrada" data-entry-status-class="pill-status">
-                        <td><strong>Distribuidora San Marcos S.A.C.</strong></td><td><span class="mono">ENT-00412</span></td><td><span class="mono">08/12/2026 08:15</span></td><td><span class="pill-status"><span class="dot"></span>Registrada</span></td><td class="num"><strong>$209.00</strong></td><td>Recibido conforme en bodega</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00412">Consultar detalle</button></td>
+                        <td><strong>Distribuidora San Marcos S.A.C.</strong></td><td><span class="mono">ENT-00412</span></td><td><span class="mono">08/12/2026 08:15</span></td><td><span class="pill-status"><span class="dot"></span>Registrada</span></td><td class="num"><strong>Bs 209.00</strong></td><td>Recibido conforme en bodega</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00412">Consultar detalle</button></td>
                     </tr>
                     <tr data-entry="ENT-00411" data-entry-status="Registrada" data-entry-status-class="pill-status">
-                        <td><strong>Lácteos del Valle Cía. Ltda.</strong></td><td><span class="mono">ENT-00411</span></td><td><span class="mono">06/12/2026 14:20</span></td><td><span class="pill-status"><span class="dot"></span>Registrada</span></td><td class="num"><strong>$144.00</strong></td><td>Ingreso directo a cámara fría</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00411">Consultar detalle</button></td>
+                        <td><strong>Lácteos del Valle Cía. Ltda.</strong></td><td><span class="mono">ENT-00411</span></td><td><span class="mono">06/12/2026 14:20</span></td><td><span class="pill-status"><span class="dot"></span>Registrada</span></td><td class="num"><strong>Bs 144.00</strong></td><td>Ingreso directo a cámara fría</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00411">Consultar detalle</button></td>
                     </tr>
                     <tr data-entry="ENT-00410" data-entry-status="Anulada" data-entry-status-class="pill-status danger">
-                        <td><strong>Embotelladora del Sur</strong></td><td><span class="mono">ENT-00410</span></td><td><span class="mono">04/12/2026 09:50</span></td><td><span class="pill-status danger"><span class="dot"></span>Anulada</span></td><td class="num"><strong>$96.00</strong></td><td>Error en factura del proveedor</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00410">Consultar detalle</button></td>
+                        <td><strong>Embotelladora del Sur</strong></td><td><span class="mono">ENT-00410</span></td><td><span class="mono">04/12/2026 09:50</span></td><td><span class="pill-status danger"><span class="dot"></span>Anulada</span></td><td class="num"><strong>Bs 96.00</strong></td><td>Error en factura del proveedor</td><td class="actions"><button type="button" class="btn-sm primary" data-view-entry="ENT-00410">Consultar detalle</button></td>
                     </tr>
                 </tbody>
             </table>
@@ -180,8 +194,8 @@
             <table class="ab-table">
                 <thead><tr><th>Producto</th><th>Presentación</th><th class="num">Cantidad</th><th class="num">Factor</th><th class="num">Cantidad base</th><th class="num">Costo unitario</th><th class="num">Costo base</th><th class="num">Subtotal</th></tr></thead>
                 <tbody id="entry-detail-body">
-                    <tr><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">2.000</td><td class="num">50.00</td><td class="num">100.000</td><td class="num">$68.50</td><td class="num">$1.3700</td><td class="num"><strong>$137.00</strong></td></tr>
-                    <tr><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Caja 24 latas</td><td class="num">3.000</td><td class="num">24.00</td><td class="num">72.000</td><td class="num">$24.00</td><td class="num">$1.0000</td><td class="num"><strong>$72.00</strong></td></tr>
+                    <tr><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">2.000</td><td class="num">50.00</td><td class="num">100.000</td><td class="num">Bs 68.50</td><td class="num">Bs 1.3700</td><td class="num"><strong>Bs 137.00</strong></td></tr>
+                    <tr><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Caja 24 latas</td><td class="num">3.000</td><td class="num">24.00</td><td class="num">72.000</td><td class="num">Bs 24.00</td><td class="num">Bs 1.0000</td><td class="num"><strong>Bs 72.00</strong></td></tr>
                 </tbody>
             </table>
         </div>

@@ -1,10 +1,11 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\AparienciaWebController;
 use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
+use App\Http\Controllers\ModuloComercialController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
 use App\Http\Controllers\PerfilController;
@@ -26,9 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
-    Route::view('/catalogo-productos', 'panel.catalogo-productos')->name('catalogo-productos.index');
-    Route::view('/abastecimiento', 'panel.abastecimiento')->name('abastecimiento.index');
-    Route::view('/operacion-comercial', 'panel.operacion-comercial')->name('operacion-comercial.index');
+    foreach (['catalogo-productos', 'abastecimiento', 'operacion-comercial'] as $module) {
+        Route::get('/'.$module, [ModuloComercialController::class, 'show'])->defaults('module', $module)->name($module.'.index');
+    }
     foreach (array_keys(config('recursos')) as $module) {
         if ($module === 'institucion') {
             continue;
@@ -68,9 +69,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/sesiones/{id}', [PanelController::class, 'revoke'])->name('sesiones.revoke');
     Route::get('/parametros', [ParametrosController::class, 'index'])->name('parametros.index');
     Route::post('/parametros', [ParametrosController::class, 'save'])->name('parametros.save');
+    Route::get('/parametros/estilo-comercial/vista-previa/{module}', [ModuloComercialController::class, 'preview'])->name('parametros.estilo-comercial.preview');
     Route::get('/autorizaciones', [ParametrosController::class, 'approvals'])->name('autorizaciones.index');
     Route::post('/autorizaciones/{id}', [ParametrosController::class, 'approve'])->whereNumber('id')->name('autorizaciones.approve');
     Route::post('/gestiones', [GestionController::class, 'save'])->name('gestiones.save');
     Route::post('/gestiones/estado', [GestionController::class, 'close'])->name('gestiones.close');
 });
-
