@@ -19,6 +19,9 @@ return [
         'sucursales' => ['titulo' => 'Sucursales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
         'terminales' => ['titulo' => 'Terminales', 'grupo' => 'Organización', 'capacidad' => 'branches'],
         'empleados' => ['titulo' => 'Empleados', 'grupo' => 'Organización', 'capacidad' => 'staff'],
+        'catalogo-productos' => ['titulo' => 'Catálogo de productos', 'grupo' => 'Inventario', 'capacidad' => 'catalogo-productos', 'consulta' => true],
+        'abastecimiento' => ['titulo' => 'Abastecimiento', 'grupo' => 'Inventario', 'capacidad' => 'abastecimiento', 'consulta' => true],
+        'operacion-comercial' => ['titulo' => 'Operación comercial', 'grupo' => 'Comercial', 'capacidad' => 'operacion-comercial', 'consulta' => true],
         'parametros' => ['titulo' => 'Parámetros', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'gestiones' => ['titulo' => 'Gestiones y contadores', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'sitio-web' => ['titulo' => 'Apariencia', 'grupo' => 'Sitio web', 'capacidad' => 'sitio-web'],
@@ -36,6 +39,7 @@ return [
         'sistema.zona_horaria' => ['tipo' => 'string', 'default' => 'America/La_Paz', 'override' => true, 'protected' => false],
         'interfaz.nombre_corto' => ['tipo' => 'string', 'default' => 'NaraServices', 'override' => true, 'protected' => false],
         'interfaz.mostrar_contacto' => ['tipo' => 'boolean', 'default' => true, 'override' => true, 'protected' => false],
+        'interfaz.tema_comercial' => ['tipo' => 'string', 'default' => 'original', 'override' => false, 'protected' => false, 'values' => ['original', 'naraservices']],
         'seguridad.sesion_minutos' => ['tipo' => 'integer', 'default' => 120, 'override' => false, 'protected' => true, 'min' => 5, 'max' => 480],
     ],
 ];

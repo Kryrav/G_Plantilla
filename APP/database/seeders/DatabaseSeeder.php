@@ -29,15 +29,23 @@ class DatabaseSeeder extends Seeder
             }
             $parents = [];
             foreach (config('plantilla.modules') as $code => $module) {
-                DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'] === 'staff' ? 'Gestión de empleados' : $module['capacidad'], 'activo' => true]);
+                $soloConsulta = $module['consulta'] ?? false;
+                if ($soloConsulta) {
+                    DB::table('capacidad')->insertOrIgnore(['codigo' => $module['capacidad'], 'descripcion' => $module['titulo'], 'activo' => true]);
+                } else {
+                    DB::table('capacidad')->updateOrInsert(['codigo' => $module['capacidad']], ['descripcion' => $module['capacidad'] === 'staff' ? 'Gestión de empleados' : $module['capacidad'], 'activo' => true]);
+                }
                 $m = Modulo::firstOrCreate(['codigo' => $code], ['titulo' => $module['titulo'], 'capacidad_base' => $module['capacidad'], 'ruta_nombre' => $code.'.index']);
                 $parent = $parents[$module['grupo']] ??= MenuItem::firstOrCreate(['titulo' => $module['grupo'], 'parent_id' => null], ['orden' => count($parents) * 10]);
                 MenuItem::firstOrCreate(['modulo_id' => $m->getKey()], ['titulo' => $module['titulo'], 'parent_id' => $parent->getKey(), 'ruta_nombre' => $code.'.index', 'orden' => $m->getKey() * 10]);
                 // firstOrCreate mantiene las modificaciones administrativas al repetir el seeder.
                 if (! DB::table('permisos')->where('rolid', $roles['administrador']->getKey())->where('moduloid', $m->getKey())->exists()) {
-                    DB::table('permisos')->insert(['rolid' => $roles['administrador']->getKey(), 'moduloid' => $m->getKey(), 'r' => 1, 'w' => 1, 'u' => 1, 'd' => 1]);
+                    DB::table('permisos')->insert(['rolid' => $roles['administrador']->getKey(), 'moduloid' => $m->getKey(), 'r' => true, 'w' => ! $soloConsulta, 'u' => ! $soloConsulta, 'd' => ! $soloConsulta]);
                 }
                 DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => $module['capacidad'], 'alcance' => 'global']);
+                if ($soloConsulta) {
+                    continue;
+                }
                 foreach (['usuario', 'operador-sucursal'] as $roleCode) {
                     $allowed = $code === 'dashboard' || ($roleCode === 'operador-sucursal' && in_array($code, ['sucursales', 'terminales', 'parametros'], true));
                     DB::table('permisos')->insertOrIgnore(['rolid' => $roles[$roleCode]->getKey(), 'moduloid' => $m->getKey(), 'r' => $allowed, 'w' => 0, 'u' => $roleCode === 'operador-sucursal' && $code === 'parametros', 'd' => 0]);
@@ -61,6 +69,8 @@ class DatabaseSeeder extends Seeder
                 DB::table('gestion_sucursal')->insertOrIgnore(['id_sucursal' => $branch->id, 'gestion' => $year]);
                 DB::table('correlativo')->insertOrIgnore(['id_sucursal' => $branch->id, 'gestion' => $year, 'clave' => 'PRUEBA_ADMINISTRATIVA', 'ultimo' => 0]);
             }
+
+            $this->call(CatalogosComercialesSeeder::class);
         });
     }
 }

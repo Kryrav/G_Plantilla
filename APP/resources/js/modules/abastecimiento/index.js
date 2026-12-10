@@ -1,32 +1,40 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
-  if (!document.querySelector('[data-ab-tab]')) return;
-(function () {
-    const mainTabs = Array.from(document.querySelectorAll('[data-ab-main]'));
-    const mainPanels = { compras: document.getElementById('ab-main-compras'), entradas: document.getElementById('ab-main-entradas') };
-    const compraTabs = Array.from(document.querySelectorAll('.ab-subtab[data-ab-compra]'));
-    const compraPanels = { nueva: document.getElementById('ab-compra-nueva'), lista: document.getElementById('ab-compra-lista') };
+import { commercialFilters, commercialTabs } from '../commercial-tabs.js';
 
-    function showMain(name) {
-        mainTabs.forEach((tab) => {
-            if (!tab.classList.contains('ab-tab')) return;
-            const active = tab.dataset.abMain === name;
-            tab.classList.toggle('is-active', active);
-            tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        Object.keys(mainPanels).forEach((key) => mainPanels[key].classList.toggle('is-active', key === name));
-    }
-    function showCompra(name) {
-        compraTabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.abCompra === name));
-        Object.keys(compraPanels).forEach((key) => compraPanels[key].classList.toggle('is-active', key === name));
-    }
+const root = document.querySelector('[data-module="abastecimiento"]');
 
-    mainTabs.forEach((tab) => tab.addEventListener('click', () => {
-        showMain(tab.dataset.abMain);
-        if (tab.dataset.abCompra) showCompra(tab.dataset.abCompra);
+if (root) {
+    const showMain = commercialTabs(root, '.ab-tab[data-ab-main]', tab => tab.dataset.abMain,
+        tab => document.getElementById('ab-main-' + tab.dataset.abMain));
+    const showCompra = commercialTabs(root, '.ab-subtab[data-ab-compra]', tab => tab.dataset.abCompra,
+        tab => document.getElementById('ab-compra-' + tab.dataset.abCompra));
+    commercialFilters(root);
+
+    root.querySelectorAll('button[data-ab-main]:not(.ab-tab)').forEach(button => button.addEventListener('click', () => {
+        showMain(button.dataset.abMain);
+        if (button.dataset.abCompra) showCompra(button.dataset.abCompra);
     }));
-    compraTabs.forEach((tab) => tab.addEventListener('click', () => { showMain('compras'); showCompra(tab.dataset.abCompra); }));
-    document.querySelectorAll('[data-view-compra]').forEach((btn) => btn.addEventListener('click', () => { showMain('compras'); showCompra('nueva'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
-    document.getElementById('cmp-save')?.addEventListener('click', () => { showMain('compras'); showCompra('lista'); });
+
+    const summary = document.getElementById('compra-resumen');
+    root.querySelectorAll('[data-view-compra]').forEach(button => button.addEventListener('click', () => {
+        const [provider, code, date, status, total] = Array.from(button.closest('tr').cells, cell => cell.textContent.trim());
+        summary.querySelector('h3').textContent = 'Detalle de compra ' + code;
+        summary.querySelector('p').textContent = [provider, date, status, total].join(' \u00b7 ');
+        summary.hidden = false;
+        summary.focus();
+    }));
+
+    const receivedProduct = document.getElementById('entry-product');
+    const lot = document.getElementById('entry-lot');
+    const expiration = document.getElementById('entry-expiration');
+    function updateLotFields() {
+        const option = receivedProduct.selectedOptions[0];
+        lot.required = option.hasAttribute('data-requires-lot');
+        expiration.required = option.hasAttribute('data-requires-expiration');
+        lot.labels[0].querySelector('small').textContent = lot.required ? 'Obligatorio' : 'Opcional';
+        expiration.labels[0].querySelector('small').textContent = expiration.required ? 'Obligatoria' : 'Opcional';
+    }
+    receivedProduct.addEventListener('change', updateLotFields);
+    updateLotFields();
 
     const factor = document.getElementById('cmp-factor');
     const pres = document.getElementById('cmp-pres');
@@ -38,7 +46,7 @@
     const totalEl = document.getElementById('cmp-total');
     const countEl = document.getElementById('cmp-line-count');
 
-    function money(value) { return '$' + Number(value).toFixed(2); }
+    function money(value) { return 'Bs ' + Number(value).toFixed(2); }
     function recalc() {
         const f = parseFloat(pres.value) || 1;
         const c = parseFloat(cant.value) || 0;
@@ -87,14 +95,14 @@
 
     const entryDetails = {
         'ENT-00412': { status: 'Registrada', cls: 'pill-status', rows: [
-            ['Arroz Costeño Extra 1 kg','Saco 50 kg','2.000','50.00','100.000','$68.50','$1.3700','$137.00'],
-            ['Leche Evaporada Gloria 400 g','Caja 24 latas','3.000','24.00','72.000','$24.00','$1.0000','$72.00']
+            ['Arroz Costeño Extra 1 kg','Saco 50 kg','2.000','50.00','100.000','Bs 68.50','Bs 1.3700','Bs 137.00'],
+            ['Leche Evaporada Gloria 400 g','Caja 24 latas','3.000','24.00','72.000','Bs 24.00','Bs 1.0000','Bs 72.00']
         ]},
         'ENT-00411': { status: 'Registrada', cls: 'pill-status', rows: [
-            ['Leche Evaporada Gloria 400 g','Caja 24 latas','6.000','24.00','144.000','$24.00','$1.0000','$144.00']
+            ['Leche Evaporada Gloria 400 g','Caja 24 latas','6.000','24.00','144.000','Bs 24.00','Bs 1.0000','Bs 144.00']
         ]},
         'ENT-00410': { status: 'Anulada', cls: 'pill-status danger', rows: [
-            ['Gaseosa Inca Kola 1.5 L','Paquete 12 und','4.000','12.00','48.000','$24.00','$2.0000','$96.00']
+            ['Gaseosa Inca Kola 1.5 L','Paquete 12 und','4.000','12.00','48.000','Bs 24.00','Bs 2.0000','Bs 96.00']
         ]}
     };
 
@@ -114,7 +122,4 @@
         showEntry(btn.dataset.viewEntry);
         document.getElementById('entry-detail-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
-})();
-
-});
-
+}

@@ -1,18 +1,19 @@
-﻿@extends('layouts.panel')
+@extends($commercialPreview ? 'layouts.commercial-preview' : 'layouts.panel')
 @section('title', 'Operación comercial')
 @section('content')
-<div class="mn-module" data-module="operacion-comercial">
+<div class="mn-module" data-module="operacion-comercial" data-commercial-theme="{{ $commercialTheme }}">
+@include('panel.commercial.preview-notice')
 <div class="page-heading">
     <div>
         <span class="eyebrow">OPERACIÓN COMERCIAL</span>
         <h1>Operación comercial</h1>
         <p>Controla caja, clientes, punto de venta, ventas, pedidos y devoluciones desde un solo módulo.</p>
     </div>
-    <span class="date-chip">Sesión activa · Caja 1</span>
+    <span class="date-chip">Sesión de ejemplo · Caja 1</span>
 </div>
 
 <div class="op-kpis">
-    <article class="op-kpi"><div><span class="op-kpi-label">Ventas del día</span><strong class="op-kpi-value">$1,180.50</strong></div><span class="op-kpi-icon">POS</span></article>
+    <article class="op-kpi"><div><span class="op-kpi-label">Ventas del día</span><strong class="op-kpi-value">Bs 1,180.50</strong></div><span class="op-kpi-icon">POS</span></article>
     <article class="op-kpi"><div><span class="op-kpi-label">Tickets emitidos</span><strong class="op-kpi-value">38</strong></div><span class="op-kpi-icon">TCK</span></article>
     <article class="op-kpi"><div><span class="op-kpi-label">Pedidos pendientes</span><strong class="op-kpi-value">3</strong></div><span class="op-kpi-icon warm">PED</span></article>
     <article class="op-kpi"><div><span class="op-kpi-label">Devoluciones por revisar</span><strong class="op-kpi-value">1</strong></div><span class="op-kpi-icon warm">!</span></article>
@@ -26,7 +27,7 @@
     <button type="button" class="op-tab" data-op-tab="pedidos">Pedidos y reservas</button>
     <button type="button" class="op-tab" data-op-tab="devoluciones">Devoluciones</button>
 </div>
-<section class="op-panel is-active" data-op-panel="caja">
+<section class="op-panel is-active" id="op-panel-caja" data-op-panel="caja">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -43,9 +44,9 @@
                 <label>Monto inicial (apertura) <input type="number" step="0.01" value="150.00"></label>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-                <button type="button" class="primary" style="padding:11px 18px">Abrir caja</button>
-                <button type="button" class="btn-sm">Actualizar</button>
-                <button type="button" class="btn-sm warn">Cerrar caja</button>
+                <button type="button" class="primary" style="padding:11px 18px" disabled>Abrir caja</button>
+                <button type="button" class="btn-sm" disabled>Actualizar</button>
+                <button type="button" class="btn-sm warn" disabled>Cerrar caja</button>
             </div>
         </div>
     </div>
@@ -59,11 +60,11 @@
         </div>
         <div class="op-card-body">
             <div class="op-stat-row">
-                <div class="op-stat"><span>Monto inicial</span><strong>$150.00</strong></div>
-                <div class="op-stat"><span>Total ingresos</span><strong class="teal">$1,245.00</strong></div>
-                <div class="op-stat"><span>Total egresos</span><strong>$65.00</strong></div>
-                <div class="op-stat"><span>Total esperado</span><strong>$1,330.00</strong></div>
-                <div class="op-stat"><span>Diferencia</span><strong>$0.00</strong></div>
+                <div class="op-stat"><span>Monto inicial</span><strong>Bs 150.00</strong></div>
+                <div class="op-stat"><span>Total ingresos</span><strong class="teal">Bs 1,245.00</strong></div>
+                <div class="op-stat"><span>Total egresos</span><strong>Bs 65.00</strong></div>
+                <div class="op-stat"><span>Total esperado</span><strong>Bs 1,330.00</strong></div>
+                <div class="op-stat"><span>Diferencia</span><strong>Bs 0.00</strong></div>
             </div>
         </div>
     </div>
@@ -88,9 +89,9 @@
                 <table class="op-table">
                     <thead><tr><th>ID</th><th>Fecha/Hora</th><th>Tipo</th><th>Descripción</th><th>Referencia</th><th class="num">Monto</th><th>Estado</th></tr></thead>
                     <tbody id="opMovBody">
-                        <tr data-tipo="INGRESO"><td class="mono">#001</td><td>2026-04-04 08:15</td><td><span class="pill-status">INGRESO</span></td><td><strong>Venta mostrador TCK-00045</strong></td><td class="mono">TICKET-45</td><td class="num">$85.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
-                        <tr data-tipo="INGRESO"><td class="mono">#002</td><td>2026-04-04 09:30</td><td><span class="pill-status">INGRESO</span></td><td><strong>Cobro pedido PED-0012</strong></td><td class="mono">PEDIDO-12</td><td class="num">$40.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
-                        <tr data-tipo="EGRESO"><td class="mono">#003</td><td>2026-04-04 11:00</td><td><span class="pill-status danger">EGRESO</span></td><td><strong>Compra de bolsas y suministros</strong></td><td class="mono">—</td><td class="num">$25.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
+                        <tr data-tipo="INGRESO"><td class="mono">#001</td><td>2026-04-04 08:15</td><td><span class="pill-status">INGRESO</span></td><td><strong>Venta mostrador TCK-00045</strong></td><td class="mono">TICKET-45</td><td class="num">Bs 85.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
+                        <tr data-tipo="INGRESO"><td class="mono">#002</td><td>2026-04-04 09:30</td><td><span class="pill-status">INGRESO</span></td><td><strong>Cobro pedido PED-0012</strong></td><td class="mono">PEDIDO-12</td><td class="num">Bs 40.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
+                        <tr data-tipo="EGRESO"><td class="mono">#003</td><td>2026-04-04 11:00</td><td><span class="pill-status danger">EGRESO</span></td><td><strong>Compra de bolsas y suministros</strong></td><td class="mono">—</td><td class="num">Bs 25.00</td><td><span class="pill-status">VIGENTE</span></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -119,7 +120,7 @@
     </div>
 </section>
 
-<section class="op-panel" data-op-panel="clientes">
+<section class="op-panel" id="op-panel-clientes" data-op-panel="clientes">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -139,8 +140,8 @@
                 <label>Estado <select><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></label>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-                <button type="button" class="primary" style="padding:11px 18px">Guardar cliente</button>
-                <button type="button" class="btn-sm">Limpiar</button>
+                <button type="button" class="primary" style="padding:11px 18px" disabled>Guardar cliente</button>
+                <button type="button" class="btn-sm" disabled>Limpiar</button>
             </div>
         </div>
     </div>
@@ -157,15 +158,15 @@
             <table class="op-table">
                 <thead><tr><th>ID</th><th>Documento</th><th>Cliente</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Estado</th><th class="actions">Acciones</th></tr></thead>
                 <tbody id="opCliBody">
-                    <tr><td class="mono">#001</td><td>DNI 45678912</td><td><strong>María Torres</strong></td><td>987654321</td><td>maria.torres@mail.com</td><td>Av. Principal 123</td><td><span class="pill-status">ACTIVO</span></td><td class="actions"><button type="button" class="btn-sm">Editar</button></td></tr>
-                    <tr><td class="mono">#002</td><td>RUC 20456789123</td><td><strong>Comercial Los Andes SAC</strong></td><td>014567890</td><td>contacto@losandes.pe</td><td>Jr. Comercio 450</td><td><span class="pill-status">ACTIVO</span></td><td class="actions"><button type="button" class="btn-sm">Editar</button></td></tr>
-                    <tr><td class="mono">#003</td><td>DNI 72145698</td><td><strong>Juan Pérez</strong></td><td>912345678</td><td>juan.perez@mail.com</td><td>Calle Las Flores 77</td><td><span class="pill-status neutral">INACTIVO</span></td><td class="actions"><button type="button" class="btn-sm">Editar</button></td></tr>
+                    <tr><td class="mono">#001</td><td>DNI 45678912</td><td><strong>María Torres</strong></td><td>987654321</td><td>maria.torres@mail.com</td><td>Av. Principal 123</td><td><span class="pill-status">ACTIVO</span></td><td class="actions"><button type="button" class="btn-sm" disabled>Editar</button></td></tr>
+                    <tr><td class="mono">#002</td><td>RUC 20456789123</td><td><strong>Comercial Los Andes SAC</strong></td><td>014567890</td><td>contacto@losandes.pe</td><td>Jr. Comercio 450</td><td><span class="pill-status">ACTIVO</span></td><td class="actions"><button type="button" class="btn-sm" disabled>Editar</button></td></tr>
+                    <tr><td class="mono">#003</td><td>DNI 72145698</td><td><strong>Juan Pérez</strong></td><td>912345678</td><td>juan.perez@mail.com</td><td>Calle Las Flores 77</td><td><span class="pill-status neutral">INACTIVO</span></td><td class="actions"><button type="button" class="btn-sm" disabled>Editar</button></td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </section>
-<section class="op-panel" data-op-panel="pos">
+<section class="op-panel" id="op-panel-pos" data-op-panel="pos">
     <div class="pos-layout">
         <div class="op-card">
             <div class="op-card-head">
@@ -180,7 +181,7 @@
                     <label>Cliente <select id="posCliente"><option>Consumidor final</option><option>María Torres (DNI 45678912)</option><option>Comercial Los Andes SAC</option></select></label>
                     <label>Tipo comprobante <select id="posComprobante"><option>Boleta</option><option>Factura</option><option>Ticket interno</option></select></label>
                     <label>Medio de pago <select id="posMedio"><option>Efectivo</option><option>Tarjeta</option><option>Yape / Plin</option><option>Transferencia</option></select></label>
-                    <label>Moneda <select><option>PEN (S/)</option><option>USD ($)</option></select></label>
+                    <label>Moneda <select><option>PEN (S/)</option><option>USD (Bs)</option></select></label>
                 </div>
             </div>
             <div class="op-toolbar" style="border-bottom:0;padding-bottom:0">
@@ -193,10 +194,10 @@
                 <table class="op-table">
                     <thead><tr><th>Producto</th><th>Presentación</th><th class="num">Precio</th><th class="num">Stock</th><th class="actions">Acción</th></tr></thead>
                     <tbody id="posCatalog">
-                        <tr data-name="Arroz Superior" data-pres="Bolsa 1 kg" data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">P-001</div></td><td>Bolsa 1 kg</td><td class="num">S/ 5.50</td><td class="num">48</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
-                        <tr data-name="Aceite Vegetal" data-pres="Botella 1 L" data-price="12.00"><td><strong>Aceite Vegetal</strong><div class="op-muted">P-002</div></td><td>Botella 1 L</td><td class="num">S/ 12.00</td><td class="num">30</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
-                        <tr data-name="Leche Entera" data-pres="Lata 400 g" data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">P-003</div></td><td>Lata 400 g</td><td class="num">S/ 4.20</td><td class="num">65</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
-                        <tr data-name="Azúcar Rubia" data-pres="Bolsa 1 kg" data-price="4.80"><td><strong>Azúcar Rubia</strong><div class="op-muted">P-004</div></td><td>Bolsa 1 kg</td><td class="num">S/ 4.80</td><td class="num">52</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
+                        <tr data-name="Arroz Superior" data-pres="Bolsa 1 kg" data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">P-001</div></td><td>Bolsa 1 kg</td><td class="num">Bs 5.50</td><td class="num">48</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
+                        <tr data-name="Aceite Vegetal" data-pres="Botella 1 L" data-price="12.00"><td><strong>Aceite Vegetal</strong><div class="op-muted">P-002</div></td><td>Botella 1 L</td><td class="num">Bs 12.00</td><td class="num">30</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
+                        <tr data-name="Leche Entera" data-pres="Lata 400 g" data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">P-003</div></td><td>Lata 400 g</td><td class="num">Bs 4.20</td><td class="num">65</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
+                        <tr data-name="Azúcar Rubia" data-pres="Bolsa 1 kg" data-price="4.80"><td><strong>Azúcar Rubia</strong><div class="op-muted">P-004</div></td><td>Bolsa 1 kg</td><td class="num">Bs 4.80</td><td class="num">52</td><td class="actions"><button type="button" class="btn-sm primary" data-pos-add>Agregar</button></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -214,19 +215,19 @@
                 <table class="op-table">
                     <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P.U.</th><th class="num">Importe</th><th></th></tr></thead>
                     <tbody id="posCartBody">
-                        <tr data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">Bolsa 1 kg</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="2" style="width:72px;margin:0"></td><td class="num">S/ 5.50</td><td class="num pos-line">S/ 11.00</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
-                        <tr data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">Lata 400 g</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="1" style="width:72px;margin:0"></td><td class="num">S/ 4.20</td><td class="num pos-line">S/ 4.20</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
+                        <tr data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">Bolsa 1 kg</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="2" style="width:72px;margin:0"></td><td class="num">Bs 5.50</td><td class="num pos-line">Bs 11.00</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
+                        <tr data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">Lata 400 g</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="1" style="width:72px;margin:0"></td><td class="num">Bs 4.20</td><td class="num pos-line">Bs 4.20</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="op-card-body">
                 <div class="op-summary">
-                    <div class="op-summary-row"><span>Subtotal</span><strong id="posSubtotal">S/ 15.20</strong></div>
-                    <div class="op-summary-row"><span>IGV (0% mock)</span><strong id="posIgv">S/ 0.00</strong></div>
-                    <div class="op-summary-row total"><span>Total a cobrar</span><strong id="posTotal">S/ 15.20</strong></div>
+                    <div class="op-summary-row"><span>Subtotal</span><strong id="posSubtotal">Bs 15.20</strong></div>
+                    <div class="op-summary-row"><span>Impuesto (ejemplo 0%)</span><strong id="posIgv">Bs 0.00</strong></div>
+                    <div class="op-summary-row total"><span>Total a cobrar</span><strong id="posTotal">Bs 15.20</strong></div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-                    <button type="button" class="primary" style="padding:12px 18px;flex:1">Cobrar / Registrar venta</button>
+                    <button type="button" class="primary" style="padding:12px 18px;flex:1" disabled>Cobrar / Registrar venta</button>
                     <button type="button" class="btn-sm" id="posClear">Vaciar</button>
                 </div>
                 <p class="op-muted" style="margin-top:12px">Al cobrar se genera ticket, venta y pago (flujo de referencia).</p>
@@ -234,7 +235,7 @@
         </div>
     </div>
 </section>
-<section class="op-panel" data-op-panel="ventas">
+<section class="op-panel" id="op-panel-ventas" data-op-panel="ventas">
     <div class="op-card">
         <div class="op-toolbar">
             <div class="op-toolbar-left">
@@ -265,18 +266,18 @@
                 <table class="op-table">
                     <thead><tr><th>Producto / Presentación</th><th class="num">Cantidad</th><th class="num">Precio unit.</th><th class="num">Descuento</th><th class="num">Subtotal</th></tr></thead>
                     <tbody>
-                        <tr><td><strong>Arroz Superior</strong> <span class="op-muted">Bolsa 1 kg</span></td><td class="num">3</td><td class="num">S/ 5.50</td><td class="num">S/ 0.00</td><td class="num">S/ 16.50</td></tr>
-                        <tr><td><strong>Aceite Vegetal</strong> <span class="op-muted">Botella 1 L</span></td><td class="num">1</td><td class="num">S/ 12.00</td><td class="num">S/ 0.00</td><td class="num">S/ 12.00</td></tr>
+                        <tr><td><strong>Arroz Superior</strong> <span class="op-muted">Bolsa 1 kg</span></td><td class="num">3</td><td class="num">Bs 5.50</td><td class="num">Bs 0.00</td><td class="num">Bs 16.50</td></tr>
+                        <tr><td><strong>Aceite Vegetal</strong> <span class="op-muted">Botella 1 L</span></td><td class="num">1</td><td class="num">Bs 12.00</td><td class="num">Bs 0.00</td><td class="num">Bs 12.00</td></tr>
                     </tbody>
                 </table>
             </div>
             <div style="display:flex;justify-content:flex-end;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:#5d6d7d">
-                <span>Subtotal: <strong style="color:#24374a">S/ 28.50</strong></span>
-                <span>IGV: <strong style="color:#24374a">S/ 0.00</strong></span>
-                <span>Total: <strong style="color:var(--teal);font-size:20px">S/ 28.50</strong></span>
+                <span>Subtotal: <strong style="color:#24374a">Bs 28.50</strong></span>
+                <span>IGV: <strong style="color:#24374a">Bs 0.00</strong></span>
+                <span>Total: <strong style="color:var(--teal);font-size:20px">Bs 28.50</strong></span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-                <button type="button" class="primary" style="padding:11px 18px">Guardar venta</button>
+                <button type="button" class="primary" style="padding:11px 18px" disabled>Guardar venta</button>
                 <button type="button" class="btn-sm" id="vCancelForm">Cancelar</button>
             </div>
         </div>
@@ -284,15 +285,15 @@
             <table class="op-table">
                 <thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Origen</th><th>Comprobante</th><th class="num">Total</th><th>Estado</th><th class="actions">Acciones</th></tr></thead>
                 <tbody id="vBody">
-                    <tr><td class="mono">#V-102</td><td>2026-04-04 10:15</td><td><strong>María Torres</strong></td><td><span class="pill-status info">MOSTRADOR</span></td><td class="mono">B001-000245</td><td class="num">S/ 28.50</td><td><span class="pill-status">PAGADA</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-102">Ver</button></td></tr>
-                    <tr><td class="mono">#V-101</td><td>2026-04-04 09:40</td><td><strong>Comercial Los Andes SAC</strong></td><td><span class="pill-status warn">PEDIDO</span></td><td class="mono">F001-000089</td><td class="num">S/ 156.00</td><td><span class="pill-status warn">PENDIENTE</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-101">Ver</button></td></tr>
-                    <tr><td class="mono">#V-100</td><td>2026-04-03 18:05</td><td><strong>Consumidor final</strong></td><td><span class="pill-status info">MOSTRADOR</span></td><td class="mono">TCK-00044</td><td class="num">S/ 12.00</td><td><span class="pill-status danger">ANULADA</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-100">Ver</button></td></tr>
+                    <tr><td class="mono">#V-102</td><td>2026-04-04 10:15</td><td><strong>María Torres</strong></td><td><span class="pill-status info">MOSTRADOR</span></td><td class="mono">B001-000245</td><td class="num">Bs 28.50</td><td><span class="pill-status">PAGADA</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-102">Ver</button></td></tr>
+                    <tr><td class="mono">#V-101</td><td>2026-04-04 09:40</td><td><strong>Comercial Los Andes SAC</strong></td><td><span class="pill-status warn">PEDIDO</span></td><td class="mono">F001-000089</td><td class="num">Bs 156.00</td><td><span class="pill-status warn">PENDIENTE</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-101">Ver</button></td></tr>
+                    <tr><td class="mono">#V-100</td><td>2026-04-03 18:05</td><td><strong>Consumidor final</strong></td><td><span class="pill-status info">MOSTRADOR</span></td><td class="mono">TCK-00044</td><td class="num">Bs 12.00</td><td><span class="pill-status danger">ANULADA</span></td><td class="actions"><button type="button" class="btn-sm" data-v-view="V-100">Ver</button></td></tr>
                 </tbody>
             </table>
         </div>
         <div class="op-total-bar">
             <span class="op-total-label">Total mostrado (referencial)</span>
-            <span class="op-total-value" id="vTotal">S/ 196.50</span>
+            <span class="op-total-value" id="vTotal">Bs 196.50</span>
         </div>
     </div>
 
@@ -308,8 +309,8 @@
                 <table class="op-table">
                     <thead><tr><th>Producto</th><th>Presentación</th><th class="num">Cant.</th><th class="num">P. Unit.</th><th class="num">Dscto.</th><th class="num">Subtotal</th></tr></thead>
                     <tbody id="vDetBody">
-                        <tr><td><strong>Arroz Superior</strong></td><td>Bolsa 1 kg</td><td class="num">3</td><td class="num">S/ 5.50</td><td class="num">S/ 0.00</td><td class="num">S/ 16.50</td></tr>
-                        <tr><td><strong>Aceite Vegetal</strong></td><td>Botella 1 L</td><td class="num">1</td><td class="num">S/ 12.00</td><td class="num">S/ 0.00</td><td class="num">S/ 12.00</td></tr>
+                        <tr><td><strong>Arroz Superior</strong></td><td>Bolsa 1 kg</td><td class="num">3</td><td class="num">Bs 5.50</td><td class="num">Bs 0.00</td><td class="num">Bs 16.50</td></tr>
+                        <tr><td><strong>Aceite Vegetal</strong></td><td>Botella 1 L</td><td class="num">1</td><td class="num">Bs 12.00</td><td class="num">Bs 0.00</td><td class="num">Bs 12.00</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -320,27 +321,27 @@
                     <h2>Pagos de la venta</h2>
                     <p>Base <span class="mono">pago_venta</span> (permite pagos parciales).</p>
                 </div>
-                <button type="button" class="btn-sm primary">+ Agregar pago</button>
+                <button type="button" class="btn-sm primary" disabled>+ Agregar pago</button>
             </div>
             <div class="op-table-wrap">
                 <table class="op-table">
                     <thead><tr><th>Fecha</th><th>Medio</th><th class="num">Monto</th><th>Estado</th></tr></thead>
                     <tbody>
-                        <tr><td>2026-04-04 10:16</td><td>Efectivo</td><td class="num">S/ 28.50</td><td><span class="pill-status">CONFIRMADO</span></td></tr>
+                        <tr><td>2026-04-04 10:16</td><td>Efectivo</td><td class="num">Bs 28.50</td><td><span class="pill-status">CONFIRMADO</span></td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="op-card-body" style="padding-top:14px">
                 <div class="op-summary">
-                    <div class="op-summary-row"><span>Total venta</span><strong>S/ 28.50</strong></div>
-                    <div class="op-summary-row"><span>Total pagado</span><strong style="color:#3f8a63">S/ 28.50</strong></div>
-                    <div class="op-summary-row"><span>Saldo</span><strong style="color:var(--teal)">S/ 0.00</strong></div>
+                    <div class="op-summary-row"><span>Total venta</span><strong>Bs 28.50</strong></div>
+                    <div class="op-summary-row"><span>Total pagado</span><strong style="color:#3f8a63">Bs 28.50</strong></div>
+                    <div class="op-summary-row"><span>Saldo</span><strong style="color:var(--teal)">Bs 0.00</strong></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
-<section class="op-panel" data-op-panel="pedidos">
+<section class="op-panel" id="op-panel-pedidos" data-op-panel="pedidos">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -349,11 +350,11 @@
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
                 <span class="pill-status warn"><span class="dot"></span>3 pendientes</span>
-                <button type="button" class="btn-sm primary">+ Nuevo pedido</button>
+                <button type="button" class="btn-sm primary" disabled>+ Nuevo pedido</button>
             </div>
         </div>
         <div class="op-card-body" style="padding-bottom:10px">
-            <div class="op-subtabs" aria-label="Subsecciones pedidos">
+            <div class="op-subtabs" role="tablist" aria-label="Subsecciones de pedidos">
                 <button type="button" class="op-subtab is-active" data-ped-tab="lista">Pedidos</button>
                 <button type="button" class="op-subtab" data-ped-tab="pagos">Pagos de pedido</button>
                 <button type="button" class="op-subtab" data-ped-tab="programacion">Programación</button>
@@ -362,7 +363,7 @@
             </div>
         </div>
 
-        <div class="op-subpanel is-active" data-ped-panel="lista">
+        <div class="op-subpanel is-active" id="ped-panel-lista" data-ped-panel="lista">
             <div class="op-toolbar" style="padding-top:0">
                 <div class="op-toolbar-left">
                     <label>Buscar <input id="pedSearch" type="search" placeholder="Cliente, código pedido..."></label>
@@ -374,15 +375,15 @@
                 <table class="op-table">
                     <thead><tr><th>ID</th><th>Fecha pedido</th><th>Cliente</th><th>Fecha compromiso</th><th class="num">Total</th><th class="num">A cuenta</th><th class="num">Saldo</th><th>Estado</th><th class="actions">Acciones</th></tr></thead>
                     <tbody id="pedBody">
-                        <tr><td class="mono">#PED-012</td><td>2026-04-04</td><td><strong>María Torres</strong></td><td>2026-04-05 10:00</td><td class="num">S/ 120.00</td><td class="num">S/ 40.00</td><td class="num">S/ 80.00</td><td><span class="pill-status warn">PENDIENTE</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-012">Ver</button></td></tr>
-                        <tr><td class="mono">#PED-011</td><td>2026-04-03</td><td><strong>Comercial Los Andes SAC</strong></td><td>2026-04-04 16:00</td><td class="num">S/ 350.00</td><td class="num">S/ 150.00</td><td class="num">S/ 200.00</td><td><span class="pill-status info">CONFIRMADO</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-011">Ver</button></td></tr>
-                        <tr><td class="mono">#PED-010</td><td>2026-04-01</td><td><strong>Juan Pérez</strong></td><td>2026-04-02 12:00</td><td class="num">S/ 64.00</td><td class="num">S/ 64.00</td><td class="num">S/ 0.00</td><td><span class="pill-status">ENTREGADO</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-010">Ver</button></td></tr>
+                        <tr><td class="mono">#PED-012</td><td>2026-04-04</td><td><strong>María Torres</strong></td><td>2026-04-05 10:00</td><td class="num">Bs 120.00</td><td class="num">Bs 40.00</td><td class="num">Bs 80.00</td><td><span class="pill-status warn">PENDIENTE</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-012">Ver</button></td></tr>
+                        <tr><td class="mono">#PED-011</td><td>2026-04-03</td><td><strong>Comercial Los Andes SAC</strong></td><td>2026-04-04 16:00</td><td class="num">Bs 350.00</td><td class="num">Bs 150.00</td><td class="num">Bs 200.00</td><td><span class="pill-status info">CONFIRMADO</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-011">Ver</button></td></tr>
+                        <tr><td class="mono">#PED-010</td><td>2026-04-01</td><td><strong>Juan Pérez</strong></td><td>2026-04-02 12:00</td><td class="num">Bs 64.00</td><td class="num">Bs 64.00</td><td class="num">Bs 0.00</td><td><span class="pill-status">ENTREGADO</span></td><td class="actions"><button type="button" class="btn-sm" data-ped-ver="PED-010">Ver</button></td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <div class="op-subpanel" data-ped-panel="pagos">
+        <div class="op-subpanel" id="ped-panel-pagos" data-ped-panel="pagos">
             <div class="op-card-body" style="padding-top:0">
                 <p class="op-muted" style="margin-bottom:14px">Pagos / anticipos del pedido seleccionado (<span class="mono" id="pedSelPago">#PED-012</span>). Base: <span class="mono">pago_pedido</span>.</p>
                 <div class="op-grid" style="margin-bottom:16px">
@@ -391,19 +392,19 @@
                     <label>Monto <input type="number" step="0.01" placeholder="0.00"></label>
                     <label>Referencia <input type="text" placeholder="Nro. operación"></label>
                 </div>
-                <button type="button" class="btn-sm primary" style="margin-bottom:14px">Registrar pago</button>
+                <button type="button" class="btn-sm primary" style="margin-bottom:14px" disabled>Registrar pago</button>
                 <div class="op-table-wrap" style="border:1px solid var(--border);border-radius:9px">
                     <table class="op-table">
                         <thead><tr><th>ID</th><th>Fecha</th><th>Medio</th><th>Referencia</th><th class="num">Monto</th><th>Estado</th></tr></thead>
                         <tbody>
-                            <tr><td class="mono">#PP-031</td><td>2026-04-04 09:30</td><td>Efectivo</td><td class="mono">—</td><td class="num">S/ 40.00</td><td><span class="pill-status">CONFIRMADO</span></td></tr>
+                            <tr><td class="mono">#PP-031</td><td>2026-04-04 09:30</td><td>Efectivo</td><td class="mono">—</td><td class="num">Bs 40.00</td><td><span class="pill-status">CONFIRMADO</span></td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <div class="op-subpanel" data-ped-panel="programacion">
+        <div class="op-subpanel" id="ped-panel-programacion" data-ped-panel="programacion">
             <div class="op-card-body" style="padding-top:0">
                 <p class="op-muted" style="margin-bottom:14px">Programación del pedido (<span class="mono">programacion_pedido</span>).</p>
                 <div class="op-grid">
@@ -413,11 +414,11 @@
                     <label>Responsable <input type="text" value="Ana López" placeholder="Usuario responsable"></label>
                     <label class="span-4">Observación <input type="text" placeholder="Indicaciones para la entrega / preparación"></label>
                 </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" style="padding:11px 18px">Guardar programación</button></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" style="padding:11px 18px" disabled>Guardar programación</button></div>
             </div>
         </div>
 
-        <div class="op-subpanel" data-ped-panel="entrega">
+        <div class="op-subpanel" id="ped-panel-entrega" data-ped-panel="entrega">
             <div class="op-card-body" style="padding-top:0">
                 <p class="op-muted" style="margin-bottom:14px">Registro de entrega / recojo (<span class="mono">entrega_pedido</span>).</p>
                 <div class="op-grid">
@@ -427,11 +428,11 @@
                     <label>Recibido por <input type="text" placeholder="Nombre de quien recibe"></label>
                     <label class="span-4">Observación <input type="text" placeholder="Nota de entrega"></label>
                 </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" style="padding:11px 18px">Confirmar entrega</button></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="primary" style="padding:11px 18px" disabled>Confirmar entrega</button></div>
             </div>
         </div>
 
-        <div class="op-subpanel" data-ped-panel="reservas">
+        <div class="op-subpanel" id="ped-panel-reservas" data-ped-panel="reservas">
             <div class="op-card-body" style="padding-top:0">
                 <p class="op-muted" style="margin-bottom:14px">Stock reservado por pedido (<span class="mono">reserva_stock_pedido</span>). Se libera al entregar o cancelar.</p>
                 <div class="op-table-wrap" style="border:1px solid var(--border);border-radius:9px">
@@ -447,7 +448,7 @@
         </div>
     </div>
 </section>
-<section class="op-panel" data-op-panel="devoluciones">
+<section class="op-panel" id="op-panel-devoluciones" data-op-panel="devoluciones">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -467,12 +468,12 @@
             <table class="op-table">
                 <thead><tr><th>ID</th><th>Venta</th><th>Fecha solicitud</th><th>Motivo</th><th class="num">Monto</th><th>Solicitante</th><th>Estado</th><th class="actions">Acciones</th></tr></thead>
                 <tbody id="devBody">
-                    <tr data-id="DEV-015" data-venta="#V-100 · TCK-00044" data-fecha="2026-04-04 11:20" data-motivo="Producto en mal estado (lata abollada)" data-monto="S/ 12.00" data-solicitante="Ana López" data-estado="SOLICITADA" data-aprobador="—" data-ejecutor="—">
-                        <td class="mono">#DEV-015</td><td class="mono">#V-100</td><td>2026-04-04 11:20</td><td><strong>Producto en mal estado</strong><div class="op-muted">Lata abollada</div></td><td class="num">S/ 12.00</td><td>Ana López</td><td><span class="pill-status warn">SOLICITADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
-                    <tr data-id="DEV-014" data-venta="#V-098 · B001-000240" data-fecha="2026-04-03 16:10" data-motivo="Cliente se arrepintió antes de salir" data-monto="S/ 24.00" data-solicitante="Carlos Ruiz" data-estado="APROBADA" data-aprobador="María Supervisor" data-ejecutor="—">
-                        <td class="mono">#DEV-014</td><td class="mono">#V-098</td><td>2026-04-03 16:10</td><td><strong>Arrepentimiento de compra</strong><div class="op-muted">Antes de salir</div></td><td class="num">S/ 24.00</td><td>Carlos Ruiz</td><td><span class="pill-status info">APROBADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
-                    <tr data-id="DEV-013" data-venta="#V-095 · B001-000237" data-fecha="2026-04-02 12:45" data-motivo="Cobro duplicado en POS" data-monto="S/ 8.50" data-solicitante="Ana López" data-estado="EJECUTADA" data-aprobador="María Supervisor" data-ejecutor="Ana López">
-                        <td class="mono">#DEV-013</td><td class="mono">#V-095</td><td>2026-04-02 12:45</td><td><strong>Cobro duplicado</strong><div class="op-muted">Error en POS</div></td><td class="num">S/ 8.50</td><td>Ana López</td><td><span class="pill-status">EJECUTADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
+                    <tr data-id="DEV-015" data-venta="#V-100 · TCK-00044" data-fecha="2026-04-04 11:20" data-motivo="Producto en mal estado (lata abollada)" data-monto="Bs 12.00" data-solicitante="Ana López" data-estado="SOLICITADA" data-aprobador="—" data-ejecutor="—">
+                        <td class="mono">#DEV-015</td><td class="mono">#V-100</td><td>2026-04-04 11:20</td><td><strong>Producto en mal estado</strong><div class="op-muted">Lata abollada</div></td><td class="num">Bs 12.00</td><td>Ana López</td><td><span class="pill-status warn">SOLICITADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
+                    <tr data-id="DEV-014" data-venta="#V-098 · B001-000240" data-fecha="2026-04-03 16:10" data-motivo="Cliente se arrepintió antes de salir" data-monto="Bs 24.00" data-solicitante="Carlos Ruiz" data-estado="APROBADA" data-aprobador="María Supervisor" data-ejecutor="—">
+                        <td class="mono">#DEV-014</td><td class="mono">#V-098</td><td>2026-04-03 16:10</td><td><strong>Arrepentimiento de compra</strong><div class="op-muted">Antes de salir</div></td><td class="num">Bs 24.00</td><td>Carlos Ruiz</td><td><span class="pill-status info">APROBADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
+                    <tr data-id="DEV-013" data-venta="#V-095 · B001-000237" data-fecha="2026-04-02 12:45" data-motivo="Cobro duplicado en POS" data-monto="Bs 8.50" data-solicitante="Ana López" data-estado="EJECUTADA" data-aprobador="María Supervisor" data-ejecutor="Ana López">
+                        <td class="mono">#DEV-013</td><td class="mono">#V-095</td><td>2026-04-02 12:45</td><td><strong>Cobro duplicado</strong><div class="op-muted">Error en POS</div></td><td class="num">Bs 8.50</td><td>Ana López</td><td><span class="pill-status">EJECUTADA</span></td><td class="actions"><button type="button" class="btn-sm" data-dev-ver>Ver</button></td></tr>
                 </tbody>
             </table>
         </div>
@@ -488,7 +489,7 @@
             </div>
             <div class="op-card-body">
                 <div class="op-grid">
-                    <label class="span-2">Venta / Ticket <select><option>#V-100 · Consumidor final · S/ 12.00</option><option>#V-099 · María Torres · S/ 28.50</option></select></label>
+                    <label class="span-2">Venta / Ticket <select><option>#V-100 · Consumidor final · Bs 12.00</option><option>#V-099 · María Torres · Bs 28.50</option></select></label>
                     <label>Fecha solicitud <input type="datetime-local" value="2026-04-04T11:20"></label>
                     <label>Monto devolución <input type="number" step="0.01" value="12.00"></label>
                     <label class="span-2">Motivo <input type="text" placeholder="Describe el motivo de la devolución"></label>
@@ -496,8 +497,8 @@
                 </div>
                 <p class="op-muted" style="margin-top:14px">Regla: el solicitante no puede aprobar ni ejecutar su propia devolución.</p>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-                    <button type="button" class="primary" style="padding:11px 18px">Registrar solicitud</button>
-                    <button type="button" class="btn-sm">Limpiar</button>
+                    <button type="button" class="primary" style="padding:11px 18px" disabled>Registrar solicitud</button>
+                    <button type="button" class="btn-sm" disabled>Limpiar</button>
                 </div>
             </div>
         </div>
@@ -515,16 +516,16 @@
                     <div class="op-summary-row"><span>Devolución</span><strong id="devDetId">#DEV-015</strong></div>
                     <div class="op-summary-row"><span>Venta</span><strong id="devDetVenta">#V-100 · TCK-00044</strong></div>
                     <div class="op-summary-row"><span>Solicitante</span><strong id="devDetSolic">Ana López</strong></div>
-                    <div class="op-summary-row"><span>Monto</span><strong id="devDetMonto" style="color:var(--teal)">S/ 12.00</strong></div>
+                    <div class="op-summary-row"><span>Monto</span><strong id="devDetMonto" style="color:var(--teal)">Bs 12.00</strong></div>
                     <div class="op-summary-row"><span>Motivo</span><strong id="devDetMotivo" style="font-size:12px;text-align:right;max-width:60%">Producto en mal estado (lata abollada)</strong></div>
                     <div class="op-summary-row"><span>Aprobador</span><strong id="devDetApr">—</strong></div>
                     <div class="op-summary-row"><span>Ejecutor</span><strong id="devDetEje">—</strong></div>
                 </div>
                 <label>Comentario de revisión <textarea rows="3" placeholder="Motivo de aprobación/rechazo (mock)"></textarea></label>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-                    <button type="button" class="btn-sm primary">Aprobar (checker)</button>
-                    <button type="button" class="btn-sm danger">Rechazar</button>
-                    <button type="button" class="btn-sm warn">Ejecutar devolución</button>
+                    <button type="button" class="btn-sm primary" disabled>Aprobar (checker)</button>
+                    <button type="button" class="btn-sm danger" disabled>Rechazar</button>
+                    <button type="button" class="btn-sm warn" disabled>Ejecutar devolución</button>
                 </div>
                 <p class="op-muted" style="margin-top:12px">Ejecutar: registra egreso en caja, anula/ajusta venta y devuelve stock (referencia de flujo).</p>
             </div>

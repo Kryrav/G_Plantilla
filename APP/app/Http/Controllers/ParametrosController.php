@@ -16,15 +16,23 @@ use Illuminate\Support\Facades\Gate;
 
 class ParametrosController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, Parametros $parameters, AccesoUsuario $access)
     {
         Gate::authorize('module', ['parametros']);
-        $global = app(AccesoUsuario::class)->alcance($request->user(), 'parametros') === 'global';
+        $global = $access->alcance($request->user(), 'parametros') === 'global';
         $records = Parametro::whereIn('clave', array_keys(config('plantilla.parameters')))
             ->when(! $global, fn ($q) => $q->where(fn ($q) => $q->whereNull('id_sucursal')->orWhere('id_sucursal', session('sucursal_id'))))
             ->orderBy('clave')->get();
 
-        return view('panel.parameters', compact('records', 'global'));
+        $commercialTheme = $parameters->valor('interfaz.tema_comercial');
+        $canChangeCommercialTheme = $access->alcance($request->user(), 'parametros', 'u') === 'global';
+        $commercialModules = $canChangeCommercialTheme ? array_filter(
+            config('plantilla.modules'),
+            fn ($definition, $code) => ($definition['consulta'] ?? false) && Gate::allows('module', [$code]),
+            ARRAY_FILTER_USE_BOTH,
+        ) : [];
+
+        return view('panel.parameters', compact('records', 'global', 'commercialTheme', 'canChangeCommercialTheme', 'commercialModules'));
     }
 
     public function save(Request $request)

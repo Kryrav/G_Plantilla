@@ -1,7 +1,8 @@
-﻿@extends('layouts.panel')
+@extends($commercialPreview ? 'layouts.commercial-preview' : 'layouts.panel')
 @section('title', 'Catálogo de productos')
 @section('content')
-<div class="mn-module" data-module="catalogo-productos">
+<div class="mn-module" data-module="catalogo-productos" data-commercial-theme="{{ $commercialTheme }}">
+@include('panel.commercial.preview-notice')
 <div class="page-heading">
     <div>
         <span class="eyebrow">CATÁLOGO E INVENTARIO</span>
@@ -30,14 +31,14 @@
 
 <section id="tab-categorias" class="catalog-panel is-active" role="tabpanel">
     <div class="catalog-split">
-        <article class="card" style="margin:0">
+        <article data-demo-filter class="card" style="margin:0">
             <div class="catalog-section-head">
                 <div><h2>Categorías</h2><p>Familias para organizar el catálogo de productos.</p></div>
                 <button type="button" class="button secondary" data-open-mock="modal-categoria">Nueva categoría</button>
             </div>
             <div class="catalog-toolbar">
-                <div class="catalog-toolbar-left"><label>Buscar<input type="search" placeholder="Nombre o abreviatura"></label></div>
-                <div class="catalog-toolbar-right"><label>Estado<select><option>Todos</option><option>Activos</option><option>Inactivos</option></select></label></div>
+                <div class="catalog-toolbar-left"><label>Buscar<input type="search" data-filter-column="any" placeholder="Nombre o abreviatura"></label></div>
+                <div class="catalog-toolbar-right"><label>Estado<select data-filter-column="3"><option value="">Todos</option><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option></select></label></div>
             </div>
             <div class="catalog-table-wrap">
                 <table class="catalog-table">
@@ -74,18 +75,18 @@
     </div>
 </section>
 <section id="tab-proveedores" class="catalog-panel" role="tabpanel">
-    <article class="card" style="margin:0">
+    <article data-demo-filter class="card" style="margin:0">
         <div class="catalog-section-head">
             <div><h2>Proveedores</h2><p>Directorio de distribuidores y mayoristas vinculados a compras y productos.</p></div>
             <button type="button" class="button secondary" data-open-mock="modal-proveedor">Nuevo proveedor</button>
         </div>
         <div class="catalog-toolbar">
             <div class="catalog-toolbar-left">
-                <label>Buscar<input type="search" placeholder="RUC, razón social o contacto"></label>
+                <label>Buscar<input type="search" data-filter-column="any" placeholder="RUC, razón social o contacto"></label>
             </div>
             <div class="catalog-toolbar-right">
-                <label>Estado<select><option>Todos</option><option>Activos</option><option>Inactivos</option></select></label>
-                <button type="button" class="button secondary">Filtrar</button>
+                <label>Estado<select data-filter-column="5"><option value="">Todos</option><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option></select></label>
+                <button type="button" class="button secondary" data-filter-apply>Filtrar</button>
             </div>
         </div>
         <div class="catalog-table-wrap">
@@ -103,26 +104,26 @@
 </section>
 
 <section id="tab-productos" class="catalog-panel" role="tabpanel">
-    <article class="card" style="margin-bottom:20px">
+    <article data-demo-filter class="card" style="margin-bottom:20px">
         <div class="catalog-section-head">
             <div><h2>Productos</h2><p>Catálogo general con categoría, unidad, proveedor y precios base.</p></div>
             <button type="button" class="button secondary" data-open-mock="modal-producto">Nuevo producto</button>
         </div>
         <div class="catalog-toolbar">
             <div class="catalog-toolbar-left">
-                <label>Buscar<input type="search" placeholder="Código de barras o nombre"></label>
-                <label>Categoría<select><option>Todas</option><option>Granos y Cereales</option><option>Aceites y Condimentos</option><option>Lácteos y Huevos</option></select></label>
+                <label>Buscar<input type="search" data-filter-column="any" placeholder="Código de barras o nombre"></label>
+                <label>Categoría<select data-filter-column="2"><option value="">Todas</option><option>Granos y Cereales</option><option>Aceites y Condimentos</option><option>Lácteos y Huevos</option></select></label>
             </div>
-            <div class="catalog-toolbar-right"><button type="button" class="button secondary">Buscar</button></div>
+            <div class="catalog-toolbar-right"><button type="button" class="button secondary" data-filter-apply>Buscar</button></div>
         </div>
         <div class="catalog-table-wrap">
             <table class="catalog-table">
                 <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Proveedor</th><th class="num">P. compra</th><th class="num">P. venta</th><th>Estado</th><th class="actions">Acciones</th></tr></thead>
                 <tbody>
-                    <tr><td><span class="mono">7750101001234</span></td><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Granos y Cereales</td><td>KG</td><td>Dist. San Marcos</td><td class="num">$1.45</td><td class="num">$1.85</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Arroz Costeño Extra 1 kg">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
-                    <tr><td><span class="mono">7750202004512</span></td><td><strong>Aceite Vegetal Primor 1 L</strong></td><td>Aceites y Condimentos</td><td>LT</td><td>Alicorp Mayorista</td><td class="num">$2.70</td><td class="num">$3.40</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Aceite Vegetal Primor 1 L">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
-                    <tr><td><span class="mono">7750303008891</span></td><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Lácteos y Huevos</td><td>UND</td><td>Lácteos del Valle</td><td class="num">$1.05</td><td class="num">$1.35</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Leche Evaporada Gloria 400 g">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
-                    <tr><td><span class="mono">7750404002109</span></td><td><strong>Gaseosa Inca Kola 1.5 L</strong></td><td>Bebidas y Refrescos</td><td>UND</td><td>Embotelladora del Sur</td><td class="num">$1.60</td><td class="num">$2.10</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Gaseosa Inca Kola 1.5 L">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
+                    <tr><td><span class="mono">7750101001234</span></td><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Granos y Cereales</td><td>KG</td><td>Dist. San Marcos</td><td class="num">Bs 1.45</td><td class="num">Bs 1.85</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Arroz Costeño Extra 1 kg">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
+                    <tr><td><span class="mono">7750202004512</span></td><td><strong>Aceite Vegetal Primor 1 L</strong></td><td>Aceites y Condimentos</td><td>LT</td><td>Alicorp Mayorista</td><td class="num">Bs 2.70</td><td class="num">Bs 3.40</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Aceite Vegetal Primor 1 L">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
+                    <tr><td><span class="mono">7750303008891</span></td><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Lácteos y Huevos</td><td>UND</td><td>Lácteos del Valle</td><td class="num">Bs 1.05</td><td class="num">Bs 1.35</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Leche Evaporada Gloria 400 g">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
+                    <tr><td><span class="mono">7750404002109</span></td><td><strong>Gaseosa Inca Kola 1.5 L</strong></td><td>Bebidas y Refrescos</td><td>UND</td><td>Embotelladora del Sur</td><td class="num">Bs 1.60</td><td class="num">Bs 2.10</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm primary" data-open-product="Gaseosa Inca Kola 1.5 L">Ver detalle</button> <button type="button" class="btn-sm" data-open-mock="modal-producto">Editar</button></td></tr>
                 </tbody>
             </table>
         </div>
@@ -142,10 +143,10 @@
             <table class="catalog-table">
                 <thead><tr><th>Producto</th><th>Presentación</th><th class="num">Factor</th><th>Modo</th><th class="num">Precio</th><th class="num">Umbral</th><th class="num">Descuento</th><th>Estado</th><th class="actions">Acción</th></tr></thead>
                 <tbody>
-                    <tr data-product-row="Arroz Costeño Extra 1 kg"><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Bolsa 1 kg</td><td class="num">1.00</td><td>Minorista</td><td class="num">$1.85</td><td class="num">1</td><td class="num">0%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
-                    <tr data-product-row="Arroz Costeño Extra 1 kg"><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">50.00</td><td>Mayorista</td><td class="num">$82.50</td><td class="num">1</td><td class="num">10.8%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
-                    <tr data-product-row="Leche Evaporada Gloria 400 g"><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Sixpack (6 latas)</td><td class="num">6.00</td><td>Paquete</td><td class="num">$7.60</td><td class="num">1</td><td class="num">6.2%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
-                    <tr data-product-row="Aceite Vegetal Primor 1 L"><td><strong>Aceite Vegetal Primor 1 L</strong></td><td>Botella 1 L</td><td class="num">1.00</td><td>Minorista</td><td class="num">$3.40</td><td class="num">1</td><td class="num">0%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
+                    <tr data-product-row="Arroz Costeño Extra 1 kg"><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Bolsa 1 kg</td><td class="num">1.00</td><td>Minorista</td><td class="num">Bs 1.85</td><td class="num">1</td><td class="num">0%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
+                    <tr data-product-row="Arroz Costeño Extra 1 kg"><td><strong>Arroz Costeño Extra 1 kg</strong></td><td>Saco 50 kg</td><td class="num">50.00</td><td>Mayorista</td><td class="num">Bs 82.50</td><td class="num">1</td><td class="num">10.8%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
+                    <tr data-product-row="Leche Evaporada Gloria 400 g"><td><strong>Leche Evaporada Gloria 400 g</strong></td><td>Sixpack (6 latas)</td><td class="num">6.00</td><td>Paquete</td><td class="num">Bs 7.60</td><td class="num">1</td><td class="num">6.2%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
+                    <tr data-product-row="Aceite Vegetal Primor 1 L"><td><strong>Aceite Vegetal Primor 1 L</strong></td><td>Botella 1 L</td><td class="num">1.00</td><td>Minorista</td><td class="num">Bs 3.40</td><td class="num">1</td><td class="num">0%</td><td><span class="pill-status"><span class="dot"></span>Activo</span></td><td class="actions"><button type="button" class="btn-sm" data-open-mock="modal-presentacion">Editar</button></td></tr>
                 </tbody>
             </table>
         </div>
@@ -157,14 +158,14 @@
         <div><strong>2 productos requieren atención</strong><p>Aceite Vegetal Primor 1 L tiene stock bajo (6.000 disponible) y Azúcar Rubia Cartavio 1 kg está en nivel crítico (4.000 disponible).</p></div>
     </div>
 
-    <article class="card" style="margin-bottom:20px">
+    <article data-demo-filter class="card" style="margin-bottom:20px">
         <div class="catalog-section-head">
             <div><h2>Stock actual</h2><p>Existencias disponibles y reservadas por producto y sucursal.</p></div>
             <button type="button" class="button secondary" data-catalog-go="kardex">Ver kardex</button>
         </div>
         <div class="catalog-toolbar">
-            <div class="catalog-toolbar-left"><label>Buscar producto<input type="search" placeholder="Nombre o código"></label></div>
-            <div class="catalog-toolbar-right"><label>Sucursal<select><option>Sucursal Principal</option><option>Todas</option></select></label></div>
+            <div class="catalog-toolbar-left"><label>Buscar producto<input type="search" data-filter-column="any" placeholder="Nombre o código"></label></div>
+            <div class="catalog-toolbar-right"><label>Sucursal<select data-filter-column="1"><option>Sucursal Principal</option><option value="">Todas</option></select></label></div>
         </div>
         <div class="catalog-table-wrap">
             <table class="catalog-table">
@@ -179,15 +180,29 @@
         </div>
     </article>
 
-    <article class="card" id="kardex-panel" style="margin:0">
+    <article class="card">
+        <div class="catalog-section-head">
+            <div><h2>Existencias por lote</h2><p>Ejemplo de saldos físicos y fechas de vencimiento.</p></div>
+        </div>
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead><tr><th>Producto</th><th>Lote</th><th>Sucursal de ejemplo</th><th>Vencimiento</th><th class="num">Saldo físico</th><th>Estado</th></tr></thead>
+                <tbody>
+                    <tr><td>Leche Evaporada Gloria 400 g</td><td class="mono">LE-2026-12</td><td>Sucursal Principal</td><td>31/05/2027</td><td class="num">72.000</td><td><span class="pill-status">Habilitado</span></td></tr>
+                    <tr><td>Arroz Costeño Extra 1 kg</td><td class="mono">AR-2026-12</td><td>Sucursal Principal</td><td>—</td><td class="num">84.000</td><td><span class="pill-status">Habilitado</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+    <article class="card" id="kardex-panel" data-demo-filter style="margin:0">
         <div class="catalog-section-head">
             <div><h2>Kardex / Movimiento de inventario</h2><p>Trazabilidad de entradas, salidas y ajustes por producto.</p></div>
         </div>
         <div class="kardex-filters">
-            <label>Producto<select><option>Todos los productos</option><option>Arroz Costeño Extra 1 kg</option><option>Aceite Vegetal Primor 1 L</option></select></label>
-            <label>Fecha<input type="date" value="2026-12-08"></label>
-            <label>Tipo de movimiento<select><option>Todos</option><option>Entrada</option><option>Salida</option><option>Ajuste</option></select></label>
-            <button type="button" class="button">Aplicar filtros</button>
+            <label>Producto<select data-filter-column="1"><option value="">Todos los productos</option><option>Arroz Costeño Extra 1 kg</option><option>Aceite Vegetal Primor 1 L</option></select></label>
+            <label>Fecha<input type="date" data-filter-column="0" value="2026-12-08"></label>
+            <label>Tipo de movimiento<select data-filter-column="2"><option value="">Todos</option><option>Entrada</option><option>Salida</option><option>Ajuste</option></select></label>
+            <button type="button" class="button" data-filter-apply>Aplicar filtros</button>
         </div>
         <div class="catalog-table-wrap">
             <table class="catalog-table">
@@ -211,7 +226,7 @@
         <label>Factor base<input type="number" step="0.0001" value="1.0000"></label>
         <label>Estado<select><option>Activo</option><option>Inactivo</option></select></label>
     </div></div>
-    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button">Guardar categoría</button></div>
+    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button" disabled>Guardar categoría</button></div>
 </div>
 
 <div class="modal-mock" id="modal-unidad" hidden>
@@ -222,7 +237,7 @@
         <label>Factor base<input type="number" step="0.0001" value="1.0000"><small class="hint">Cantidad equivalente en la unidad base.</small></label>
         <label>Estado<select><option>Activo</option><option>Inactivo</option></select></label>
     </div></div>
-    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button">Guardar unidad</button></div>
+    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button" disabled>Guardar unidad</button></div>
 </div>
 
 <div class="modal-mock" id="modal-proveedor" hidden>
@@ -236,7 +251,7 @@
         <label>Correo electrónico<input type="email" placeholder="ventas@proveedor.com"></label>
         <label>Dirección<input type="text" placeholder="Av. Industrial 412"></label>
     </div></div>
-    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button">Guardar proveedor</button></div>
+    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button" disabled>Guardar proveedor</button></div>
 </div>
 
 <div class="modal-mock" id="modal-producto" hidden>
@@ -252,7 +267,7 @@
         <label>IVA<select><option>0%</option><option>12%</option><option>15%</option></select></label>
         <label>Estado<select><option>Activo</option><option>Inactivo</option></select></label>
     </div></div>
-    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button">Guardar producto</button></div>
+    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button" disabled>Guardar producto</button></div>
 </div>
 
 <div class="modal-mock" id="modal-presentacion" hidden>
@@ -266,7 +281,7 @@
         <label>Umbral<input type="number" step="1" value="1"></label>
         <label>Descuento (%)<input type="number" step="0.1" value="0.0"></label>
     </div></div>
-    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button">Guardar presentación</button></div>
+    <div class="modal-mock-foot"><button type="button" class="button secondary" data-close-mock>Cancelar</button><button type="button" class="button" disabled>Guardar presentación</button></div>
 </div>
 </div>
 @endsection
