@@ -17,3 +17,7 @@
 
 # El modelo frontend descomprimido se versiona; su ZIP duplicado queda local.
 /DOCS/front_model/*.zip
+
+# Artefactos de análisis local de la base de datos (solo estructura, sin datos).
+# Se generan fuera de APP y DOCS y no deben subirse al repositorio.
+/ANALISIS_BD/
