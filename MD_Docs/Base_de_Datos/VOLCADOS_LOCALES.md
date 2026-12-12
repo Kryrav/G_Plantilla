@@ -4,7 +4,7 @@
 
 | Dato | Valor |
 | --- | --- |
-| Archivo | [g_plantilla_app_dev_ale_20261207_101440.sql](g_plantilla_app_dev_ale_20261207_101440.sql) |
+| Archivo | [g_plantilla_app_dev_ale_20261207_101440.sql](../../DOCS/db/volcados/g_plantilla_app_dev_ale_20261207_101440.sql) |
 | Base de origen | g_plantilla_app |
 | Rama | dev_ale |
 | Fecha local | 2026-12-07 10:14:40, America/La_Paz |
@@ -20,6 +20,6 @@ La regla de .gitattributes conserva los bytes de estos archivos SQL sin converti
 
 La comprobación verificó las sentencias de creación, la presencia de datos, el marcador de finalización y el hash del archivo. No se ejecutó una restauración.
 
-Es un respaldo completo solicitado para el historial local de dev_ale: incluye datos de usuarios y tablas técnicas. Su creación es independiente de la copia estructural sin datos en db/esquema_01_diciembre.sql y no cambia la exclusión del volcado histórico de diciembre.
+Es un respaldo completo solicitado para el historial local de dev_ale: incluye datos de usuarios y tablas técnicas. Su creación es independiente de la copia estructural sin datos del [esquema original](../../DOCS/db/esquema_01_diciembre.sql) y no cambia la exclusión del volcado histórico de diciembre.
 
 El archivo no crea ni selecciona una base de destino; la restauración debe seleccionar explícitamente una base separada. Contiene instrucciones de reemplazo de tablas. Para recuperar campos cifrados es necesario conservar por separado la APP_KEY original de .env.

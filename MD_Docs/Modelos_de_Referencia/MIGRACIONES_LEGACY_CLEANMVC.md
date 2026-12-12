@@ -2,8 +2,7 @@
 
 Archivos conservados solo como historial del proyecto. El estado que
 generaban está consolidado y superado por
-`../20260910_convergencia_canonica.sql` (para BDs existentes) e
-`../../install.sql` (instalación fresca). Ver `../../README.md`.
+[la migración de convergencia](../../DOCS/app_model/APP/Database/migrations/20260910_convergencia_canonica.sql) para bases existentes y el archivo local `DOCS/app_model/APP/Database/install.sql` para instalaciones nuevas. Consulta la [guía de CleanMVC](BASE_DE_DATOS_CLEANMVC.md) y los [archivos históricos](../../DOCS/app_model/APP/Database/migrations/legacy).
 
 | Archivo | Estado |
 |---|---|

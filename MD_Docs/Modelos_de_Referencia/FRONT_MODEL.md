@@ -10,11 +10,13 @@ View your app in AI Studio: https://ai.studio/apps/8cf4b8e4-56d4-43ab-a0f1-df37d
 
 ## Run Locally
 
+Run the commands from the [frontend reference project](../../DOCS/front_model).
+
 **Prerequisites:**  Node.js
 
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Set the `GEMINI_API_KEY` in `DOCS/front_model/.env.local` to your Gemini API key
 3. Run the app:
    `npm run dev`

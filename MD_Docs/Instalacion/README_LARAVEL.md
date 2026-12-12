@@ -1,6 +1,6 @@
 # NaraServices plantilla organizacional
 
-Aplicación local de prueba de la primera entrega: organización institucional, sucursales, parámetros, acceso RBAC, navegación y auditoría. La propuesta completa está en [DOCS](../DOCS/propuesta_base_organizacion_seguridad_laravel.md).
+Aplicación local de prueba de la primera entrega: organización institucional, sucursales, parámetros, acceso RBAC, navegación y auditoría. Consulta la [propuesta de primera entrega](../Organizacion_y_Seguridad/propuesta_base_organizacion_seguridad_laravel.md).
 
 ## Acceso en este equipo
 
@@ -104,7 +104,7 @@ Actualizar el código desde Git trae los archivos de migración. Laravel aplica 
 
 5. Iniciar sesión con una cuenta existente. Comprobar que conserva su rol y sucursales, abrir **Organización → Empleados** y revisar la ficha y la opción **Ver credencial** de un empleado activo con una cuenta administrativa.
 
-Para las migraciones de inventario, revisar las [reglas de existencias, mermas y kardex](database/README_INVENTARIO.md#actualización-de-una-instalación-existente). Las bases con historial se validan antes de asignar lotes a movimientos anteriores.
+Para las migraciones de inventario, revisar las [reglas de existencias, mermas y kardex](../Base_de_Datos/README_INVENTARIO.md#actualización-de-una-instalación-existente). Las bases con historial se validan antes de asignar lotes a movimientos anteriores.
 
 Si falla una migración de Personal, revisar el error y el estado del esquema antes de volver a ejecutarla. Para regresar al esquema anterior, restaurar el respaldo de la base junto con los archivos privados respaldados y recuperar la versión de código que corresponde a esa copia. Revisar las operaciones registradas después del respaldo antes de restaurar. `migrate:fresh` y `migrate:refresh` reconstruyen tablas y pueden eliminar datos de una instalación existente.
 
@@ -181,7 +181,7 @@ La comprobación MySQL verifica InnoDB, un parámetro protegido, su huella JSON,
 
 Módulos muestra el catálogo registrado en código; Navegación configura su presentación. Registrar funcionalidades ejecutables nuevas requiere desarrollo. La importación automática del legado y las exportaciones de auditoría quedan para los siguientes incrementos de esta entrega. El contador implementado es técnico y no emite documentos comerciales.
 
-La administración institucional y la carga de logo se validan según la [guía de prioridad 1](../DOCS/VALIDACION_INSTITUCION.md). El logo admite PNG, JPG o WEBP de hasta 2 MB, entre 32 y 2000 píxeles por lado. Se almacena de forma privada y no requiere crear enlaces de almacenamiento público. Las ediciones simultáneas se detectan para evitar sobrescribir cambios recientes.
+La administración institucional y la carga de logo se validan según la [guía de prioridad 1](../Organizacion_y_Seguridad/VALIDACION_INSTITUCION.md). El logo admite PNG, JPG o WEBP de hasta 2 MB, entre 32 y 2000 píxeles por lado. Se almacena de forma privada y no requiere crear enlaces de almacenamiento público. Las ediciones simultáneas se detectan para evitar sobrescribir cambios recientes.
 
 El editor institucional presenta una cabecera tipo perfil, vista previa de nombre, eslogan y logo, accesos a las secciones de información y una barra de guardado persistente con indicador de cambios pendientes. El diseño se adapta a escritorio, tablet y móvil. Las vistas previas se aplican al sistema al guardar.
 
@@ -193,4 +193,4 @@ Catálogo, inventario, caja, ventas y facturación pertenecen a las entregas pos
 
 SweetAlert2 se integra mediante npm y Vite para todas las pantallas. Los guardados correctos muestran un toast arriba a la derecha durante cuatro segundos. Las acciones sensibles solicitan confirmación central; los errores de validación y las instrucciones obligatorias permanecen en el formulario. Los fallos de sesión, permisos, red o servidor de Axios y Livewire muestran mensajes seguros.
 
-La [guía de notificaciones](../DOCS/NOTIFICACIONES.md) detalla los casos, cómo añadir avisos a próximos módulos y la revisión manual. Después de actualizar dependencias ejecutar `npm.cmd ci` y `npm.cmd run build`. Este incremento no requiere migraciones.
+La [guía de notificaciones](../Interfaces/NOTIFICACIONES.md) detalla los casos, cómo añadir avisos a próximos módulos y la revisión manual. Después de actualizar dependencias ejecutar `npm.cmd ci` y `npm.cmd run build`. Este incremento no requiere migraciones.

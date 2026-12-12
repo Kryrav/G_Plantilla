@@ -58,7 +58,7 @@ La implementación se verificó antes de este versionado mediante 24 pruebas PHP
 
 La comprobación local de MySQL confirmó 29 tablas InnoDB, la aprobación administrativa, la representación JSON, la idempotencia y la unicidad de parámetros institucionales. Sus modificaciones se revirtieron. La aplicación de prueba respondió HTTP 200.
 
-Los comandos para reproducir las verificaciones y sus requisitos están en [APP/README.md](../APP/README.md). Los resultados corresponden a la base inicial, no sustituyen la validación de cambios futuros.
+Los comandos para reproducir las verificaciones y sus requisitos están en [guía de Laravel](../Instalacion/README_LARAVEL.md). Los resultados corresponden a la base inicial, no sustituyen la validación de cambios futuros.
 
 ## Actualizar dev_ale con main
 
@@ -93,7 +93,7 @@ Las contraseñas, tokens, .env, registros de sesión y bases con datos de usuari
 
 Asunto: chore(db): guardar el volcado local de g_plantilla_app en dev_ale.
 
-Por solicitud expresa se incorpora al historial local de dev_ale un volcado de estructura y datos de la base configurada en APP. Incluye 29 tablas y 20 sentencias INSERT. Se documentan su fecha, tamaño, SHA-256, procedimiento de exportación y límites de la comprobación en [Volcados locales](db/volcados/README.md).
+Por solicitud expresa se incorpora al historial local de dev_ale un volcado de estructura y datos de la base configurada en APP. Incluye 29 tablas y 20 sentencias INSERT. Se documentan su fecha, tamaño, SHA-256, procedimiento de exportación y límites de la comprobación en [Volcados locales](../Base_de_Datos/VOLCADOS_LOCALES.md).
 
 La exportación usa single-transaction y no modifica la base de origen. Este respaldo no se incorpora a main ni a v1 en esta actualización.
 
@@ -107,7 +107,7 @@ La imagen se valida por tipo, extensión, dimensiones y tamaño, se vuelve a cod
 
 Añade 19 casos PHP institucionales y cinco recorridos de navegador, incluidos permisos, cancelación, persistencia, errores y dos pestañas simultáneas. La suite PHP completa pasa con 43 pruebas y 257 aserciones. Ocho recorridos de navegador y el caso adicional de edición simultánea resultaron satisfactorios. Se revisaron las capturas en escritorio y móvil y las compilaciones de recursos, vistas y rutas.
 
-El detalle de aceptación está en [Validación institucional](VALIDACION_INSTITUCION.md). La identidad real se conserva para que el usuario complete su revisión manual. El incremento pertenece a dev_ale.
+El detalle de aceptación está en [Validación institucional](../Organizacion_y_Seguridad/VALIDACION_INSTITUCION.md). La identidad real se conserva para que el usuario complete su revisión manual. El incremento pertenece a dev_ale.
 
 ## Notificaciones globales y confirmaciones en dev_ale
 
@@ -119,7 +119,7 @@ Añade confirmaciones para desactivaciones, restricción de usuarios, edición d
 
 Integra errores operativos de Livewire 4 y Axios, y páginas seguras para HTTP 403, 419 y 500. Los errores 422 siguen en los formularios y no se reintentan peticiones fallidas. Corrige la revocación de la sesión propia para cerrar la autenticación e invalidar la sesión antes de redirigir al acceso.
 
-Fija SweetAlert2 11.26.26 en package.json y su lockfile. No modifica el esquema ni requiere migraciones. Para otros entornos se ejecutan npm ci y npm run build. La guía de integración y revisión está en [Notificaciones y confirmaciones](NOTIFICACIONES.md).
+Fija SweetAlert2 11.26.26 en package.json y su lockfile. No modifica el esquema ni requiere migraciones. Para otros entornos se ejecutan npm ci y npm run build. La guía de integración y revisión está en [Notificaciones y confirmaciones](../Interfaces/NOTIFICACIONES.md).
 
 La validación incluye 51 pruebas PHP con 300 aserciones y 17 recorridos de navegador, ocho de ellos dedicados a notificaciones. Las pruebas usan bases SQLite aisladas y cuentas sintéticas. La suite de navegación espera la carga de JavaScript y la redirección del selector de sucursal antes de interactuar, evitando carreras entre navegaciones. También se revisan Pint, compilación Vite, compilación de vistas y capturas en escritorio y móvil.
 
@@ -131,7 +131,7 @@ Reorganiza el formulario con una cabecera decorativa, logo circular editable y v
 
 Separa estilos e interacción del editor en archivos propios. Restaura el estado del aviso al recuperar los valores iniciales y coordina la selección y el retiro del logo para evitar acciones contradictorias. El guardado sigue siendo explícito y conserva las rutas, campos, versión del formulario, errores, permisos y confirmación de retiro existentes. No requiere paquetes adicionales ni cambios de base de datos.
 
-Amplía los recorridos institucionales existentes para comprobar la vista previa, el indicador de cambios, los estados del logo, el seguimiento de secciones y anchos de 320, 390 y 768 píxeles. Validación: 19 pruebas PHP institucionales con 136 aserciones; siete recorridos de navegador afectados; compilaciones Vite y Blade; revisión visual en escritorio y móvil; git diff --check. Las pruebas utilizan bases y archivos aislados. El detalle de revisión está en [Validación institucional](VALIDACION_INSTITUCION.md).
+Amplía los recorridos institucionales existentes para comprobar la vista previa, el indicador de cambios, los estados del logo, el seguimiento de secciones y anchos de 320, 390 y 768 píxeles. Validación: 19 pruebas PHP institucionales con 136 aserciones; siete recorridos de navegador afectados; compilaciones Vite y Blade; revisión visual en escritorio y móvil; git diff --check. Las pruebas utilizan bases y archivos aislados. El detalle de revisión está en [Validación institucional](../Organizacion_y_Seguridad/VALIDACION_INSTITUCION.md).
 
 ## Ficha institucional tipo perfil en dev_ale
 
@@ -141,7 +141,7 @@ Actualiza `/institucion` con cabecera compartida, logo circular, nombre, eslogan
 
 Extrae la cabecera decorativa a una vista parcial usada por consulta y edición, y separa los estilos de consulta en institution-profile.css. Conserva los datos, formularios, rutas y reglas del servidor. No requiere paquetes nuevos ni migraciones.
 
-Validación: 19 pruebas PHP institucionales con 140 aserciones, cinco recorridos de navegador, compilaciones Vite y Blade, revisión Pint de las pruebas y git diff --check. Se amplían las verificaciones de enlaces HTTP/HTTPS, escape de texto y protocolos no permitidos, y la revisión de la ficha en 320, 390 y 768 píxeles. Las capturas de escritorio y móvil usan datos ficticios. El detalle está en [Validación institucional](VALIDACION_INSTITUCION.md).
+Validación: 19 pruebas PHP institucionales con 140 aserciones, cinco recorridos de navegador, compilaciones Vite y Blade, revisión Pint de las pruebas y git diff --check. Se amplían las verificaciones de enlaces HTTP/HTTPS, escape de texto y protocolos no permitidos, y la revisión de la ficha en 320, 390 y 768 píxeles. Las capturas de escritorio y móvil usan datos ficticios. El detalle está en [Validación institucional](../Organizacion_y_Seguridad/VALIDACION_INSTITUCION.md).
 
 ## Listados y formularios de seguridad en dev_ale
 

@@ -1,0 +1,141 @@
+[data-module="abastecimiento-operativo"] .ab-back {
+    color: var(--mn-primary, var(--teal));
+    display: inline-block;
+    font-size: .82rem;
+    margin-bottom: .6rem;
+}
+
+.ab-docs .table-scroll {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.ab-docs td small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--muted);
+}
+
+.ab-docs td a {
+    color: var(--mn-primary, var(--teal));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ab-summary-title, .ab-submit, .ab-docs .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+}
+
+.ab-summary-title {
+    justify-content: space-between;
+    margin-bottom: .9rem;
+}
+
+.ab-docs .ab-summary-title h2 {
+    margin-bottom: 0;
+}
+
+.ab-submit {
+    justify-content: flex-end;
+}
+
+.ab-summary, .ab-fields, .ab-line-fields {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+.ab-summary dt {
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.ab-summary dd {
+    margin-top: .3rem;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+.ab-preserve {
+    white-space: pre-wrap;
+}
+
+.ab-fields {
+    margin-bottom: 1rem;
+}
+
+.ab-docs label > small {
+    display: inline;
+}
+
+.ab-line {
+    min-width: 0;
+    margin: .75rem 0 0;
+}
+
+.ab-product {
+    grid-column: 1 / -1;
+}
+
+.ab-line-fields button {
+    align-self: end;
+    justify-self: start;
+}
+
+.ab-status {
+    display: inline-block;
+    border-radius: 1rem;
+    padding: .25rem .65rem;
+    font-size: .75rem;
+    font-weight: 600;
+    background: #e8f2f7;
+    color: #355c73;
+    white-space: nowrap;
+}
+
+.ab-status--parcial { background: #fff1d6; color: #754f0c; }
+.ab-status--recibida { background: #e2f3eb; color: #17694f; }
+.ab-status--anulada, .ab-errors { background: #fff0ef; color: #912c29; }
+
+.ab-errors {
+    padding: .85rem 1rem;
+    margin: 1rem 0;
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.ab-errors ul {
+    margin-top: .35rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+}
+
+.ab-annul summary {
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.ab-annul p, .ab-annul label, .ab-pagination {
+    margin-top: .9rem;
+}
+
+.ab-annul button {
+    margin-top: .65rem;
+}
+
+[data-module="abastecimiento-operativo"] [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 620px) {
+    [data-module="abastecimiento-operativo"] .page-heading {
+        flex-wrap: wrap;
+    }
+
+    .ab-docs.form-card {
+        padding: 16px;
+    }
+}

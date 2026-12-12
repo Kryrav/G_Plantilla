@@ -8,7 +8,7 @@ La primera entrega incorpora las tres vistas de demostración. Desde `APP`, ejec
 
 Incorporar las tres maquetas comerciales al panel interno de NaraServices como vistas de demostración. El equipo podrá recorrer las pantallas desde el menú, probar sus interacciones y revisar el diseño en escritorio y móvil. Las rutas se conservarán y cada pantalla llevará la etiqueta **Vista previa · Datos de ejemplo** mientras utilice datos de muestra.
 
-La base de Laravel ya tiene roles, sucursales, navegación y esquema de inventario. Las tres pantallas introducidas por el PR #6 sirven HTML con datos de muestra y usan JavaScript para filtros, pestañas y cálculos en el navegador. La entrega visual aprovechará esa base y preparará los puntos de conexión para una segunda etapa. [Rutas actuales](../APP/routes/web.php) · [Esquema de inventario](../APP/database/README_INVENTARIO.md)
+La base de Laravel ya tiene roles, sucursales, navegación y esquema de inventario. Las tres pantallas introducidas por el PR #6 sirven HTML con datos de muestra y usan JavaScript para filtros, pestañas y cálculos en el navegador. La entrega visual aprovechará esa base y preparará los puntos de conexión para una segunda etapa. [Rutas actuales](../../APP/routes/web.php) · [Esquema de inventario](../Base_de_Datos/README_INVENTARIO.md)
 
 ## Opciones de diseño
 
@@ -21,7 +21,7 @@ La primera entrega ofrecerá dos estilos para **Catálogo de productos**, **Abas
 
 El estilo **Original · Mi Negrita** es el predeterminado. En **Configuración → Parámetros → Estilo de módulos comerciales**, quien cuente con permiso institucional de edición puede abrir la vista previa y activar **Comparar ambos estilos**. La comparación muestra el mismo módulo en ambas paletas y permite elegir el ancho. Las vistas aparecen juntas cuando hay espacio y se apilan en pantallas estrechas. **Guardar estilo** aplica la opción seleccionada para toda la institución. La preferencia se registra en `interfaz.tema_comercial` y en la auditoría existente. La apariencia del sitio público se gestiona desde **Sitio web → Apariencia**.
 
-Las variables de color se aplican dentro de las tres pantallas. En el estilo original, el verde identifica las acciones principales y el naranja resalta avisos de atención. En NaraServices, el verde azulado identifica las acciones y el azul acompaña los estados informativos. Los estados conservan sus etiquetas, con gris para inactividad y rojo para errores o existencias críticas. [Estilos actuales](../APP/resources/css/modules/commercial-theme.css) · [Configuración de parámetros](../APP/config/plantilla.php)
+Las variables de color se aplican dentro de las tres pantallas. En el estilo original, el verde identifica las acciones principales y el naranja resalta avisos de atención. En NaraServices, el verde azulado identifica las acciones y el azul acompaña los estados informativos. Los estados conservan sus etiquetas, con gris para inactividad y rojo para errores o existencias críticas. [Estilos actuales](../../APP/resources/css/modules/commercial-theme.css) · [Configuración de parámetros](../../APP/config/plantilla.php)
 
 ## Menú y orden de implementación
 
@@ -48,7 +48,7 @@ Catálogo va primero porque abastecimiento utiliza productos, unidades y present
 - Mantener los indicadores `w`, `u` y `d` desactivados para esta entrega. Alinear la migración y `DatabaseSeeder` para que una instalación nueva tenga el mismo permiso inicial que una existente. Los registros ya configurados por un administrador se conservan al volver a ejecutar el seeder.
 - Cuando se conecten datos, Catálogo podrá separar el catálogo general de las existencias por sucursal. Recepciones, kardex y caja deberán resolver el ámbito en el servidor. Las cuentas con alcance de sucursal consultarán la sucursal activa y asignada. Operaciones sobre otra sucursal requerirán el permiso y contexto correspondientes.
 
-[Configuración de módulos](../APP/config/plantilla.php) · [Servicio de acceso](../APP/app/Services/AccesoUsuario.php) · [Navegación del panel](../APP/app/Services/NavegacionPanel.php) · [Registro previo de un módulo](../APP/database/migrations/2026_12_08_120000_registrar_modulo_sitio_web.php)
+[Configuración de módulos](../../APP/config/plantilla.php) · [Servicio de acceso](../../APP/app/Services/AccesoUsuario.php) · [Navegación del panel](../../APP/app/Services/NavegacionPanel.php) · [Registro previo de un módulo](../../APP/database/migrations/2026_12_08_120000_registrar_modulo_sitio_web.php)
 
 ### Archivos previstos
 
@@ -76,4 +76,4 @@ Catálogo va primero porque abastecimiento utiliza productos, unidades y present
 | Recepción e inventario | Conectar primero las entradas físicas con el esquema actual. Registrar cabecera, detalles, lotes y movimientos en una transacción con la cuenta responsable. Diferenciar saldo físico de saldo vendible y habilitar la consulta de vencimientos, mermas y reversiones. Diseñar los documentos de compra de la maqueta por separado y vincularlos a la recepción cuando se apruebe su modelo. |
 | Operación comercial | Definir primero los flujos de caja, clientes y ventas. Implementar después pagos, pedidos, reservas y devoluciones con sus permisos, auditoría y reglas de stock. Parametrizar moneda e impuestos y acordar facturación antes de activar operaciones reales. |
 
-[Reglas de inventario y actualización](../APP/database/README_INVENTARIO.md) · [Propuesta de lotes y mermas](../APP/database/PROPUESTA_LOTES_CADUCIDAD_MERMAS.md) · [Plan del sitio público](PLAN_SITIO_WEB_APARIENCIA.md)
+[Reglas de inventario y actualización](../Base_de_Datos/README_INVENTARIO.md) · [Propuesta de lotes y mermas](../Base_de_Datos/PROPUESTA_LOTES_CADUCIDAD_MERMAS.md) · [Plan del sitio público](PLAN_SITIO_WEB_APARIENCIA.md)

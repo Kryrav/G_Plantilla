@@ -6,6 +6,8 @@ import './employee-credential';
 import './profile-portal';
 import './sidebar-navigation';
 import './modules/abastecimiento/index.js';
+import './modules/abastecimiento/form.js';
 import './modules/catalogo-productos/index.js';
+import './modules/catalogo-productos/form.js';
 import './modules/operacion-comercial/index.js';
 import './modules/commercial-theme.js';

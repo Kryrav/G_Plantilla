@@ -26,9 +26,9 @@ La primera entrega no incluye catálogo de productos, proveedores, compras, inve
 
 Fuentes locales:
 
-- [Estructura del SQL de diciembre](db/esquema_01_diciembre.sql): copia versionada de las tablas originales, sin datos. El archivo local e_01_diciembre conserva estructura, datos, procedimientos y triggers y fue la referencia del análisis; no se publica con los registros de usuarios.
-- [Diagrama general](db/img_db/Code_Generated_Image.png): sus secciones 1 y 2 delimitan la primera entrega; representan una evolución del esquema, con campos y restricciones todavía ausentes del SQL.
-- [Diagrama de catálogo](db/img_db/catalogo.jpeg): contexto de evolución posterior; no aporta funcionalidades al alcance de esta entrega.
+- [Estructura del SQL de diciembre](../../DOCS/db/esquema_01_diciembre.sql): copia versionada de las tablas originales, sin datos. El archivo local e_01_diciembre conserva estructura, datos, procedimientos y triggers y fue la referencia del análisis; no se publica con los registros de usuarios.
+- [Diagrama general](../../DOCS/db/img_db/Code_Generated_Image.png): sus secciones 1 y 2 delimitan la primera entrega; representan una evolución del esquema, con campos y restricciones todavía ausentes del SQL.
+- [Diagrama de catálogo](../../DOCS/db/img_db/catalogo.jpeg): contexto de evolución posterior; no aporta funcionalidades al alcance de esta entrega.
 
 El SQL proviene de un servidor MySQL 9.1.0. La leyenda del diagrama menciona MySQL 8. Debemos elegir el motor de destino y verificar sus versiones antes de generar migraciones; la propuesta asume MySQL con InnoDB y restricciones CHECK efectivas.
 
