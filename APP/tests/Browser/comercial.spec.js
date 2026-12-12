@@ -20,6 +20,9 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     const navigation = page.getByRole('navigation', { name: 'Menú principal' });
     await navigation.getByText('Inventario', { exact: true }).click();
     await navigation.getByRole('link', { name: 'Catálogo de productos' }).click();
+    await expect(page.getByRole('heading', { name: 'Catálogo de productos' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Nuevo producto' })).toBeVisible();
+    await page.goto('/parametros/estilo-comercial/vista-previa/catalogo-productos?tema=original');
     await expect(page.getByText('Vista previa · Datos de ejemplo')).toBeVisible();
     const tabs = page.getByRole('tablist', { name: 'Secciones del catálogo' });
     await tabs.getByRole('tab', { name: 'Categorías y unidades' }).press('ArrowRight');

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AparienciaWebController;
+use App\Http\Controllers\CatalogoProductosController;
 use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
@@ -28,7 +29,16 @@ Route::middleware('auth')->group(function () {
     Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
-    foreach (['catalogo-productos', 'abastecimiento', 'operacion-comercial'] as $module) {
+    Route::prefix('catalogo-productos')->name('catalogo-productos.')->group(function () {
+        $entidades = array_keys(\App\Services\CatalogoProductos::ENTIDADES);
+        Route::get('/', [CatalogoProductosController::class, 'index'])->name('index');
+        Route::get('/{entidad}/nuevo', [CatalogoProductosController::class, 'form'])->whereIn('entidad', $entidades)->name('create');
+        Route::get('/{entidad}/{id}/editar', [CatalogoProductosController::class, 'form'])->whereIn('entidad', $entidades)->whereNumber('id')->name('edit');
+        Route::post('/{entidad}', [CatalogoProductosController::class, 'save'])->whereIn('entidad', $entidades)->name('store');
+        Route::put('/{entidad}/{id}', [CatalogoProductosController::class, 'save'])->whereIn('entidad', $entidades)->whereNumber('id')->name('update');
+        Route::patch('/{entidad}/{id}/estado', [CatalogoProductosController::class, 'estado'])->whereIn('entidad', $entidades)->whereNumber('id')->name('estado');
+    });
+    foreach (['abastecimiento', 'operacion-comercial'] as $module) {
         Route::get('/'.$module, [ModuloComercialController::class, 'show'])->defaults('module', $module)->name($module.'.index');
     }
     Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
