@@ -10,13 +10,13 @@ El editor incluye el estilo institucional original además de las cinco paletas 
 
 En **Contenido de portada** puedes editar el título y la descripción y elegir una imagen de la biblioteca. Los campos de texto vacíos toman los valores de la ficha institucional. **Según la paleta** utiliza la imagen asociada al estilo seleccionado. En **Secciones visibles** puedes activar o desactivar Misión y Visión, el contacto y la muestra. Los cambios aparecen en la vista previa mientras editas. **Descartar cambios** restaura la versión publicada y **Publicar** guarda el conjunto de ajustes.
 
-Las etapas 3 y 4 quedan pendientes de conectar los servicios de inventario y de venta con la web. El esquema integrado ya incluye catálogo, abastecimiento, lotes, vencimientos y mermas. [Reglas de inventario](../APP/database/README_INVENTARIO.md)
+Las etapas 3 y 4 quedan pendientes de conectar los servicios de inventario y de venta con la web. El esquema integrado ya incluye catálogo, abastecimiento, lotes, vencimientos y mermas. [Reglas de inventario](../Base_de_Datos/README_INVENTARIO.md)
 
 ## Punto de partida
 
-En `dev_ale`, `/` muestra la portada institucional y Laravel ya tiene datos de institución, logo, permisos, menú y auditoría. Las migraciones de catálogo y abastecimiento de `dev_dani` se integraron al proyecto. [Rutas actuales](../APP/routes/web.php) · [Configuración de módulos](../APP/config/plantilla.php) · [Revisión de inventario](../APP/database/README_INVENTARIO.md)
+En `dev_ale`, `/` muestra la portada institucional y Laravel ya tiene datos de institución, logo, permisos, menú y auditoría. Las migraciones de catálogo y abastecimiento de `dev_dani` se integraron al proyecto. [Rutas actuales](../../APP/routes/web.php) · [Configuración de módulos](../../APP/config/plantilla.php) · [Revisión de inventario](../Base_de_Datos/README_INVENTARIO.md)
 
-`front_model` reúne cinco estilos que comparten cabecera, portada, secciones destacadas y catálogo. Las fichas, precios, pedidos y reservas de la maqueta son de referencia. El sitio se construiría con Blade y Vite, tomando de la maqueta los estilos, la estructura y las imágenes seleccionadas. [Modelos y paletas](front_model/src/data/stores.ts) · [Composición de las plantillas](front_model/src/App.tsx) · [Imágenes](front_model/src/assets/images)
+`front_model` reúne cinco estilos que comparten cabecera, portada, secciones destacadas y catálogo. Las fichas, precios, pedidos y reservas de la maqueta son de referencia. El sitio se construiría con Blade y Vite, tomando de la maqueta los estilos, la estructura y las imágenes seleccionadas. [Modelos y paletas](../../DOCS/front_model/src/data/stores.ts) · [Composición de las plantillas](../../DOCS/front_model/src/App.tsx) · [Imágenes](../../DOCS/front_model/src/assets/images)
 
 ## Estilos y formatos
 
@@ -45,7 +45,7 @@ La paleta y el formato se eligen de forma independiente. Por ejemplo, el verde d
 3. **Publicar** valida la combinación y la versión de la configuración. El servicio registra el cambio y su auditoría en una transacción. Si dos personas publican desde la misma versión, la segunda recibe un aviso para recargar antes de sobrescribir.
 4. `/` lee la versión publicada para la institución. Los cambios de apariencia se aplican juntos. La portada institucional puede optar por mostrar una sección de referencia claramente identificada. Los formatos completos de catálogo se habilitan para publicar al conectar datos reales.
 
-Usar la tabla `configuracion` y el modelo `Parametro` con `clave = sitio_web.apariencia`, `id_institucion` explícito, `id_sucursal = null` y `tipo_dato = json`. La columna `version` existente controla las actualizaciones. Una instalación sin selección publicada usa la portada institucional con su estilo predeterminado. [Esquema de configuración](../APP/database/migrations/0001_01_01_000000_create_foundation_tables.php) · [Modelo Parametro](../APP/app/Models/Parametro.php) · [Servicio de auditoría](../APP/app/Services/Auditoria.php)
+Usar la tabla `configuracion` y el modelo `Parametro` con `clave = sitio_web.apariencia`, `id_institucion` explícito, `id_sucursal = null` y `tipo_dato = json`. La columna `version` existente controla las actualizaciones. Una instalación sin selección publicada usa la portada institucional con su estilo predeterminado. [Esquema de configuración](../../APP/database/migrations/0001_01_01_000000_create_foundation_tables.php) · [Modelo Parametro](../../APP/app/Models/Parametro.php) · [Servicio de auditoría](../../APP/app/Services/Auditoria.php)
 
 ```json
 {
@@ -60,7 +60,7 @@ Usar la tabla `configuracion` y el modelo `Parametro` con `clave = sitio_web.apa
 }
 ```
 
-La versión inicial de la sección de referencia está desactivada en la web pública. El editor puede activarla de forma explícita en la portada institucional. La etiqueta **Contenido de referencia** acompaña las imágenes y fichas de muestra, que omiten compras, reservas y pedidos. Para la identidad real, usar el nombre, eslogan y logo institucionales, junto con los datos de contacto que se definan como públicos. El logo público se sirve por una ruta que resuelve únicamente ese recurso institucional. [Servicio de logo](../APP/app/Services/LogoInstitucional.php) · [Logo del panel](../APP/app/Http/Controllers/InstitucionController.php)
+La versión inicial de la sección de referencia está desactivada en la web pública. El editor puede activarla de forma explícita en la portada institucional. La etiqueta **Contenido de referencia** acompaña las imágenes y fichas de muestra, que omiten compras, reservas y pedidos. Para la identidad real, usar el nombre, eslogan y logo institucionales, junto con los datos de contacto que se definan como públicos. El logo público se sirve por una ruta que resuelve únicamente ese recurso institucional. [Servicio de logo](../../APP/app/Services/LogoInstitucional.php) · [Logo del panel](../../APP/app/Http/Controllers/InstitucionController.php)
 
 ## Comportamiento según el estado de los datos
 
@@ -85,7 +85,7 @@ flowchart TD
 
 ### Portada de respaldo
 
-- Registrar la entrada pública con middleware que no inicie sesión ni consulte el contexto del panel. La plantilla de respaldo utiliza textos locales, archivos compilados y una imagen incluida en `APP/public/sitio-web/referencia/`. La configuración de referencia se entrega con el código para que esté disponible incluso con una instalación incompleta. [Arranque de Laravel](../APP/bootstrap/app.php) · [Configuración de sesiones](../APP/config/session.php)
+- Registrar la entrada pública con middleware que no inicie sesión ni consulte el contexto del panel. La plantilla de respaldo utiliza textos locales, archivos compilados y una imagen incluida en `APP/public/sitio-web/referencia/`. La configuración de referencia se entrega con el código para que esté disponible incluso con una instalación incompleta. [Arranque de Laravel](../../APP/bootstrap/app.php) · [Configuración de sesiones](../../APP/config/session.php)
 - Usar un tiempo de espera de conexión acotado y registrar las incidencias de infraestructura en un canal que pueda escribir sin la base. La respuesta temporal muestra un aviso breve y se sirve sin caché. Los fallos inesperados siguen el manejo de errores de Laravel y se investigan a partir del registro.
 - Distinguir un módulo pendiente de habilitar de un módulo habilitado con tablas faltantes. La primera condición se resuelve leyendo la configuración del sitio, la segunda indica un problema de instalación o despliegue. Una consulta exitosa que devuelve cero productos representa un catálogo vacío.
 - Aprovechar el estilo predeterminado durante la caída. Al recuperar la conexión, la siguiente visita vuelve a leer la selección publicada. Los flujos de carrito y compra, cuando existan, confirman el precio y el saldo en el servidor antes de aceptar la operación.
@@ -99,7 +99,7 @@ flowchart TD
 | 3. Datos de catálogo | Integrar catálogo publicado, fotos, presentaciones, precios y disponibilidad por sucursal cuando las migraciones y servicios de inventario estén disponibles en la rama objetivo. Habilitar la publicación de los formatos de catálogo. | El sitio distingue productos disponibles, catálogo vacío e indisponibilidad temporal. El saldo excluye unidades bloqueadas, vencidas o ya comprometidas según las reglas de inventario acordadas. |
 | 4. Compra | Integrar carrito, clientes, pedidos y validaciones de precio y disponibilidad en el servidor cuando existan los módulos de venta. | Los pedidos corresponden a productos reales, precios vigentes y existencias verificadas. |
 
-Las etapas 1 y 2 componen la primera entrega. La elección de sucursal para consultar disponibilidad pública se define en la etapa 3. La web no tomará como sucursal pública la sucursal activa de un empleado. [Propuesta de lotes, caducidad y mermas](../APP/database/PROPUESTA_LOTES_CADUCIDAD_MERMAS.md)
+Las etapas 1 y 2 componen la primera entrega. La elección de sucursal para consultar disponibilidad pública se define en la etapa 3. La web no tomará como sucursal pública la sucursal activa de un empleado. [Propuesta de lotes, caducidad y mermas](../Base_de_Datos/PROPUESTA_LOTES_CADUCIDAD_MERMAS.md)
 
 ## Archivos previstos para la primera entrega
 

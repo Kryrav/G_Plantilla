@@ -25,7 +25,7 @@ El código de aplicación debe crear el documento, los detalles, los lotes y sus
 
 ## Actualización de una instalación existente
 
-Aplicar desde `APP` después de restaurar una copia del respaldo y comprobar que se conservan las cuentas, sucursales y parámetros. [Procedimiento del proyecto](../README.md#aplicar-migraciones-en-una-instalación-existente)
+Aplicar desde `APP` después de restaurar una copia del respaldo y comprobar que se conservan las cuentas, sucursales y parámetros. [Procedimiento del proyecto](../Instalacion/README_LARAVEL.md#aplicar-migraciones-en-una-instalación-existente)
 
 1. Ejecutar `php artisan migrate:status` y confirmar la base de destino.
 2. Ejecutar `php artisan migrate`. En una instalación de Dani, las migraciones nuevas se encargan de completar la columna de origen y las relaciones pendientes.

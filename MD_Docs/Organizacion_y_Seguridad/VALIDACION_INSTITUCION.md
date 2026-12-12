@@ -15,7 +15,7 @@ npm.cmd run build
 
 La migración complete_institution_profile agrega campos opcionales de identidad y presentación y una versión para detectar ediciones simultáneas. Conserva los registros existentes. La instalación local ya tiene aplicada esta migración.
 
-Abrir [Institución](http://127.0.0.1:8013/institucion) e ingresar con una cuenta administrativa. También se puede entrar desde Organización → Institución. Las instrucciones de acceso están en [APP/README.md](../APP/README.md).
+Abrir [Institución](http://127.0.0.1:8013/institucion) e ingresar con una cuenta administrativa. También se puede entrar desde Organización → Institución. Las instrucciones de acceso están en [guía de Laravel](../Instalacion/README_LARAVEL.md).
 
 ## Recorrido de aceptación
 

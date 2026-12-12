@@ -6,6 +6,8 @@ El archivo contiene datos personales identificables. Mantén el acceso al reposi
 
 ## Ejecución
 
+Ejecuta los comandos desde [APP](../../APP).
+
 1. Aplica las migraciones y ejecuta `php artisan db:seed --class=DatabaseSeeder` para preparar institución, roles y sucursales.
 2. Define `PERSONAL_SEED_PASSWORD` temporalmente en el entorno con una contraseña de al menos 16 caracteres.
 3. Ejecuta `php artisan db:seed --class=PersonalExistenteSeeder`.

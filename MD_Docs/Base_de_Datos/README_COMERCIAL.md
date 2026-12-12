@@ -34,4 +34,4 @@ Las rutas son internas, usan sesión y CSRF de Laravel, y verifican el rol y la 
 
 La clave de venta se conserva al reintentar una solicitud. Una clave ya registrada con datos distintos devuelve conflicto. El saldo se actualiza desde el kardex, y los documentos aplicados no se eliminan. Para tratar una devolución parcial, el reintegro se documenta contra la cantidad vendida del lote y se registra como ajuste de entrada cuando corresponda. El reverso exacto del kardex conserva las reglas vigentes para compensar el movimiento completo.
 
-[Informe previo de Dani](../../DOCS/INFORME_MIGRACIONES_DEV_DANI.md) · [Integridad de inventario](README_INVENTARIO.md)
+[Informe previo de Dani](INFORME_MIGRACIONES_DEV_DANI.md) · [Integridad de inventario](README_INVENTARIO.md)

@@ -1,5 +1,7 @@
 # Base de datos CleanMVC — Guía de instalación y migraciones
 
+Esta guía corresponde al [modelo CleanMVC](../../DOCS/app_model). Ejecuta los comandos desde la raíz de ese modelo cuando se indique la raíz del proyecto. La aplicación Laravel tiene su propia [guía de instalación](../Instalacion/README_LARAVEL.md).
+
 ## Actualización local de integridad — etapa 1 (2026-12-06)
 
 Las instrucciones históricas de instalación de abajo preceden a esta etapa.
