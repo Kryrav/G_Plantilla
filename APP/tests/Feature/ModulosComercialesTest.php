@@ -15,7 +15,7 @@ class ModulosComercialesTest extends TestCase
 
     private const MODULES = ['catalogo-productos', 'abastecimiento', 'operacion-comercial'];
 
-    public function test_commercial_modules_enforce_permissions_and_enable_catalog_maintenance(): void
+    public function test_commercial_modules_enforce_permissions_and_enable_operational_modules(): void
     {
         $this->seed();
         $admin = $this->account('administrador');
@@ -28,12 +28,16 @@ class ModulosComercialesTest extends TestCase
         foreach (self::MODULES as $module) {
             $id = DB::table('modulo')->where('codigo', $module)->value('idmodulo');
             $catalogo = $module === 'catalogo-productos';
-            $this->assertDatabaseHas('permisos', ['rolid' => $admin->id_rol, 'moduloid' => $id, 'r' => 1, 'w' => (int) $catalogo, 'u' => (int) $catalogo, 'd' => (int) $catalogo]);
+            $abastecimiento = $module === 'abastecimiento';
+            $operativo = $catalogo || $abastecimiento;
+            $this->assertDatabaseHas('permisos', ['rolid' => $admin->id_rol, 'moduloid' => $id, 'r' => 1, 'w' => (int) $operativo, 'u' => (int) $operativo, 'd' => (int) $operativo]);
             $response = $this->get('/'.$module)->assertOk()
                 ->assertSee('data-commercial-theme="original"', false)
                 ->assertSee('href="'.route($module.'.index').'"', false);
             if ($catalogo) {
                 $response->assertSee('Nuevo producto')->assertDontSee('Vista previa · Datos de ejemplo');
+            } elseif ($abastecimiento) {
+                $response->assertSee('Registrar compra')->assertDontSee('Vista previa · Datos de ejemplo');
             } else {
                 $response->assertSee('Vista previa · Datos de ejemplo');
             }

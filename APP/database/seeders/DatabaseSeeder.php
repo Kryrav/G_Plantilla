@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             $parents = [];
             foreach (config('plantilla.modules') as $code => $module) {
                 $soloConsulta = $module['consulta'] ?? false;
-                $permiteMantenimiento = ! $soloConsulta || $code === 'catalogo-productos';
+                $permiteMantenimiento = ! $soloConsulta || in_array($code, ['catalogo-productos', 'abastecimiento'], true);
                 if ($soloConsulta) {
                     DB::table('capacidad')->insertOrIgnore(['codigo' => $module['capacidad'], 'descripcion' => $module['titulo'], 'activo' => true]);
                 } else {

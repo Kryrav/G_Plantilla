@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbastecimientoController;
 use App\Http\Controllers\AparienciaWebController;
 use App\Http\Controllers\CatalogoProductosController;
 use App\Http\Controllers\CredencialEmpleadoController;
@@ -38,9 +39,15 @@ Route::middleware('auth')->group(function () {
         Route::put('/{entidad}/{id}', [CatalogoProductosController::class, 'save'])->whereIn('entidad', $entidades)->whereNumber('id')->name('update');
         Route::patch('/{entidad}/{id}/estado', [CatalogoProductosController::class, 'estado'])->whereIn('entidad', $entidades)->whereNumber('id')->name('estado');
     });
-    foreach (['abastecimiento', 'operacion-comercial'] as $module) {
-        Route::get('/'.$module, [ModuloComercialController::class, 'show'])->defaults('module', $module)->name($module.'.index');
-    }
+    Route::prefix('abastecimiento')->name('abastecimiento.')->group(function () {
+        $tipos = ['compras', 'recepciones'];
+        Route::get('/', [AbastecimientoController::class, 'index'])->name('index');
+        Route::get('/{tipo}/nuevo', [AbastecimientoController::class, 'create'])->whereIn('tipo', $tipos)->name('create');
+        Route::post('/{tipo}', [AbastecimientoController::class, 'store'])->whereIn('tipo', $tipos)->name('store');
+        Route::get('/{tipo}/{id}', [AbastecimientoController::class, 'show'])->whereIn('tipo', $tipos)->whereNumber('id')->name('show');
+        Route::patch('/{tipo}/{id}/anulacion', [AbastecimientoController::class, 'destroy'])->whereIn('tipo', $tipos)->whereNumber('id')->name('anular');
+    });
+    Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('module', 'operacion-comercial')->name('operacion-comercial.index');
     Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
         Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
         Route::post('/cajas', [PuntoDeVentaController::class, 'abrirCaja'])->can('module', ["'operacion-comercial'", "'w'"])->name('cajas.abrir');

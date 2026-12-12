@@ -196,7 +196,7 @@ class CatalogoProductos
 
     public function tieneHistorial(int $producto): bool
     {
-        foreach (['lote_inventario', 'detalle_entrada_inventario', 'detalle_venta', 'detalle_pedido'] as $tabla) {
+        foreach (['lote_inventario', 'detalle_entrada_inventario', 'detalle_venta', 'detalle_pedido', 'detalle_compra'] as $tabla) {
             if (DB::table($tabla)->where('id_producto', $producto)->exists()) {
                 return true;
             }

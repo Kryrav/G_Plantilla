@@ -34,6 +34,9 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     expect(await table.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
 
     await page.goto('/abastecimiento');
+    await expect(page.getByRole('heading', { name: 'Abastecimiento', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Registrar compra' })).toBeVisible();
+    await page.goto('/parametros/estilo-comercial/vista-previa/abastecimiento?tema=original');
     await page.getByRole('button', { name: 'Ver entradas', exact: true }).click();
     await expect(page.locator('#entry-expiration')).toHaveAttribute('required', '');
     await page.getByLabel('Producto recibido').selectOption({ label: 'Bolsa reutilizable' });
