@@ -152,9 +152,12 @@
                 @foreach($controlesProducto as $campo => [$label, $ayuda])
                     <div class="product-control">
                         <input type="hidden" name="{{ $campo }}" value="0">
-                        <label class="check" for="catalogo-{{ $campo }}">
-                            <input id="catalogo-{{ $campo }}" type="checkbox" name="{{ $campo }}" value="1"
-                                   aria-describedby="catalogo-{{ $campo }}-ayuda" @checked((bool) old($campo, $registro->$campo ?? false))>
+                        <label class="product-switch" for="catalogo-{{ $campo }}">
+                            <span class="product-switch-control">
+                                <input id="catalogo-{{ $campo }}" type="checkbox" role="switch" name="{{ $campo }}" value="1"
+                                       aria-describedby="catalogo-{{ $campo }}-ayuda" @checked((bool) old($campo, $registro->$campo ?? false))>
+                                <span class="product-switch-track" aria-hidden="true"></span>
+                            </span>
                             {{ $label }}
                         </label>
                         <small class="product-field-help" id="catalogo-{{ $campo }}-ayuda">{{ $ayuda }}</small>

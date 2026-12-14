@@ -120,6 +120,10 @@ async function elegirCategoria(contenedor, etiqueta) {
     await buscador.focus();
     await buscador.fill(etiqueta.slice(0, 15));
     await contenedor.getByRole('listbox', { name: 'Categoría' }).getByRole('option', { name: etiqueta, exact: true }).click();
+    await expect(buscador).toBeFocused();
+    await expect(buscador).toHaveAttribute('aria-expanded', 'false');
+    await expect(buscador).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    await expect(buscador).toHaveCSS('cursor', 'pointer');
 }
 
 test('crear un producto con foto, filtrarlo, consultar su ficha y quitar la foto', async ({ page }) => {
@@ -207,12 +211,31 @@ test('crear un producto con foto, filtrarlo, consultar su ficha y quitar la foto
     await expect(alta.getByRole('alert')).toContainText('Revisa los campos marcados');
     await expect(alta.getByLabel('Nombre', { exact: true })).toHaveValue('Producto con foto');
     await elegirCategoria(alta, 'Categoría de la foto');
+    const selectorCategoria = alta.getByRole('combobox', { name: 'Categoría', exact: true });
+    await selectorCategoria.press('ArrowDown');
+    await expect(selectorCategoria).toHaveAttribute('aria-expanded', 'true');
+    await expect(selectorCategoria).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+    await selectorCategoria.press('Escape');
+    await selectorCategoria.press('Tab');
+    await expect(alta.getByRole('combobox', { name: 'Proveedor preferente', exact: true })).toBeFocused();
+
     await alta.getByLabel('Precio de compra (Bs)', { exact: true }).fill('5.00');
     await alta.getByLabel('Precio de venta (Bs)', { exact: true }).fill('4.99');
     await alta.getByRole('button', { name: 'Guardar producto', exact: true }).click();
     await expect(alta.getByText('El precio de venta debe ser igual o mayor al costo referencial.', { exact: true })).toBeVisible();
     await expect(alta.getByLabel('Precio de compra (Bs)', { exact: true })).toHaveValue('5.00');
     await alta.getByLabel('Precio de venta (Bs)', { exact: true }).fill('5.00');
+    const lote = alta.getByRole('switch', { name: 'Exigir lote', exact: true });
+    await expect(lote).not.toBeChecked();
+    await lote.focus();
+    await expect(lote).toBeFocused();
+    await lote.press('Space');
+    await expect(lote).toBeChecked();
+    await lote.press('Space');
+    await expect(lote).not.toBeChecked();
+    await alta.getByRole('switch', { name: 'Exigir vencimiento y lote' }).click();
+    await alta.getByRole('switch', { name: 'Marcar para catálogo web' }).click();
+
     const imageData = await page.evaluate(() => {
         const canvas = document.createElement('canvas');
         canvas.width = 180;
@@ -285,6 +308,9 @@ test('crear un producto con foto, filtrarlo, consultar su ficha y quitar la foto
     await page.getByRole('link', { name: 'Cambiar foto', exact: true }).click();
     await expect(page).toHaveURL(/\/editar#foto-producto$/);
     await expect(page.getByRole('img', { name: 'Vista previa de la foto del producto' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Exigir lote', exact: true })).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Exigir vencimiento y lote' })).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Marcar para catálogo web' })).toBeChecked();
     await page.getByLabel('Quitar foto actual').check();
     await expect(page.getByText('Sin foto', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Guardar producto' }).click();

@@ -20,6 +20,7 @@ document.querySelectorAll('select[data-catalogo-buscador]').forEach(select => {
     new TomSelect(select, {
         create: false,
         maxOptions: null,
+        refreshThrottle: 0,
         plugins: select.required ? [] : { clear_button: { title: 'Limpiar selección' } },
         placeholder: select.options[0]?.text,
         render: {

@@ -235,6 +235,11 @@
     box-shadow: none !important;
 }
 
+.mn-module .ts-wrapper.single.has-items:not(.dropdown-active, .disabled, .readonly) :is(.ts-control, .ts-control input) {
+    cursor: pointer;
+    caret-color: transparent;
+}
+
 .mn-module .ts-wrapper.focus .ts-control {
     outline: 2px solid var(--mn-primary, var(--teal));
     outline-offset: 1px;
@@ -371,13 +376,110 @@
 }
 
 .product-control {
+    --product-switch-width: 2.375rem;
+    --product-switch-gap: .6rem;
     padding: .9rem;
     border: 1px solid var(--mn-outline-variant, var(--border));
     border-radius: 8px;
 }
 
 .product-control .product-field-help {
-    margin-inline-start: 25px;
+    margin-inline-start: calc(var(--product-switch-width) + var(--product-switch-gap));
+}
+
+.product-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--product-switch-gap);
+    min-height: 1.5rem;
+    cursor: pointer;
+}
+
+.product-switch-control {
+    position: relative;
+    flex: 0 0 var(--product-switch-width);
+    height: 1.375rem;
+}
+
+.product-switch-control input[type="checkbox"] {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.product-switch-track {
+    position: relative;
+    display: block;
+    height: 100%;
+    border: 1px solid var(--mn-on-surface-variant, #536174);
+    border-radius: 999px;
+    background: var(--mn-surface-container-low, #eef2f6);
+    transition: background-color .16s ease, border-color .16s ease;
+}
+
+.product-switch-track::before {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: .1875rem;
+    width: .875rem;
+    height: .875rem;
+    border-radius: 50%;
+    background: var(--mn-on-surface-variant, #536174);
+    content: "";
+    transform: translateY(-50%);
+    transition: inset-inline-start .16s ease, background-color .16s ease;
+}
+
+.product-switch-control input:checked + .product-switch-track {
+    border-color: var(--mn-primary, var(--teal));
+    background: var(--mn-primary, var(--teal));
+}
+
+.product-switch-control input:checked + .product-switch-track::before {
+    inset-inline-start: calc(100% - 1.0625rem);
+    background: var(--mn-on-primary, #fff);
+}
+
+.product-switch-control input:focus-visible + .product-switch-track {
+    outline: 2px solid var(--mn-primary, var(--teal));
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-switch-track,
+    .product-switch-track::before {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .product-switch-track {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background: Canvas;
+    }
+
+    .product-switch-track::before {
+        background: CanvasText;
+    }
+
+    .product-switch-control input:checked + .product-switch-track {
+        border-color: Highlight;
+        background: Highlight;
+    }
+
+    .product-switch-control input:checked + .product-switch-track::before {
+        background: HighlightText;
+    }
+
+    .product-switch-control input:focus-visible + .product-switch-track {
+        outline-color: Highlight;
+    }
 }
 
 @media (min-width: 1080px) {
