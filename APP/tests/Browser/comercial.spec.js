@@ -431,7 +431,23 @@ test('Categorías administra sus modales y su CSV de forma independiente', async
     const alta = page.getByRole('dialog', { name: 'Nueva categoría', exact: true });
     await expect(alta).toBeVisible();
     expect(await alta.evaluate(dialogo => dialogo.matches(':modal'))).toBe(true);
-    await alta.getByLabel('Nombre', { exact: true }).fill('Categoría modal');
+    const nombre = alta.getByLabel('Nombre', { exact: true });
+    await expect(nombre).toBeFocused();
+    const margen = await nombre.evaluate(input => input.getBoundingClientRect().left - input.closest('dialog').getBoundingClientRect().left);
+    expect(margen).toBeGreaterThan(12);
+
+    await page.setViewportSize({ width: 390, height: 780 });
+    const modalMovil = await alta.boundingBox();
+    expect(modalMovil.x).toBeGreaterThan(0);
+    expect(modalMovil.x + modalMovil.width).toBeLessThan(390);
+    const [cancelar, guardar] = await alta.locator('.category-form-actions .button').evaluateAll(
+        botones => botones.map(boton => boton.getBoundingClientRect().toJSON()),
+    );
+    expect(cancelar.width).toBeCloseTo(guardar.width, 0);
+    expect(cancelar.y).toBeCloseTo(guardar.y, 0);
+    await page.setViewportSize({ width: 1440, height: 1050 });
+
+    await nombre.fill('Categoría modal');
     await alta.getByRole('button', { name: 'Guardar cambios' }).click();
     const fila = page.getByRole('row').filter({ hasText: 'Categoría modal' });
     await fila.getByRole('link', { name: 'Editar', exact: true }).click();
@@ -440,6 +456,14 @@ test('Categorías administra sus modales y su CSV de forma independiente', async
     await expect(edicion.getByLabel('Nombre', { exact: true })).toHaveValue('Categoría modal');
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/catalogo-categorias$/);
+
+    await page.getByRole('link', { name: 'Nueva categoría', exact: true }).click();
+    await nombre.fill('Categoría modal');
+    await alta.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(alta.getByRole('alert')).toContainText('Revisa los campos marcados');
+    await expect(nombre).toHaveAttribute('aria-invalid', 'true');
+    await expect(alta.getByText('Ya existe una categoría con ese nombre.')).toBeVisible();
+    await alta.getByRole('link', { name: 'Cancelar' }).click();
 
     await page.getByRole('link', { name: 'Importar', exact: true }).click();
     await page.getByLabel('Archivo CSV').setInputFiles({

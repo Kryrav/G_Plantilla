@@ -158,7 +158,10 @@
     <dialog id="categoria-modal" class="product-dialog category-dialog" aria-labelledby="categoria-modal-titulo"
             data-category-return="{{ $urlListadoCategoria }}" open>
         <header class="product-dialog-heading">
-            <h2 id="categoria-modal-titulo">{{ $categoriaModal['registro'] ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+            <div class="category-dialog-title">
+                <span class="category-dialog-icon"><i data-lucide="tags" aria-hidden="true"></i></span>
+                <h2 id="categoria-modal-titulo">{{ $categoriaModal['registro'] ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+            </div>
             <a class="product-dialog-close" href="{{ $urlListadoCategoria }}" data-product-dialog-close aria-label="Cerrar formulario de categoría">
                 <i data-lucide="x" aria-hidden="true"></i>
             </a>
