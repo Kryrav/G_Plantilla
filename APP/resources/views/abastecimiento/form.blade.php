@@ -2,6 +2,9 @@
 
 @php
     $esRecepcion = $tipo === 'recepciones';
+    $rutaVolver = $compra
+        ? ($puedeVerCostos ? route('abastecimiento.show', ['compras', $compra->id_compra]) : route('almacen.pendientes'))
+        : route($moduloNavegacion.'.index');
     $titulo = $compra ? 'Recepción de '.$compra->folio : ($esRecepcion ? 'Recepción directa' : 'Registrar compra');
     $puedeRegistrar = $presentaciones->isNotEmpty() && ($compra || $proveedores->isNotEmpty());
     $renglones = old('lineas', [[]]);
@@ -15,7 +18,7 @@
 <div class="mn-module" data-module="abastecimiento-operativo" data-commercial-theme="{{ $commercialTheme }}">
     <div class="page-heading">
         <div>
-            <a class="ab-back" href="{{ $compra ? route('abastecimiento.show', ['compras', $compra->id_compra]) : route('abastecimiento.index', ['seccion' => $tipo]) }}">← {{ $compra ? $compra->folio : 'Abastecimiento' }}</a>
+            <a class="ab-back" href="{{ $rutaVolver }}">← {{ $esRecepcion ? 'Almacén' : 'Compras' }}</a>
             <h1>{{ $titulo }}</h1>
             <p>{{ $sucursal->nombre }} · {{ $esRecepcion ? 'Los lotes se incorporan al inventario al confirmar.' : 'La recepción de mercadería se registra después de guardar la compra.' }}</p>
         </div>
@@ -27,8 +30,8 @@
         <section class="card form-card">
             <h2>Datos requeridos</h2>
             <p>{{ $compra ? 'Activa las presentaciones pendientes en el catálogo para recibir esta compra.' : 'Registra un proveedor y al menos una presentación de producto activa en el catálogo para continuar.' }}</p>
-            @can('module', ['catalogo-productos'])
-                <a class="button secondary" href="{{ route('catalogo-productos.index', ['seccion' => 'proveedores']) }}">Ir al catálogo</a>
+            @can('module', ['proveedores'])
+                <a class="button secondary" href="{{ route('proveedores.index') }}">Consultar proveedores</a>
             @endcan
         </section>
     @else
@@ -82,7 +85,7 @@
             </section>
 
             <div class="actions ab-submit">
-                <a class="button secondary" href="{{ $compra ? route('abastecimiento.show', ['compras', $compra->id_compra]) : route('abastecimiento.index', ['seccion' => $tipo]) }}">Cancelar</a>
+                <a class="button secondary" href="{{ $rutaVolver }}">Cancelar</a>
                 <button class="button" type="submit">{{ $esRecepcion ? 'Aplicar recepción' : 'Guardar compra' }}</button>
             </div>
         </form>

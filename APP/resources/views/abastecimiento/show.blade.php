@@ -8,7 +8,7 @@
 <div class="mn-module" data-module="abastecimiento-operativo" data-commercial-theme="{{ $commercialTheme }}">
     <div class="page-heading">
         <div>
-            <a class="ab-back" href="{{ route('abastecimiento.index', ['seccion' => $tipo]) }}">← {{ $esCompra ? 'Compras' : 'Recepciones' }}</a>
+            <a class="ab-back" href="{{ route($moduloNavegacion.'.index') }}">← {{ $esCompra ? 'Compras' : 'Recepciones' }}</a>
             <h1>{{ $folio }}</h1>
             <p>{{ $esCompra ? 'Compra a proveedor' : 'Recepción de inventario' }} · {{ $sucursal->nombre }}</p>
         </div>
@@ -28,7 +28,7 @@
             <div><dt>Proveedor</dt><dd>{{ $documento->proveedor }}</dd></div>
             <div><dt>Referencia del proveedor</dt><dd>{{ $documento->numero_documento ?: '—' }}</dd></div>
             <div><dt>Fecha</dt><dd>{{ $esCompra ? $documento->fecha_compra : $documento->fecha_entrada }}</dd></div>
-            <div><dt>Total (Bs)</dt><dd>{{ number_format($documento->total_compra, 2, ',', '.') }}</dd></div>
+            @if($puedeVerCostos)<div><dt>Total (Bs)</dt><dd>{{ number_format($documento->total_compra, 2, ',', '.') }}</dd></div>@endif
             @if($documento->responsable)<div><dt>Registrado por</dt><dd>{{ $documento->responsable }}</dd></div>@endif
             @if(!$esCompra)
                 <div><dt>Origen</dt><dd>
@@ -52,7 +52,7 @@
                     <th>Producto y presentación</th><th>Cantidad</th>
                     @if($esCompra)<th>Recibida</th><th>Pendiente</th>
                     @else<th>Unidades base</th><th>Lote</th><th>Vencimiento</th>@endif
-                    <th>Costo por presentación (Bs)</th><th>Subtotal (Bs)</th>
+                    @if($puedeVerCostos)<th>Costo por presentación (Bs)</th><th>Subtotal (Bs)</th>@endif
                 </tr></thead>
                 <tbody>
                     @forelse($lineas as $linea)
@@ -67,18 +67,20 @@
                                 <td>{{ $linea->lote ?? '—' }}</td>
                                 <td>{{ $linea->fecha_vencimiento ?? '—' }}</td>
                             @endif
-                            <td>{{ number_format($linea->costo_por_paquete, 2, ',', '.') }}</td>
-                            <td>{{ number_format($linea->subtotal, 2, ',', '.') }}</td>
+                            @if($puedeVerCostos)
+                                <td>{{ number_format($linea->costo_por_paquete, 2, ',', '.') }}</td>
+                                <td>{{ number_format($linea->subtotal, 2, ',', '.') }}</td>
+                            @endif
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $esCompra ? 6 : 7 }}">El documento no tiene renglones.</td></tr>
+                        <tr><td colspan="{{ ($esCompra ? 4 : 5) + ($puedeVerCostos ? 2 : 0) }}">El documento no tiene renglones.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </section>
 
-    @if($esCompra)
+    @if($recepciones)
         <section class="card form-card ab-docs">
             <h2>Historial de recepciones</h2>
             <div class="table-scroll">

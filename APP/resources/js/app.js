@@ -9,5 +9,8 @@ import './modules/abastecimiento/index.js';
 import './modules/abastecimiento/form.js';
 import './modules/catalogo-productos/index.js';
 import './modules/catalogo-productos/form.js';
+import './modules/catalogo-productos/controles.js';
+import './modules/catalogo-productos/dialogos.js';
+import './modules/catalogo-categorias/dialogo.js';
 import './modules/operacion-comercial/index.js';
 import './modules/commercial-theme.js';

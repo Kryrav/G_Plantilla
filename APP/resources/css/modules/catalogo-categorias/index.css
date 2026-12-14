@@ -1,0 +1,26 @@
+.product-dialog.category-dialog {
+    width: min(calc(100% - 1.5rem), 32rem);
+}
+
+.category-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+    margin-bottom: 0;
+}
+
+.category-form small,
+.category-form .danger {
+    display: block;
+    margin-top: .25rem;
+    font-size: .78rem;
+}
+
+.category-description {
+    overflow-wrap: anywhere;
+}
+
+.category-table .actions small {
+    display: block;
+    margin-top: .35rem;
+    text-align: right;
+}

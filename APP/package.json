@@ -17,6 +17,8 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
-        "sweetalert2": "11.26.26"
+        "lucide": "1.91.0",
+        "sweetalert2": "11.26.26",
+        "tom-select": "2.7.0"
     }
 }

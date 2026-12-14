@@ -14,7 +14,8 @@
                             <option value="{{ $detalle->id_detalle_compra }}" @selected($valor($claveRenglon) === (string) $detalle->id_detalle_compra)
                                     data-factor="{{ $detalle->unidades_por_paquete }}" data-unidad="{{ $detalle->unidad_base }}"
                                     data-lote="{{ (int) $presentacion->requiere_lote }}" data-vencimiento="{{ (int) $presentacion->requiere_vencimiento }}"
-                                    data-costo="{{ $detalle->costo_por_paquete }}" data-pendiente="{{ $detalle->pendiente }}">
+                                    @if($puedeVerCostos) data-costo="{{ $detalle->costo_por_paquete }}" @endif
+                                    data-pendiente="{{ $detalle->pendiente }}">
                                 {{ $detalle->producto_nombre }} · {{ $detalle->presentacion_nombre }} · {{ $detalle->pendiente }} pendientes
                             </option>
                         @endif

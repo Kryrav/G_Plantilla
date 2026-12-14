@@ -24,7 +24,7 @@
             </div>
             <span class="session-role"><span class="session-role-dot" aria-hidden="true"></span><span>Rol activo <strong>{{ $sessionRole->nombrerol }}</strong></span></span>
             <div class="topbar-right">
-                <livewire:selector-sucursal />
+                <livewire:selector-sucursal :en-productos="request()->routeIs('catalogo-productos.index') && request()->query('seccion', 'productos') === 'productos'" />
                 <a href="{{ route('perfil.edit') }}" class="avatar" title="Mi perfil" aria-label="Abrir mi perfil">{{ mb_substr(auth()->user()->name, 0, 1) }}</a>
                 <form action="{{ route('logout') }}" method="POST">@csrf<button class="text-button" type="submit">Salir</button></form>
             </div>

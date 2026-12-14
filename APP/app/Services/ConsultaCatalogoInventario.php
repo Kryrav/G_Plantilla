@@ -17,6 +17,9 @@ class ConsultaCatalogoInventario
             'lotes' => $this->lotes($sucursal),
             'kardex' => $this->kardex($sucursal, $filtros),
         };
+        if (isset($filtros['producto'])) {
+            $query->where('p.id_producto', $filtros['producto']);
+        }
         if (filled($filtros['q'] ?? null)) {
             $termino = '%'.$filtros['q'].'%';
             $query->where(fn ($buscar) => $buscar->where('p.nombre', 'like', $termino)
@@ -26,9 +29,36 @@ class ConsultaCatalogoInventario
         return $query->paginate(20)->withQueryString();
     }
 
-    private function stock(Sucursal $sucursal): Builder
+    public function resumenProducto(Sucursal $sucursal, int $producto): array
     {
-        $lotes = $this->lotesBase($sucursal);
+        $saldo = $this->stock($sucursal, $producto)->where('p.id_producto', $producto)->first();
+        $fecha = now($sucursal->zona_horaria);
+        $vencimientos = DB::table('lote_inventario')->where('id_sucursal', $sucursal->id)
+            ->where('id_producto', $producto)->where('cantidad_disponible', '>', 0)
+            ->selectRaw('MIN(CASE WHEN fecha_vencimiento >= ? THEN fecha_vencimiento END) as proximo', [$fecha->toDateString()])
+            ->selectRaw('COUNT(CASE WHEN fecha_vencimiento < ? THEN 1 END) as vencidos', [$fecha->toDateString()])
+            ->first();
+
+        return [
+            'fisico' => $saldo->fisico ?? 0, 'reservado' => $saldo->reservado ?? 0, 'vendible' => $saldo->vendible ?? 0,
+            'minimo' => $saldo->stock_minimo ?? 0,
+            'proximo' => $vencimientos->proximo,
+            'vence_pronto' => $vencimientos->proximo !== null && $vencimientos->proximo <= $fecha->addDays(30)->toDateString(),
+            'vencidos' => (int) $vencimientos->vencidos,
+        ];
+    }
+
+    public function stockCatalogo(Sucursal $sucursal): Builder
+    {
+        return $this->stock($sucursal)->reorder()
+            ->selectRaw('CASE WHEN p.activo = 1 AND p.eliminado_en IS NULL AND (COALESCE(saldo.vendible, 0) <= 0
+                OR COALESCE(saldo.vendible, 0) < s.stock_minimo) THEN 1 ELSE 0 END as bajo_stock');
+    }
+
+    private function stock(Sucursal $sucursal, ?int $producto = null): Builder
+    {
+        $lotes = $this->lotesBase($sucursal)
+            ->when($producto !== null, fn (Builder $consulta) => $consulta->where('l.id_producto', $producto));
         $saldo = DB::query()->fromSub($lotes, 'lot')->select('id_producto')
             ->selectRaw('ROUND(SUM(vendible), 3) as vendible')
             ->selectRaw('ROUND(SUM(reservado), 3) as reservado')

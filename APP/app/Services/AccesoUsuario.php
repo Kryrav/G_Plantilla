@@ -29,6 +29,9 @@ class AccesoUsuario
         if (! $scope) {
             return false;
         }
+        if ($module === 'inventario' && $scope === 'propio') {
+            return false;
+        }
         if (in_array($module, ['institucion', 'contactos', 'empleados', 'usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'sitio-web'], true) && $scope !== 'global') {
             return false;
         }

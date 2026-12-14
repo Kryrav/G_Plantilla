@@ -9,6 +9,8 @@
 @import './modules/abastecimiento/index.css';
 @import './modules/abastecimiento/operativo.css';
 @import './modules/catalogo-productos/index.css';
+@import './modules/catalogo-productos/productos.css';
+@import "./modules/catalogo-categorias/index.css";
 @import './modules/operacion-comercial/index.css';
 @import './modules/commercial-theme.css';
 
