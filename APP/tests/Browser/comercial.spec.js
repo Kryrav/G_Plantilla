@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 async function login(page) {
@@ -18,10 +19,17 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     await expect(sidebarToggle).toBeFocused();
     await sidebarToggle.click();
     const navigation = page.getByRole('navigation', { name: 'Menú principal' });
-    await navigation.getByText('Inventario', { exact: true }).click();
-    await navigation.getByRole('link', { name: 'Catálogo de productos' }).click();
-    await expect(page.getByRole('heading', { name: 'Catálogo de productos' })).toBeVisible();
+    await navigation.getByText('Catálogo maestro', { exact: true }).click();
+    await navigation.getByRole('link', { name: 'Productos', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Productos', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Nuevo producto' })).toBeVisible();
+    for (const area of ['Categorías', 'Presentaciones', 'Unidades de medida']) {
+        await sidebarToggle.click();
+        const link = navigation.getByRole('link', { name: area, exact: true });
+        await expect(link).toBeVisible();
+        await link.click();
+        await expect(page.getByRole('heading', { name: area, exact: true })).toBeVisible();
+    }
     await page.goto('/parametros/estilo-comercial/vista-previa/catalogo-productos?tema=original');
     await expect(page.getByText('Vista previa · Datos de ejemplo')).toBeVisible();
     const tabs = page.getByRole('tablist', { name: 'Secciones del catálogo' });
@@ -34,8 +42,15 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     expect(await table.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
 
     await page.goto('/abastecimiento');
-    await expect(page.getByRole('heading', { name: 'Abastecimiento', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Compras', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Registrar compra' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Secciones de compras' }).getByRole('link', { name: 'Proveedores' })).toBeVisible();
+    await page.goto('/almacen');
+    await expect(page.getByRole('heading', { name: 'Almacén', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Recibir compra' })).toBeVisible();
+    await page.goto('/inventario');
+    await expect(page.getByRole('heading', { name: 'Control de inventario' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Secciones de Control de inventario' }).getByRole('link', { name: 'Kardex' })).toBeVisible();
     await page.goto('/parametros/estilo-comercial/vista-previa/abastecimiento?tema=original');
     await page.getByRole('button', { name: 'Ver entradas', exact: true }).click();
     await expect(page.locator('#entry-expiration')).toHaveAttribute('required', '');
@@ -83,7 +98,7 @@ test('comparar los estilos, guardar por institución y regresar al diseño origi
     await page.getByLabel('Ancho').selectOption('mobile');
     await expect(page.locator('[data-commercial-preview-frame]')).toHaveAttribute('data-width', 'mobile');
     await expect(page.locator('[data-commercial-compare-frame]')).toHaveAttribute('data-width', 'mobile');
-    await page.getByRole('combobox', { name: 'Módulo', exact: true }).selectOption({ label: 'Abastecimiento' });
+    await page.getByRole('combobox', { name: 'Módulo', exact: true }).selectOption({ label: 'Órdenes de compra' });
     await expect(preview.getByRole('heading', { name: 'Compras y entradas de inventario' })).toBeVisible();
     await expect(nara.getByRole('heading', { name: 'Compras y entradas de inventario' })).toBeVisible();
     await comparison.uncheck();
@@ -98,4 +113,309 @@ test('comparar los estilos, guardar por institución y regresar al diseño origi
     await page.getByRole('button', { name: 'Guardar estilo' }).click();
     await page.goto('/catalogo-productos');
     await expect(page.locator('[data-commercial-theme]')).toHaveAttribute('data-commercial-theme', 'original');
+});
+
+async function elegirCategoria(contenedor, etiqueta) {
+    const buscador = contenedor.getByRole('combobox', { name: 'Categoría', exact: true });
+    await buscador.focus();
+    await buscador.fill(etiqueta.slice(0, 15));
+    await contenedor.getByRole('listbox', { name: 'Categoría' }).getByRole('option', { name: etiqueta, exact: true }).click();
+}
+
+test('crear un producto con foto, filtrarlo, consultar su ficha y quitar la foto', async ({ page }) => {
+    await login(page);
+    await page.goto('/catalogo-categorias/nuevo');
+    await page.getByLabel('Nombre', { exact: true }).fill('Categoría de la foto');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('heading', { name: 'Categorías', exact: true })).toBeVisible();
+
+    await page.goto('/catalogo-productos');
+    const header = page.locator('.product-module-header');
+    const resumen = page.getByRole('region', { name: 'Resumen del catálogo' });
+    const example = header.getByRole('button', { name: 'Ver ejemplo' });
+    const nuevo = header.getByRole('link', { name: 'Nuevo producto' });
+    await expect(header.getByText('Productos y presentaciones de Casa matriz.')).toBeVisible();
+    const tarjetas = resumen.getByRole('link');
+    await expect(tarjetas).toHaveCount(5);
+    const primera = await tarjetas.first().boundingBox();
+    const ultima = await tarjetas.last().boundingBox();
+    const accion = await nuevo.boundingBox();
+    expect(primera.y).toBeGreaterThan(accion.y + accion.height);
+    expect(ultima.y).toBeCloseTo(primera.y, 0);
+
+    const filtros = page.getByRole('form', { name: 'Filtros de productos' });
+    await expect(filtros.getByRole('combobox', { name: 'Sucursal' })).toHaveCount(0);
+    const selectorSuperior = page.getByRole('combobox', { name: 'Sucursal activa', exact: true });
+    await expect(selectorSuperior.locator('option:checked')).toHaveText('Casa matriz');
+    await expect(page.getByRole('navigation', { name: 'Filtros rápidos de productos' })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const primeraMovil = await tarjetas.nth(0).boundingBox();
+    const terceraMovil = await tarjetas.nth(2).boundingBox();
+    expect(terceraMovil.x).toBeCloseTo(primeraMovil.x, 0);
+    expect(terceraMovil.y).toBeGreaterThan(primeraMovil.y);
+    await page.setViewportSize({ width: 1440, height: 1050 });
+
+    await example.click();
+    const guia = page.getByRole('dialog', { name: 'Ejemplo de registro' });
+    await expect(guia).toBeVisible();
+    const lata = guia.getByRole('img', { name: 'Lata roja de Coca-Cola' });
+    await expect.poll(() => lata.evaluate(imagen => imagen.naturalWidth)).toBeGreaterThan(0);
+    await expect(guia.getByText('5.00', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(guia).toBeHidden();
+    await expect(example).toBeFocused();
+
+    await nuevo.click();
+    const alta = page.getByRole('dialog', { name: 'Registrar producto' });
+    await expect(alta).toBeVisible();
+    await expect(page).toHaveURL(/\/catalogo-productos\/productos\/nuevo$/);
+    expect(await alta.evaluate(dialogo => dialogo.matches(':modal'))).toBe(true);
+    await alta.getByRole('link', { name: 'Cancelar', exact: true }).click();
+    await expect(alta).toBeHidden();
+    await expect(page).toHaveURL(/\/catalogo-productos$/);
+    await nuevo.click();
+    await expect(alta).toBeVisible();
+    const form = alta.locator('.product-create-form');
+    await expect(form.locator('label').first().locator('svg')).toBeVisible();
+    const desktop = await form.evaluate(element => {
+        const name = element.querySelector('#catalogo-nombre').getBoundingClientRect();
+        const photo = element.querySelector('[data-product-photo]').getBoundingClientRect();
+        return { nameRight: name.right, photoLeft: photo.left };
+    });
+    expect(desktop.photoLeft).toBeGreaterThan(desktop.nameRight);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobile = await form.evaluate(element => {
+        const fields = element.querySelector('.form-grid').getBoundingClientRect();
+        const photo = element.querySelector('[data-product-photo]').getBoundingClientRect();
+        return { fieldsBottom: fields.bottom, photoTop: photo.top, width: element.clientWidth, scroll: element.scrollWidth };
+    });
+    expect(mobile.photoTop).toBeGreaterThan(mobile.fieldsBottom);
+    expect(mobile.scroll).toBeLessThanOrEqual(mobile.width);
+    await expect(page.getByRole('combobox', { name: 'Unidad base', exact: true }))
+        .toHaveAccessibleDescription(/Así se cuenta el stock/);
+    await page.getByText('Ejemplo de costo por unidad', { exact: true }).click();
+    await expect(page.getByText('Bs 120,00 por caja', { exact: true })).toBeVisible();
+    await page.getByLabel('Nombre', { exact: true }).fill('Producto con foto');
+    await alta.getByRole('button', { name: 'Ver ejemplo' }).click();
+    await expect(guia).toBeVisible();
+    await guia.getByRole('button', { name: 'Cerrar guía' }).click();
+    await expect(guia).toBeHidden();
+    await expect(alta).toBeVisible();
+    await expect(alta.getByLabel('Nombre', { exact: true })).toHaveValue('Producto con foto');
+    await form.evaluate(elemento => { elemento.noValidate = true; });
+    await alta.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+    await expect(alta.getByRole('alert')).toContainText('Revisa los campos marcados');
+    await expect(alta.getByLabel('Nombre', { exact: true })).toHaveValue('Producto con foto');
+    await elegirCategoria(alta, 'Categoría de la foto');
+    const imageData = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 120;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#176d60';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/png').split(',')[1];
+    });
+    const fileChooser = page.waitForEvent('filechooser');
+    await form.getByText('Cargar foto', { exact: true }).click();
+    await (await fileChooser).setFiles({
+        name: 'producto.png', mimeType: 'image/png', buffer: Buffer.from(imageData, 'base64'),
+    });
+    await expect(page.getByRole('img', { name: 'Vista previa de la foto del producto' })).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar producto' }).click();
+    const product = page.getByRole('row').filter({ hasText: 'Producto con foto' });
+    await expect(product.locator('img')).toBeVisible();
+
+    const matriz = await selectorSuperior.inputValue();
+    const otraSucursal = await selectorSuperior.locator('option:not(:checked):not([disabled])').first().getAttribute('value');
+    await selectorSuperior.selectOption(otraSucursal);
+    await expect(header.getByText('Productos y presentaciones de Casa matriz.')).toBeHidden();
+    await expect(page).toHaveURL(/\/catalogo-productos$/);
+    await expect(product).toHaveCount(0);
+    await selectorSuperior.selectOption(matriz);
+    await expect(header.getByText('Productos y presentaciones de Casa matriz.')).toBeVisible();
+    await expect(product).toBeVisible();
+
+    await expect(page.getByRole('region', { name: 'Resumen del catálogo' })).toBeVisible();
+    await page.getByLabel('Buscar', { exact: true }).fill('Producto con foto');
+    await page.getByRole('combobox', { name: 'Estado', exact: true }).selectOption('activo');
+    await elegirCategoria(page.getByRole('form', { name: 'Filtros de productos' }), 'Categoría de la foto');
+    await page.getByRole('combobox', { name: 'Foto', exact: true }).selectOption('con');
+    await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+    await expect(product).toBeVisible();
+    await expect(page.getByText('Mostrando 1–1 de 1 producto', { exact: true })).toBeVisible();
+    for (const nombre of ['Ver ficha', 'Presentaciones', 'Editar', 'Historial de precios']) {
+        await expect(product.getByRole('link', { name: nombre, exact: true })).toBeVisible();
+    }
+    await expect(product.getByRole('button', { name: 'Desactivar', exact: true })).toBeVisible();
+    await product.getByRole('link', { name: 'Ver ficha', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Producto con foto' })).toBeVisible();
+    const photo = page.getByRole('img', { name: 'Foto de Producto con foto' });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    const identificacion = page.getByRole('complementary', { name: 'Foto e identificación' });
+    const datos = page.getByRole('region', { name: 'Datos del producto' });
+    await expect(datos.getByText('Precio de venta', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inventario en Casa matriz' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Presentaciones (0)' })).toBeVisible();
+    const identificacionMovil = await identificacion.boundingBox();
+    expect((await datos.boundingBox()).y).toBeGreaterThan(identificacionMovil.y + identificacionMovil.height);
+
+    await page.setViewportSize({ width: 1440, height: 1050 });
+    const identificacionEscritorio = await identificacion.boundingBox();
+    const datosEscritorio = await datos.boundingBox();
+    expect(datosEscritorio.x).toBeGreaterThan(identificacionEscritorio.x + identificacionEscritorio.width);
+    expect(datosEscritorio.y).toBeCloseTo(identificacionEscritorio.y, 0);
+    await page.getByRole('link', { name: 'Historial de precios', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Historial de precios' })).toBeVisible();
+    await expect(page.getByRole('table').getByText('Alta', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Volver a la ficha' }).click();
+
+    await page.getByRole('link', { name: 'Volver a Productos' }).click();
+    await expect(page.getByRole('combobox', { name: 'Foto', exact: true })).toHaveValue('con');
+    await expect(page.getByRole('combobox', { name: 'Estado', exact: true })).toHaveValue('activo');
+    await expect(page.getByLabel('Buscar', { exact: true })).toHaveValue('Producto con foto');
+    await product.getByRole('link', { name: 'Producto con foto', exact: true }).click();
+    await page.getByRole('link', { name: 'Cambiar foto', exact: true }).click();
+    await expect(page).toHaveURL(/\/editar#foto-producto$/);
+    await expect(page.getByRole('img', { name: 'Vista previa de la foto del producto' })).toBeVisible();
+    await page.getByLabel('Quitar foto actual').check();
+    await expect(page.getByText('Sin foto', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar producto' }).click();
+    await expect(product).toBeVisible();
+    await expect(product.locator('img')).toHaveCount(0);
+    await page.getByRole('link', { name: /Sin foto registrada/ }).click();
+    await expect(page.getByRole('combobox', { name: 'Foto', exact: true })).toHaveValue('sin');
+    await expect(product).toBeVisible();
+    await product.getByRole('button', { name: 'Desactivar', exact: true }).click();
+    await page.getByRole('dialog', { name: '¿Desactivar este registro?' })
+        .getByRole('button', { name: 'Desactivar', exact: true }).click();
+    await expect(product.getByRole('button', { name: 'Activar', exact: true })).toBeVisible();
+});
+
+test('escanear la unidad y el pack agrega renglones distintos al carrito de caja', async ({ page }) => {
+    await login(page);
+    await page.goto('/catalogo-categorias/nuevo');
+    await page.getByLabel('Nombre', { exact: true }).fill('Bebidas para caja');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('heading', { name: 'Categorías', exact: true })).toBeVisible();
+
+    await page.goto('/catalogo-productos/productos/nuevo');
+    const alta = page.getByRole('dialog', { name: 'Registrar producto' });
+    await expect(alta).toBeVisible();
+    await alta.getByLabel('Nombre', { exact: true }).fill('Refresco 355 ml');
+    await alta.getByLabel('Código de barras de la unidad base').fill('000355');
+    await elegirCategoria(alta, 'Bebidas para caja');
+    await page.getByLabel('Precio de venta (Bs)').fill('5.50');
+    await page.getByRole('button', { name: 'Guardar producto' }).click();
+
+    const product = page.getByRole('row').filter({ hasText: 'Refresco 355 ml' });
+    await product.getByRole('link', { name: 'Presentaciones' }).click();
+    await page.getByRole('link', { name: 'Nueva presentación' }).click();
+    await page.getByLabel('Nombre de la presentación').fill('Pack de 6');
+    await page.getByLabel('Unidades base por presentación').fill('6');
+    await page.getByLabel('Código de barras de la presentación').fill('000355-P6');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('cell', { name: '000355-P6', exact: true })).toBeVisible();
+
+    await page.goto('/operacion-comercial#pos');
+    await page.getByRole('button', { name: 'Vaciar', exact: true }).click();
+    const code = page.getByRole('textbox', { name: 'Código de barras' });
+    const cart = page.locator('#posCartBody');
+    for (const value of ['000355', '000355-P6', '000355-P6']) {
+        await code.fill(value);
+        await code.press('Enter');
+        await expect(page.locator('#posScanStatus')).toContainText('Agregado: Refresco 355 ml');
+    }
+    await expect(cart.getByRole('row')).toHaveCount(2);
+    await expect(cart.getByRole('row').filter({ hasText: 'Pack de 6 · 6 unidad' }).getByRole('spinbutton')).toHaveValue('2');
+    await expect(page.locator('#posTotal')).toHaveText('Bs 71.50');
+    await code.fill('355');
+    await code.press('Enter');
+    await expect(page.locator('#posScanStatus')).toHaveText('Código sin presentación activa.');
+    await expect(cart.getByRole('row')).toHaveCount(2);
+});
+
+test('revisar, importar y exportar productos con las columnas elegidas', async ({ page }) => {
+    await login(page);
+    await page.goto('/catalogo-categorias/nuevo');
+    await page.getByLabel('Nombre', { exact: true }).fill('Categoría para CSV');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('heading', { name: 'Categorías', exact: true })).toBeVisible();
+
+    await page.goto('/catalogo-productos');
+    await page.getByRole('link', { name: 'Importar', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Importar productos' })).toBeVisible();
+    await page.getByText('Plantillas y valores del catálogo', { exact: true }).click();
+    const categoria = await page.getByRole('listitem').filter({ hasText: 'Categoría para CSV' }).locator('code').textContent();
+    const enviarCsv = async (text) => {
+        await page.getByLabel('Archivo CSV').setInputFiles({ name: 'productos.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+        await page.getByRole('button', { name: 'Revisar archivo' }).click();
+    };
+    await enviarCsv('codigo_barras;nombre;id_categoria;unidad_base;precio_venta;precio_compra\n'
+        + `00880;Café de importación;${categoria};unidad;9,50;6,00\n`);
+    await expect(page.getByRole('region', { name: 'Muestra del archivo' })).toContainText('Café de importación');
+    await page.getByRole('button', { name: 'Confirmar importación' }).click();
+    const fila = page.getByRole('row').filter({ hasText: 'Café de importación' });
+    await expect(fila.getByText('00880')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Importar', exact: true }).click();
+    await page.getByLabel('Modo de importación').selectOption('actualizar');
+    await page.getByLabel('Separador').selectOption('coma');
+    await enviarCsv('codigo_barras,precio_venta\n00880,10.50\n');
+    await expect(page.getByRole('region', { name: 'Muestra del archivo' })).toContainText('10.50');
+    await page.getByRole('button', { name: 'Confirmar importación' }).click();
+    await expect(fila.getByText('Bs 10.50')).toBeVisible();
+
+    await page.getByLabel('Buscar', { exact: true }).fill('00880');
+    await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+    await page.getByRole('link', { name: 'Exportar', exact: true }).click();
+    await expect(page.getByLabel('Productos a exportar')).toHaveValue('filtrados');
+    for (const checkbox of await page.locator('input[name="columnas[]"]').all()) {
+        const campo = await checkbox.getAttribute('value');
+        await checkbox.setChecked(['codigo_barras', 'precio_venta'].includes(campo));
+    }
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Descargar CSV' }).click();
+    const csv = await readFile(await (await descarga).path(), 'utf8');
+    expect(csv.replace(/^\uFEFF/, '').trim().split(/\r?\n/)).toEqual(['codigo_barras;precio_venta', '00880;10.5']);
+});
+
+test('Categorías administra sus modales y su CSV de forma independiente', async ({ page }) => {
+    await login(page);
+    await page.goto('/catalogo-categorias');
+    await expect(page.getByRole('region', { name: 'Resumen de categorías' })).toBeVisible();
+    await page.getByRole('link', { name: 'Nueva categoría', exact: true }).click();
+    const alta = page.getByRole('dialog', { name: 'Nueva categoría', exact: true });
+    await expect(alta).toBeVisible();
+    expect(await alta.evaluate(dialogo => dialogo.matches(':modal'))).toBe(true);
+    await alta.getByLabel('Nombre', { exact: true }).fill('Categoría modal');
+    await alta.getByRole('button', { name: 'Guardar cambios' }).click();
+    const fila = page.getByRole('row').filter({ hasText: 'Categoría modal' });
+    await fila.getByRole('link', { name: 'Editar', exact: true }).click();
+    const edicion = page.getByRole('dialog', { name: 'Editar categoría' });
+    await expect(edicion).toBeVisible();
+    await expect(edicion.getByLabel('Nombre', { exact: true })).toHaveValue('Categoría modal');
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/catalogo-categorias$/);
+
+    await page.getByRole('link', { name: 'Importar', exact: true }).click();
+    await page.getByLabel('Archivo CSV').setInputFiles({
+        name: 'categorias.csv', mimeType: 'text/csv', buffer: Buffer.from('nombre;descripcion\nCategoría del archivo;Catálogo institucional\n'),
+    });
+    await page.getByRole('button', { name: 'Revisar archivo' }).click();
+    await expect(page.getByRole('region', { name: 'Muestra del archivo' })).toContainText('Categoría del archivo');
+    await page.getByRole('button', { name: 'Confirmar importación' }).click();
+    await expect(page.getByRole('row').filter({ hasText: 'Categoría del archivo' })).toBeVisible();
+    await page.getByRole('form', { name: 'Filtros de categorías' }).getByLabel('Buscar').fill('Categoría del archivo');
+    await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+    await page.getByRole('link', { name: 'Exportar', exact: true }).click();
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Descargar CSV' }).click();
+    const archivo = await descarga;
+    expect(archivo.suggestedFilename()).toContain('categorias-');
+    const contenido = await readFile(await archivo.path(), 'utf8');
+    expect(contenido).toContain('id_categoria;nombre;descripcion;activo');
+    expect(contenido).toContain('Categoría del archivo');
+    expect(contenido).not.toContain('Categoría modal');
 });

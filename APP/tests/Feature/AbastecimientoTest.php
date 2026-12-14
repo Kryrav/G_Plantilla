@@ -127,6 +127,11 @@ class AbastecimientoTest extends TestCase
             'r' => true, 'w' => true, 'd' => false,
         ]);
 
+        DB::table('rol_capacidad')->insert(['id_rol' => $lector->id_rol, 'capacidad' => 'almacen', 'alcance' => 'propio']);
+        DB::table('permisos')->insert([
+            'rolid' => $lector->id_rol, 'moduloid' => DB::table('modulo')->where('codigo', 'almacen')->value('idmodulo'),
+            'r' => true, 'w' => true,
+        ]);
         $this->flushSession();
         $this->actingAs($lector)->withSession(['sucursal_id' => $this->sucursal->id]);
         $this->get('/abastecimiento/compras/1')->assertNotFound();
@@ -140,6 +145,38 @@ class AbastecimientoTest extends TestCase
         $this->actingAs($this->admin)->withSession(['sucursal_id' => $norte->id]);
         $this->get('/abastecimiento/compras/1')->assertNotFound();
         $this->post('/abastecimiento/compras', $datos)->assertSessionHasErrors('sucursal');
+    }
+
+    public function test_bodeguero_recibe_compra_de_la_sucursal_sin_acceder_a_costos_ni_a_compras(): void
+    {
+        $datos = $this->base() + ['id_proveedor' => $this->proveedor, 'lineas' => [[
+            'id_presentacion' => $this->producto->id, 'cantidad' => '1', 'costo' => '87.41',
+        ]]];
+        $this->post('/abastecimiento/compras', $datos)->assertRedirect('/abastecimiento/compras/1');
+        $bodega = $this->cuenta('bodeguero', 'ab-bodega-sucursal');
+        DB::table('rol_capacidad')->insert(['id_rol' => $bodega->id_rol, 'capacidad' => 'almacen', 'alcance' => 'sucursal']);
+        DB::table('permisos')->insert([
+            'rolid' => $bodega->id_rol, 'moduloid' => DB::table('modulo')->where('codigo', 'almacen')->value('idmodulo'),
+            'r' => true, 'w' => true,
+        ]);
+
+        $this->flushSession();
+        $this->actingAs($bodega)->withSession(['sucursal_id' => $this->sucursal->id]);
+        $this->get('/abastecimiento/compras/1')->assertForbidden();
+        $this->get('/abastecimiento')->assertForbidden();
+        $this->get('/abastecimiento?seccion=recepciones')->assertOk()->assertSee('Almacén');
+        $this->get('/almacen')->assertOk()->assertSee('Recibir compra')->assertDontSee('Recepción directa');
+        $this->get('/almacen/compras-pendientes')->assertOk()->assertSee('Registrar recepción')->assertDontSee('87.41');
+        $this->get('/abastecimiento/recepciones/nuevo')->assertForbidden();
+        $this->get('/abastecimiento/recepciones/nuevo?compra=1')->assertOk()->assertDontSee('data-costo=', false)->assertDontSee('87.41');
+        $this->post('/abastecimiento/recepciones', $datos)->assertForbidden();
+
+        $detalle = DB::table('detalle_compra')->value('id_detalle_compra');
+        $this->post('/abastecimiento/recepciones', $this->base() + ['id_compra' => 1, 'lineas' => [$this->lote($detalle, '1', 'SOLO-BODEGA')]])
+            ->assertRedirect('/abastecimiento/recepciones/1');
+        $this->get('/abastecimiento/recepciones/1')->assertOk()->assertSee('SOLO-BODEGA')->assertDontSee('Costo por presentación')
+            ->assertDontSee('87,41')->assertDontSee('href="'.route('abastecimiento.show', ['compras', 1]).'"', false);
+        $this->assertDatabaseHas('entrada_inventario', ['id_compra' => 1, 'total_compra' => '87.41']);
     }
 
     private function cuenta(string $rol, string $usuario): UsuarioInterno
