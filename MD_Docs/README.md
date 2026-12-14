@@ -20,6 +20,7 @@ El [plan del sitio web y su apariencia](Interfaces/PLAN_SITIO_WEB_APARIENCIA.md)
 
 - [Contexto del proyecto para asistentes de IA](Proyecto/agent.md)
 - [Versionado y ramas de trabajo](Proyecto/VERSIONADO.md)
+- [Adopción de EasyPOS en NaraServices](Proyecto/Adopcion_EasyPOS/01_UI_UX_E_ICONOS.md) · [Funcionalidad](Proyecto/Adopcion_EasyPOS/02_FUNCIONALIDAD.md) · [Configuración](Proyecto/Adopcion_EasyPOS/03_CONFIGURACION.md) · [Ventas](Proyecto/Adopcion_EasyPOS/04_VENTAS.md)
 
 ### Instalación y mantenimiento de Laravel
 
