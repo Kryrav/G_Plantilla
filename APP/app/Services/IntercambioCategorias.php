@@ -100,7 +100,7 @@ class IntercambioCategorias
             if (! $categoria) {
                 $this->error('El ID de categoría no está disponible en el catálogo.');
             }
-            $previos = Arr::only((array) $categoria, ['nombre', 'descripcion']);
+            $previos = Arr::only($categoria->getAttributes(), ['nombre', 'descripcion']);
         }
         $datos = Validator::make(array_replace($previos, Arr::only($campos, ['nombre', 'descripcion'])),
             $this->categorias->reglas($id), ['nombre.unique' => 'Ya existe una categoría con ese nombre.'])->validate();

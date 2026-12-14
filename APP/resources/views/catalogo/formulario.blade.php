@@ -13,20 +13,9 @@
             'unidad_base' => ['Unidad base', 'select'], 'precio_compra' => ['Precio de compra (Bs)', 'money'],
             'precio_venta' => ['Precio de venta (Bs)', 'money'], 'descripcion' => ['Descripción', 'textarea', 2000],
         ],
-        'presentaciones' => [
-            'id_producto' => ['Producto', 'select'], 'nombre' => ['Nombre de la presentación', 'text', 100],
-            'unidades_por_presentacion' => ['Unidades base por presentación', 'decimal'],
-            'codigo_barras' => ['Código de barras de la presentación', 'text', 50],
-            'modo' => ['Forma de calcular el precio', 'select'],
-            'precio' => ['Precio independiente (Bs)', 'money', null, 'independiente'],
-            'umbral' => ['Cantidad mínima de presentaciones', 'decimal', null, 'volumen'],
-            'descuento_pct' => ['Descuento (%)', 'percent', null, 'volumen'],
-        ],
     };
-    $opciones['modo'] = ['automatico' => 'Según precio base', 'independiente' => 'Precio independiente', 'volumen' => 'Descuento por volumen'];
-    $valores = ['unidad_base' => 'unidad', 'precio_compra' => '0.00', 'precio_venta' => '0.00', 'modo' => 'automatico', 'id_producto' => $producto?->id_producto];
+    $valores = ['unidad_base' => 'unidad', 'precio_compra' => '0.00', 'precio_venta' => '0.00'];
     $opcionales = ['descripcion', 'codigo_barras', 'id_proveedor_preferente', 'nombre_contacto', 'telefono', 'correo', 'direccion'];
-    $idProducto = $producto?->id_producto;
     $esProducto = $entidad === 'productos';
     $altaCompacta = $esProducto && !$registro;
     $iconosProducto = [
@@ -73,19 +62,14 @@
             @php
                 [$label, $tipo] = $campos[$campo];
                 $largo = $campos[$campo][2] ?? null;
-                $modo = $campos[$campo][3] ?? null;
                 $valor = old($campo, $registro->$campo ?? $valores[$campo] ?? '');
-                $requerido = !$modo && !in_array($campo, $opcionales, true);
+                $requerido = !in_array($campo, $opcionales, true);
                 $codigoFijo = $entidad === 'unidades' && $registro && $campo === 'codigo';
-                $productoFijo = $entidad === 'presentaciones' && $registro && $campo === 'id_producto';
                 $idCampo = 'catalogo-'.$campo;
                 $ayuda = match (true) {
                     $campo === 'unidad_base' && $unidadFija => 'La unidad base se conserva porque el producto tiene historial operativo.',
                     $esProducto => $ayudasProducto[$campo] ?? null,
-                    $campo === 'codigo_barras' => 'Opcional. Usa el código impreso en este empaque o asigna un código interno único.',
                     $campo === 'codigo' && !$registro => 'Usa letras minúsculas, números, guiones o guiones bajos.',
-                    $modo === 'independiente' => 'Se usa con la opción Precio independiente.',
-                    $modo === 'volumen' => 'Se usa con la opción Descuento por volumen.',
                     default => null,
                 };
                 $errorCampo = $errors->has($campo);
@@ -96,20 +80,19 @@
                     'aria-invalid' => $errorCampo ? 'true' : null,
                 ]));
             @endphp
-            <div @class(['product-field-wide' => $esProducto && ($campo === 'nombre' || (!$altaCompacta && $campo === 'descripcion'))])
-                 @if($modo) data-catalogo-campo-modo="{{ $modo }}" @endif>
+            <div @class(['product-field-wide' => $esProducto && ($campo === 'nombre' || (!$altaCompacta && $campo === 'descripcion'))])>
                 <label for="{{ $idCampo }}">
                     @if($altaCompacta)<i data-lucide="{{ $iconosProducto[$campo] }}" aria-hidden="true"></i>@endif
                     {{ $label }}
                 </label>
-                @if($codigoFijo || $productoFijo || ($campo === 'unidad_base' && $unidadFija))
-                    <input {{ $atributosCampo }} value="{{ $codigoFijo ? $registro->codigo : ($productoFijo ? $producto->nombre : $registro->unidad_base) }}" readonly>
+                @if($codigoFijo || ($campo === 'unidad_base' && $unidadFija))
+                    <input {{ $atributosCampo }} value="{{ $codigoFijo ? $registro->codigo : $registro->unidad_base }}" readonly>
                     @if($campo === 'unidad_base')
                         <input type="hidden" name="unidad_base" value="{{ $registro->unidad_base }}">
                     @endif
                 @elseif($tipo === 'select')
                     <select {{ $atributosCampo }} name="{{ $campo }}" @required($requerido)
-                            @if(in_array($campo, ['id_categoria', 'id_proveedor_preferente', 'id_producto'], true)) data-catalogo-buscador @endif>
+                            @if(in_array($campo, ['id_categoria', 'id_proveedor_preferente'], true)) data-catalogo-buscador @endif>
                         <option value="">{{ $requerido ? 'Seleccionar' : 'Sin asignar' }}</option>
                         @foreach($opciones[$campo] as $clave => $opcion)
                             <option value="{{ $clave }}" @selected((string) $valor === (string) $clave)>{{ $opcion }}</option>
@@ -117,12 +100,9 @@
                     </select>
                 @elseif($tipo === 'textarea')
                     <textarea {{ $atributosCampo }} name="{{ $campo }}" maxlength="{{ $largo }}" rows="{{ $altaCompacta ? 2 : 3 }}">{{ $valor }}</textarea>
-                @elseif(in_array($tipo, ['money', 'decimal', 'percent'], true))
+                @elseif($tipo === 'money')
                     <input {{ $atributosCampo }} type="number" name="{{ $campo }}" value="{{ $valor }}"
-                        step="{{ $tipo === 'decimal' ? '0.001' : '0.01' }}"
-                        min="{{ match ($tipo) { 'decimal' => '0.001', 'percent' => '0.01', default => '0' } }}"
-                        max="{{ match ($tipo) { 'decimal' => '999999999999.999', 'percent' => '100', default => '9999999999.99' } }}"
-                        @required($requerido)>
+                           step="0.01" min="0" max="9999999999.99" @required($requerido)>
                 @else
                     <input {{ $atributosCampo }} type="{{ $tipo }}" name="{{ $campo }}" value="{{ $valor }}" maxlength="{{ $largo }}" @required($requerido)>
                 @endif
@@ -168,7 +148,7 @@
         </section>
     @endif
     <div class="form-actions">
-        <a class="button secondary" href="{{ $urlCancelar ?? route($rutaIndice, $entidad === 'presentaciones' && $idProducto ? ['producto' => $idProducto] : []) }}"
+        <a class="button secondary" href="{{ $urlCancelar ?? route($rutaIndice) }}"
            @if(isset($urlCancelar)) data-product-dialog-close @endif>Cancelar</a>
         <button class="button" type="submit">
             @if($altaCompacta)<i data-lucide="save" aria-hidden="true"></i>@endif

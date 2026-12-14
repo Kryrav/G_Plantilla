@@ -63,3 +63,24 @@ if (alta && guia) {
         }
     });
 }
+
+document.querySelectorAll('dialog[data-catalog-dialog-return][open]').forEach(dialogo => {
+    dialogo.removeAttribute('open');
+    dialogo.showModal();
+
+    const invalido = dialogo.querySelector('[aria-invalid="true"]:not(.tomselected)');
+    const foco = invalido ?? dialogo.querySelector('[data-dialog-initial-focus]');
+    foco?.focus({ preventScroll: !invalido });
+
+    async function volver(evento) {
+        evento.preventDefault();
+        if (dialogo.classList.contains('is-closing')) return;
+        dialogo.classList.add('is-closing');
+        await Promise.allSettled(dialogo.getAnimations().map(animacion => animacion.finished));
+        dialogo.classList.remove('is-closing');
+        window.location.replace(dialogo.dataset.catalogDialogReturn);
+    }
+
+    dialogo.addEventListener('cancel', volver);
+    dialogo.querySelectorAll('[data-product-dialog-close]').forEach(control => control.addEventListener('click', volver));
+});

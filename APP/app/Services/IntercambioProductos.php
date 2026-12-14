@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Producto;
+
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -121,7 +123,7 @@ class IntercambioProductos
             foreach ($filas as $numero => $campos) {
                 try {
                     [$datos, $previo] = $this->preparar($campos, $modo, $sucursal, bloquear: true);
-                    $this->catalogo->guardar('productos', $datos, $previo?->id_producto, sucursalAlta: $sucursal);
+                    $this->catalogo->guardar($datos, $previo?->id_producto, sucursalAlta: $sucursal);
                 } catch (ValidationException $error) {
                     $this->error('Fila '.$numero.': '.implode(' ', $error->validator->errors()->all()));
                 }
@@ -207,7 +209,7 @@ class IntercambioProductos
             $campos['codigo_barras'] = $previo->codigo_barras;
         }
 
-        $datos = Validator::make(array_replace($base, $campos), $this->catalogo->reglas('productos', $previo),
+        $datos = Validator::make(array_replace($base, $campos), $this->catalogo->reglas($previo),
             ['codigo_barras.unique' => 'El código de barras ya está asignado a un producto o presentación.'],
             self::CAMPOS,
         )->validate();
@@ -219,7 +221,7 @@ class IntercambioProductos
 
     private function buscarProducto(?string $codigo, int $sucursal, bool $bloquear): stdClass
     {
-        $producto = $codigo !== null ? $this->catalogo->consulta('productos')->where('codigo_barras', $codigo)
+        $producto = $codigo !== null ? Producto::query()->toBase()->where('codigo_barras', $codigo)
             ->whereIn('id_producto', DB::table('stock_actual')->where('id_sucursal', $sucursal)->select('id_producto'))
             ->when($bloquear, fn (Builder $consulta) => $consulta->lockForUpdate())->first() : null;
         if (! $producto) {

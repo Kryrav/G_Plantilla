@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -14,7 +15,7 @@ class HistorialPrecioCatalogo
         'presentaciones' => ['modo', 'unidades_por_presentacion', 'precio', 'umbral', 'descuento_pct'],
     ];
 
-    public function registrar(string $entidad, ?stdClass $anterior, stdClass $registro): void
+    public function registrar(string $entidad, ?Model $anterior, Model $registro): void
     {
         $campos = self::CAMPOS[$entidad];
         $previo = $anterior ? $this->valores($anterior, $campos) : null;
@@ -37,9 +38,9 @@ class HistorialPrecioCatalogo
         ]);
     }
 
-    private function valores(stdClass $registro, array $campos): array
+    private function valores(Model $registro, array $campos): array
     {
-        return array_map(fn ($valor) => $valor === null ? null : (string) $valor, Arr::only((array) $registro, $campos));
+        return array_map(fn ($valor) => $valor === null ? null : (string) $valor, Arr::only($registro->getAttributes(), $campos));
     }
 
     public function listado(int $producto, ?string $presentacion, bool $verPresentaciones, bool $verCosto): LengthAwarePaginator

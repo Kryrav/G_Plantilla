@@ -61,7 +61,7 @@ class IntercambioProductosController extends Controller
         $filtros = $datos['alcance'] === 'filtrados' ? $this->filtros($request) : [];
         $requiereStock = isset($filtros['stock']) || in_array('vendible', $datos['columnas'], true);
         $stock = $requiereStock ? $this->inventario->stockCatalogo($sucursal) : null;
-        $consulta = $this->catalogo->consultaListado('productos', $filtros, $sucursal->id, $stock);
+        $consulta = $this->catalogo->consultaListado($filtros, $sucursal->id, $stock);
         $this->auditoria->registrar('catalogo.exportar', 'producto', [
             'alcance' => $datos['alcance'], 'columnas' => $datos['columnas'],
         ], $sucursal->id);
@@ -150,8 +150,8 @@ class IntercambioProductosController extends Controller
         return view('catalogo.productos-importar', $revision + [
             'sucursal' => $sucursal,
             'modos' => $modos,
-            'categorias' => $this->catalogo->opciones('categorias', 'id_categoria'),
-            'unidades' => $this->catalogo->opciones('unidades', 'codigo'),
+            'categorias' => $this->catalogo->categorias(),
+            'unidades' => $this->catalogo->unidades(),
             'commercialTheme' => $this->tema(),
         ]);
     }

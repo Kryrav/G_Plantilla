@@ -2,23 +2,26 @@
 
 use App\Http\Controllers\AbastecimientoController;
 use App\Http\Controllers\AparienciaWebController;
+use App\Http\Controllers\CatalogoAnteriorController;
 use App\Http\Controllers\CatalogoCategoriasController;
+use App\Http\Controllers\CatalogoPresentacionesController;
 use App\Http\Controllers\CatalogoProductosController;
+use App\Http\Controllers\CatalogoUnidadesController;
 use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
 use App\Http\Controllers\IntercambioCategoriasController;
 use App\Http\Controllers\IntercambioProductosController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\ModuloComercialController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ProveedoresController;
 use App\Http\Controllers\PuntoDeVentaController;
 use App\Http\Controllers\SeguridadController;
-use App\Services\CatalogoProductos;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -35,8 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
-    Route::get('/inventario', [CatalogoProductosController::class, 'index'])->defaults('inicio', 'stock')->name('inventario.index');
-    Route::get('/proveedores', [CatalogoProductosController::class, 'index'])->defaults('inicio', 'proveedores')->name('proveedores.index');
+    Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
     Route::get('/almacen', [AbastecimientoController::class, 'index'])->defaults('inicio', 'recepciones')->name('almacen.index');
     Route::get('/almacen/compras-pendientes', [AbastecimientoController::class, 'pendientes'])->name('almacen.pendientes');
     Route::prefix('catalogo-categorias')->name('catalogo-categorias.')->group(function () {
@@ -53,25 +55,36 @@ Route::middleware('auth')->group(function () {
         Route::post('/importar/revisar', [IntercambioCategoriasController::class, 'revisar'])->block(30, 10)->name('importar.revisar');
         Route::post('/importar/confirmar', [IntercambioCategoriasController::class, 'importar'])->block(30, 10)->name('importar.confirmar');
     });
-    foreach (Arr::except(CatalogoProductos::MODULOS_INDEPENDIENTES, ['categorias']) as $entidad => $modulo) {
-        Route::prefix($modulo)->name($modulo.'.')->group(function () use ($entidad) {
-            Route::get('/', [CatalogoProductosController::class, 'index'])->defaults('inicio', $entidad)->name('index');
-            Route::get('/nuevo', [CatalogoProductosController::class, 'form'])->defaults('entidad', $entidad)->name('create');
-            Route::get('/{id}/editar', [CatalogoProductosController::class, 'form'])->whereNumber('id')->defaults('entidad', $entidad)->name('edit');
-            Route::post('/', [CatalogoProductosController::class, 'save'])->defaults('entidad', $entidad)->name('store');
-            Route::put('/{id}', [CatalogoProductosController::class, 'save'])->whereNumber('id')->defaults('entidad', $entidad)->name('update');
-            Route::patch('/{id}/estado', [CatalogoProductosController::class, 'estado'])->whereNumber('id')->defaults('entidad', $entidad)->name('estado');
+    $controladoresCatalogo = [
+        'catalogo-presentaciones' => CatalogoPresentacionesController::class,
+        'catalogo-unidades' => CatalogoUnidadesController::class,
+        'proveedores' => ProveedoresController::class,
+    ];
+    foreach ($controladoresCatalogo as $modulo => $controlador) {
+        Route::prefix($modulo)->name($modulo.'.')->group(function () use ($controlador) {
+            Route::get('/', [$controlador, 'index'])->name('index');
+            Route::get('/nuevo', [$controlador, 'form'])->name('create');
+            Route::get('/{id}/editar', [$controlador, 'form'])->whereNumber('id')->name('edit');
+            Route::post('/', [$controlador, 'save'])->name('store');
+            Route::put('/{id}', [$controlador, 'save'])->whereNumber('id')->name('update');
+            Route::patch('/{id}/estado', [$controlador, 'estado'])->whereNumber('id')->name('estado');
         });
     }
     Route::prefix('catalogo-productos')->name('catalogo-productos.')->group(function () {
-        $entidades = array_diff(array_keys(CatalogoProductos::ENTIDADES), ['categorias']);
-        // Compatibilidad con direcciones anteriores al módulo independiente.
-        Route::get('/categorias/nuevo', [CatalogoCategoriasController::class, 'form']);
-        Route::get('/categorias/{id}/editar', [CatalogoCategoriasController::class, 'form'])->whereNumber('id');
-        Route::post('/categorias', [CatalogoCategoriasController::class, 'save']);
-        Route::put('/categorias/{id}', [CatalogoCategoriasController::class, 'save'])->whereNumber('id');
-        Route::patch('/categorias/{id}/estado', [CatalogoCategoriasController::class, 'estado'])->whereNumber('id');
-        Route::get('/', [CatalogoProductosController::class, 'index'])->name('index');
+        // Compatibilidad con las direcciones anteriores a la separación del catálogo.
+        foreach ([
+            'categorias' => CatalogoCategoriasController::class,
+            'presentaciones' => CatalogoPresentacionesController::class,
+            'unidades' => CatalogoUnidadesController::class,
+            'proveedores' => ProveedoresController::class,
+        ] as $segmento => $controlador) {
+            Route::get('/'.$segmento.'/nuevo', [$controlador, 'form']);
+            Route::get('/'.$segmento.'/{id}/editar', [$controlador, 'form'])->whereNumber('id');
+            Route::post('/'.$segmento, [$controlador, 'save']);
+            Route::put('/'.$segmento.'/{id}', [$controlador, 'save'])->whereNumber('id');
+            Route::patch('/'.$segmento.'/{id}/estado', [$controlador, 'estado'])->whereNumber('id');
+        }
+        Route::get('/', [CatalogoAnteriorController::class, 'index'])->name('index');
         Route::get('/exportar', [IntercambioProductosController::class, 'configurarExportacion'])->name('exportar');
         Route::get('/exportar/descargar', [IntercambioProductosController::class, 'exportar'])->name('exportar.descargar');
         Route::get('/importar', [IntercambioProductosController::class, 'configurarImportacion'])->name('importar');
@@ -81,11 +94,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', [CatalogoProductosController::class, 'ficha'])->whereNumber('id')->name('show');
         Route::get('/{id}/foto', [CatalogoProductosController::class, 'foto'])->whereNumber('id')->name('foto');
         Route::get('/{id}/historial-precios', [CatalogoProductosController::class, 'historial'])->whereNumber('id')->name('historial');
-        Route::get('/{entidad}/nuevo', [CatalogoProductosController::class, 'form'])->whereIn('entidad', $entidades)->name('create');
-        Route::get('/{entidad}/{id}/editar', [CatalogoProductosController::class, 'form'])->whereIn('entidad', $entidades)->whereNumber('id')->name('edit');
-        Route::post('/{entidad}', [CatalogoProductosController::class, 'save'])->whereIn('entidad', $entidades)->name('store');
-        Route::put('/{entidad}/{id}', [CatalogoProductosController::class, 'save'])->whereIn('entidad', $entidades)->whereNumber('id')->name('update');
-        Route::patch('/{entidad}/{id}/estado', [CatalogoProductosController::class, 'estado'])->whereIn('entidad', $entidades)->whereNumber('id')->name('estado');
+        Route::get('/{entidad}/nuevo', [CatalogoProductosController::class, 'form'])->where('entidad', 'productos')->name('create');
+        Route::get('/{entidad}/{id}/editar', [CatalogoProductosController::class, 'form'])->where('entidad', 'productos')->whereNumber('id')->name('edit');
+        Route::post('/{entidad}', [CatalogoProductosController::class, 'save'])->where('entidad', 'productos')->name('store');
+        Route::put('/{entidad}/{id}', [CatalogoProductosController::class, 'save'])->where('entidad', 'productos')->whereNumber('id')->name('update');
+        Route::patch('/{entidad}/{id}/estado', [CatalogoProductosController::class, 'estado'])->where('entidad', 'productos')->whereNumber('id')->name('estado');
     });
     Route::prefix('abastecimiento')->name('abastecimiento.')->group(function () {
         $tipos = ['compras', 'recepciones'];

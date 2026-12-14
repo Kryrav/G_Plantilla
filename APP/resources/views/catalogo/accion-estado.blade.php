@@ -7,5 +7,8 @@
     @csrf
     @method('PATCH')
     <input type="hidden" name="activo" value="{{ $registro->activo ? '0' : '1' }}">
-    <button class="btn-sm {{ $registro->activo ? 'warn' : 'primary' }}" type="submit">{{ $registro->activo ? 'Desactivar' : 'Activar' }}</button>
+    <button class="btn-sm {{ $registro->activo ? 'warn' : 'primary' }}" type="submit">
+        @if($mostrarIconoEstado ?? false)<i data-lucide="{{ $registro->activo ? 'circle-minus' : 'circle-check' }}" aria-hidden="true"></i>@endif
+        {{ $registro->activo ? 'Desactivar' : 'Activar' }}
+    </button>
 </form>

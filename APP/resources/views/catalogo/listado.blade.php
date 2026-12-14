@@ -1,10 +1,10 @@
 @php
-    $clave = \App\Services\CatalogoProductos::ENTIDADES[$seccion][1];
+
     $columnas = match ($seccion) {
         'categorias' => ['nombre' => 'Categoría', 'descripcion' => 'Descripción'],
         'unidades' => ['codigo' => 'Código', 'nombre' => 'Unidad', 'simbolo' => 'Símbolo'],
         'proveedores' => ['razon_social' => 'Razón social', 'ruc' => 'Documento fiscal', 'nombre_contacto' => 'Contacto', 'telefono' => 'Teléfono'],
-        'presentaciones' => ['producto' => 'Producto', 'nombre' => 'Presentación', 'codigo_barras' => 'Código de barras', 'unidades_por_presentacion' => 'Unidades base', 'modo' => 'Precio'],
+
     };
     $acciones = $puedeEditar || $puedeDesactivar;
 @endphp
@@ -21,14 +21,7 @@
             <tr>
                 @foreach($columnas as $campo => $titulo)
                     <td>
-                        @switch($campo)
-                            @case('unidades_por_presentacion') {{ number_format((float) $registro->$campo, 3) }} {{ $registro->unidad_base }} @break
-                            @case('modo')
-                                @include('catalogo.precio-presentacion', ['presentacion' => $registro])
-                                @break
-                            @default
-                                @if($loop->first)<strong>{{ $registro->$campo }}</strong>@else{{ filled($registro->$campo) ? $registro->$campo : '—' }}@endif
-                        @endswitch
+                        @if($loop->first)<strong>{{ $registro->$campo }}</strong>@else{{ filled($registro->$campo) ? $registro->$campo : '—' }}@endif
                     </td>
                 @endforeach
                 <td><span @class(['pill-status', 'off' => !$registro->activo])><span class="dot"></span>{{ $registro->activo ? 'Activo' : 'Inactivo' }}</span></td>

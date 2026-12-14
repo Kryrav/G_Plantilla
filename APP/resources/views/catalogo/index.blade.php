@@ -4,10 +4,6 @@
 
 @section('content')
 <div class="mn-module" data-module="catalogo-operativo" data-commercial-theme="{{ $commercialTheme }}">
-    @if($seccion === 'productos')
-        @include('catalogo.productos-panel')
-
-    @else
         <div class="page-heading">
             <div>
                 <h1>{{ $tituloArea }}</h1>
@@ -15,15 +11,15 @@
                     'proveedores' => 'Directorio de proveedores para las compras.',
                     'inventario' => $sucursal ? 'Existencias y movimientos · '.$sucursal->nombre : 'Selecciona la sucursal que quieres consultar.',
                     'catalogo-categorias' => 'Clasifica los productos del catálogo.',
-                    'catalogo-presentaciones' => 'Gestiona empaques, conversiones y precios por presentación.',
+
                     'catalogo-unidades' => 'Gestiona las unidades de medida que utilizan los productos.',
                 } }}</p>
             </div>
             @if($esCatalogo && $puedeCrear)
-                <a class="button" href="{{ route($rutaRecurso.'.create', $parametrosRecurso + ($seccion === 'presentaciones' && $productoFiltrado ? ['producto' => $filtros['producto']] : [])) }}">
+                <a class="button" href="{{ route($rutaRecurso.'.create', $parametrosRecurso) }}">
                     {{ match ($seccion) {
                         'categorias' => 'Nueva categoría', 'unidades' => 'Nueva unidad',
-                        'proveedores' => 'Nuevo proveedor', 'presentaciones' => 'Nueva presentación'
+                        'proveedores' => 'Nuevo proveedor',
                     } }}
                 </a>
             @endif
@@ -44,14 +40,14 @@
                 <div class="catalog-section-head">
                     <div>
                         <h2 id="catalogo-section-title">{{ $esCatalogo ? 'Listado' : $secciones[$seccion] }}</h2>
-                        @if($productoFiltrado)<p>Presentaciones de {{ $productoFiltrado }}</p>@endif
+
                         @if($sucursal)<p>{{ $sucursal->nombre }}</p>@endif
                     </div>
                 </div>
                 <form class="catalog-toolbar" method="GET"
                       action="{{ route($rutaIndice) }}">
                     @unless($esCatalogo)<input type="hidden" name="seccion" value="{{ $seccion }}">@endunless
-                    @if((!$esCatalogo || $seccion === 'presentaciones') && isset($filtros['producto']))
+                    @if(!$esCatalogo && isset($filtros['producto']))
                         <input type="hidden" name="producto" value="{{ $filtros['producto'] }}">
                     @endif
                     <div class="catalog-toolbar-left">
@@ -95,6 +91,5 @@
                 @endif
             </section>
         @endif
-    @endif
 </div>
 @endsection

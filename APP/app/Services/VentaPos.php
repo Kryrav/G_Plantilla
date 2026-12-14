@@ -43,7 +43,7 @@ class VentaPos
             'presentacion' => $articulo->presentacion ?? 'Unidad base',
             'unidad_base' => $articulo->unidad_base,
             'unidades_por_presentacion' => (string) $factor,
-            'precio_regular' => (string) $this->precioBase($articulo, $articulo, $factor),
+            'precio_regular' => (string) PrecioPresentacion::regular($articulo, $articulo, $factor),
             'umbral' => $articulo->modo === 'volumen' ? $articulo->umbral : null,
             'descuento_pct' => $articulo->modo === 'volumen' ? $articulo->descuento_pct : null,
         ];
@@ -137,23 +137,12 @@ class VentaPos
 
     private function precio(stdClass $producto, ?stdClass $presentacion, BigDecimal $cantidad, BigDecimal $factor): BigDecimal
     {
-        $precio = $this->precioBase($producto, $presentacion, $factor);
+        $precio = PrecioPresentacion::regular($producto, $presentacion, $factor);
         if ($presentacion?->modo === 'volumen' && $presentacion->umbral !== null && $cantidad->isGreaterThanOrEqualTo((string) $presentacion->umbral)) {
-            $precio = $precio->multipliedBy(BigDecimal::of(100)->minus((string) $presentacion->descuento_pct))->dividedBy(100, 2, RoundingMode::HalfUp);
+            $precio = PrecioPresentacion::conDescuento($precio, (string) $presentacion->descuento_pct);
         }
 
         return $precio->toScale(2, RoundingMode::HalfUp);
-    }
-
-    private function precioBase(stdClass $producto, ?stdClass $presentacion, BigDecimal $factor): BigDecimal
-    {
-        if ($presentacion?->modo === 'independiente') {
-            abort_if($presentacion->precio === null, 422, 'Falta el precio independiente de la presentación.');
-
-            return BigDecimal::of((string) $presentacion->precio);
-        }
-
-        return BigDecimal::of((string) $producto->precio_venta)->multipliedBy($factor);
     }
 
     private function registrarLinea(int $id, array $linea, Sucursal $branch, UsuarioInterno $actor, string $fecha, string $ticket): void

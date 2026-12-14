@@ -445,6 +445,45 @@ class CatalogoProductosTest extends TestCase
         $buscar($producto['codigo_barras'])->assertForbidden();
     }
 
+    public function test_presentation_pricing_covers_reference_cost_and_keeps_legacy_records_editable(): void
+    {
+        $this->seed();
+        $this->actingAs($this->usuario('administrador'));
+        $categoria = DB::table('categoria')->insertGetId(['nombre' => 'Precios por empaque'], 'id_categoria');
+        $producto = DB::table('producto')->insertGetId([
+            'id_categoria' => $categoria, 'nombre' => 'Lata de referencia', 'unidad_base' => 'unidad',
+            'precio_compra' => '4.00', 'precio_venta' => '5.00',
+        ], 'id_producto');
+        $ruta = '/catalogo-presentaciones';
+        $pack = [
+            'id_producto' => $producto, 'nombre' => 'Paquete regular', 'unidades_por_presentacion' => '6',
+            'modo' => 'independiente', 'precio' => '23.99',
+        ];
+
+        $this->post($ruta, $pack)->assertSessionHasErrors('precio');
+        $this->post($ruta, array_replace($pack, ['precio' => '24.00']))->assertSessionHasNoErrors();
+        $id = DB::table('producto_presentacion')->where('id_producto', $producto)->value('id');
+
+        $volumen = [
+            'nombre' => 'Paquete regular', 'unidades_por_presentacion' => '6', 'modo' => 'volumen',
+            'umbral' => '3', 'descuento_pct' => '20.05',
+        ];
+        $this->put($ruta.'/'.$id, $volumen)->assertSessionHasErrors('descuento_pct');
+        $this->put($ruta.'/'.$id, array_replace($volumen, ['descuento_pct' => '20.00']))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('producto_presentacion', ['id' => $id, 'modo' => 'volumen', 'precio' => null, 'descuento_pct' => 20]);
+
+        $this->post($ruta, array_replace($pack, [
+            'nombre' => 'Paquete fuera de rango', 'modo' => 'automatico', 'unidades_por_presentacion' => '999999999999.999',
+        ]))->assertSessionHasErrors('unidades_por_presentacion');
+
+        DB::table('producto_presentacion')->where('id', $id)->update(['descuento_pct' => '20.05']);
+        $this->put($ruta.'/'.$id, array_replace($volumen, ['nombre' => 'Paquete existente']))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('producto_presentacion', ['id' => $id, 'nombre' => 'Paquete existente', 'descuento_pct' => 20.05]);
+
+        $this->get($ruta.'?modo=volumen&producto='.$producto)->assertOk()->assertSee('Paquete existente');
+        $this->get($ruta.'?modo=independiente&producto='.$producto)->assertOk()->assertDontSee('Paquete existente');
+    }
+
     public function test_catalog_price_history_tracks_actual_changes_and_respects_cost_and_presentation_permissions(): void
     {
         $this->seed();
