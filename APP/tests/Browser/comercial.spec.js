@@ -71,6 +71,10 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     await expect(page.getByRole('heading', { name: /ENT-00411/ })).toBeVisible();
 
     await page.goto('/operacion-comercial');
+    await page.getByRole('link', { name: 'Ir a Caja' }).click();
+    await expect(page.getByRole('heading', { name: 'Caja', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Punto de venta', exact: true }).click();
+    await expect(page).toHaveURL(/\/operacion-comercial#pos$/);
     await page.getByRole('tab', { name: 'Punto de venta (POS)' }).click();
     await page.locator('#posClear').click();
     await page.locator('#posCatalog').getByRole('button', { name: 'Agregar' }).first().click();

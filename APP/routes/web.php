@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbastecimientoController;
 use App\Http\Controllers\AparienciaWebController;
+use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CatalogoAnteriorController;
 use App\Http\Controllers\CatalogoCategoriasController;
 use App\Http\Controllers\CatalogoPresentacionesController;
@@ -109,10 +110,15 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{tipo}/{id}/anulacion', [AbastecimientoController::class, 'destroy'])->whereIn('tipo', $tipos)->whereNumber('id')->name('anular');
     });
     Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('module', 'operacion-comercial')->name('operacion-comercial.index');
+    Route::prefix('caja')->name('caja.')->group(function () {
+        Route::get('/', [CajaController::class, 'index'])->name('index');
+        Route::post('/sesiones', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('abrir');
+        Route::post('/sesiones/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cerrar');
+    });
     Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
         Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
-        Route::post('/cajas', [PuntoDeVentaController::class, 'abrirCaja'])->can('module', ["'operacion-comercial'", "'w'"])->name('cajas.abrir');
-        Route::post('/cajas/{sesion}/cierre', [PuntoDeVentaController::class, 'cerrarCaja'])->whereNumber('sesion')->can('module', ["'operacion-comercial'", "'u'"])->name('cajas.cerrar');
+        Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
+        Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
         Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
         Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
     });

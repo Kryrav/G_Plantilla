@@ -7,7 +7,7 @@
     <div>
         <span class="eyebrow">OPERACIÓN COMERCIAL</span>
         <h1>Operación comercial</h1>
-        <p>Controla caja, clientes, punto de venta, ventas, pedidos y devoluciones desde un solo módulo.</p>
+        <p>Consulta clientes, ventas, pedidos y devoluciones, y accede al punto de venta.</p>
     </div>
     <span class="date-chip">Sesión de ejemplo · Caja 1</span>
 </div>
@@ -28,6 +28,7 @@
     <button type="button" class="op-tab" data-op-tab="devoluciones">Devoluciones</button>
 </div>
 <section class="op-panel is-active" id="op-panel-caja" data-op-panel="caja">
+    @if($commercialPreview)
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -118,6 +119,18 @@
             </div>
         </div>
     </div>
+    @else
+        <div class="op-card">
+            <div class="op-card-head"><h2>Caja y movimientos</h2></div>
+            <div class="op-card-body">
+                @can('module', ['caja'])
+                    <a class="button" href="{{ route('caja.index') }}">Ir a Caja</a>
+                @else
+                    <p>Tu rol requiere acceso a Caja para consultar una sesión.</p>
+                @endcan
+            </div>
+        </div>
+    @endif
 </section>
 
 <section class="op-panel" id="op-panel-clientes" data-op-panel="clientes">

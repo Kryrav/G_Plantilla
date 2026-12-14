@@ -10,26 +10,28 @@ if (root) {
 
   // Caja movimientos (mock)
   const movBody = document.getElementById('opMovBody');
-  const movSearch = document.getElementById('opMovSearch');
-  const movTipo = document.getElementById('opMovTipo');
-  const movCount = document.getElementById('opMovCount');
-  function filterMovs(){
-    const q = (movSearch.value||'').toLowerCase(); const tipo = movTipo.value;
-    let n=0; Array.from(movBody.querySelectorAll('tr')).forEach(tr=>{ const ok = (!tipo || tr.dataset.tipo===tipo) && tr.textContent.toLowerCase().includes(q); tr.style.display = ok?'':'none'; if(ok) n++; });
-    movCount.textContent = n + (n===1?' movimiento':' movimientos');
+  if (movBody) {
+    const movSearch = document.getElementById('opMovSearch');
+    const movTipo = document.getElementById('opMovTipo');
+    const movCount = document.getElementById('opMovCount');
+    function filterMovs(){
+      const q = (movSearch.value||'').toLowerCase(); const tipo = movTipo.value;
+      let n=0; Array.from(movBody.querySelectorAll('tr')).forEach(tr=>{ const ok = (!tipo || tr.dataset.tipo===tipo) && tr.textContent.toLowerCase().includes(q); tr.style.display = ok?'':'none'; if(ok) n++; });
+      movCount.textContent = n + (n===1?' movimiento':' movimientos');
+    }
+    movSearch.addEventListener('input', filterMovs); movTipo.addEventListener('change', filterMovs);
+    document.getElementById('opAddMov').addEventListener('click', ()=> document.getElementById('opMovFormMonto').focus());
+    document.getElementById('opClearMov').addEventListener('click', ()=>{ ['opMovFormMonto','opMovFormDesc','opMovFormRef'].forEach(id=>document.getElementById(id).value=''); document.getElementById('opMovFormTipo').value='INGRESO'; });
+    document.getElementById('opSaveMov').addEventListener('click', ()=>{
+      const tipo=document.getElementById('opMovFormTipo').value, monto=parseFloat(document.getElementById('opMovFormMonto').value||0), desc=(document.getElementById('opMovFormDesc').value||'Movimiento manual').trim(), ref=(document.getElementById('opMovFormRef').value||'—').trim();
+      if (!(monto > 0)) return;
+      const tr=document.createElement('tr'); tr.dataset.tipo=tipo;
+      const id = '#'+String(movBody.querySelectorAll('tr').length+1).padStart(3,'0');
+      const badge = tipo==='EGRESO' ? '<span class="pill-status danger">EGRESO</span>' : '<span class="pill-status">INGRESO</span>';
+      tr.innerHTML = `<td class="mono">${id}</td><td>2026-04-04 12:00</td><td>${badge}</td><td><strong>${desc.replace(/</g,'&lt;')}</strong></td><td class="mono">${ref.replace(/</g,'&lt;')}</td><td class="num">Bs ${monto.toFixed(2)}</td><td><span class="pill-status">VIGENTE</span></td>`;
+      movBody.prepend(tr); document.getElementById('opClearMov').click(); filterMovs();
+    });
   }
-  movSearch.addEventListener('input', filterMovs); movTipo.addEventListener('change', filterMovs);
-  document.getElementById('opAddMov').addEventListener('click', ()=> document.getElementById('opMovFormMonto').focus());
-  document.getElementById('opClearMov').addEventListener('click', ()=>{ ['opMovFormMonto','opMovFormDesc','opMovFormRef'].forEach(id=>document.getElementById(id).value=''); document.getElementById('opMovFormTipo').value='INGRESO'; });
-  document.getElementById('opSaveMov').addEventListener('click', ()=>{
-    const tipo=document.getElementById('opMovFormTipo').value, monto=parseFloat(document.getElementById('opMovFormMonto').value||0), desc=(document.getElementById('opMovFormDesc').value||'Movimiento manual').trim(), ref=(document.getElementById('opMovFormRef').value||'—').trim();
-    if (!(monto > 0)) return;
-    const tr=document.createElement('tr'); tr.dataset.tipo=tipo;
-    const id = '#'+String(movBody.querySelectorAll('tr').length+1).padStart(3,'0');
-    const badge = tipo==='EGRESO' ? '<span class="pill-status danger">EGRESO</span>' : '<span class="pill-status">INGRESO</span>';
-    tr.innerHTML = `<td class="mono">${id}</td><td>2026-04-04 12:00</td><td>${badge}</td><td><strong>${desc.replace(/</g,'&lt;')}</strong></td><td class="mono">${ref.replace(/</g,'&lt;')}</td><td class="num">Bs ${monto.toFixed(2)}</td><td><span class="pill-status">VIGENTE</span></td>`;
-    movBody.prepend(tr); document.getElementById('opClearMov').click(); filterMovs();
-  });
 
   // Clientes filter
   const cliSearch=document.getElementById('opCliSearch'), cliEstado=document.getElementById('opCliEstado'), cliBody=document.getElementById('opCliBody'), cliCount=document.getElementById('opCliCount');

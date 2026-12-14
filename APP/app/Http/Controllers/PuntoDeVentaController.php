@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\CajaComercial;
 use App\Services\ReservasPedido;
 use App\Services\TurnosComerciales;
 use App\Services\VentaPos;
@@ -23,19 +22,6 @@ class PuntoDeVentaController extends Controller
         ]);
 
         return response()->json($turnos->programar($request->user(), $input));
-    }
-
-    public function abrirCaja(Request $request, CajaComercial $cajas): JsonResponse
-    {
-        $input = $request->validate([
-            'id_turno_asignacion' => ['required', 'integer', 'min:1'],
-            'id_terminal' => ['required', 'integer', 'min:1'],
-            'monto_inicial' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
-        ]);
-
-        return response()->json(['id_sesion' => $cajas->abrir(
-            $request->user(), (int) $input['id_turno_asignacion'], (int) $input['id_terminal'], (string) $input['monto_inicial'],
-        )]);
     }
 
     public function buscarCodigo(Request $request, VentaPos $ventas): JsonResponse
@@ -65,20 +51,6 @@ class PuntoDeVentaController extends Controller
         ]);
 
         return response()->json($ventas->registrar($request->user(), $input));
-    }
-
-    public function cerrarCaja(Request $request, CajaComercial $cajas, int $sesion): JsonResponse
-    {
-        $input = $request->validate([
-            'monto_final_declarado' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
-            'motivo' => ['nullable', 'string', 'max:255'],
-        ]);
-        $result = $cajas->cerrar($request->user(), $sesion, (string) $input['monto_final_declarado'], $input['motivo'] ?? null);
-
-        return response()->json([
-            'id_sesion' => $result->id_sesion, 'estado' => $result->estado, 'efectivo_esperado' => $result->efectivo_esperado,
-            'diferencia' => $result->diferencia,
-        ]);
     }
 
     public function reservarPedido(Request $request, ReservasPedido $reservas, int $pedido): JsonResponse

@@ -14,7 +14,7 @@ class ModulosComercialesTest extends TestCase
     use RefreshDatabase;
 
     private const MODULES = ['catalogo-productos', 'catalogo-categorias', 'catalogo-presentaciones', 'catalogo-unidades',
-        'abastecimiento', 'proveedores', 'almacen', 'inventario', 'operacion-comercial'];
+        'abastecimiento', 'proveedores', 'almacen', 'inventario', 'operacion-comercial', 'caja'];
 
     public function test_commercial_modules_enforce_permissions_and_enable_operational_modules(): void
     {
@@ -30,7 +30,7 @@ class ModulosComercialesTest extends TestCase
             $id = DB::table('modulo')->where('codigo', $module)->value('idmodulo');
             $catalogo = $module === 'catalogo-productos';
             $abastecimiento = $module === 'abastecimiento';
-            $operativo = ! in_array($module, ['inventario', 'operacion-comercial'], true);
+            $operativo = ! in_array($module, ['inventario', 'operacion-comercial', 'caja'], true);
             $this->assertDatabaseHas('permisos', ['rolid' => $admin->id_rol, 'moduloid' => $id, 'r' => 1, 'w' => (int) $operativo, 'u' => (int) $operativo, 'd' => (int) $operativo]);
             $response = $this->get('/'.$module)->assertOk()
                 ->assertSee('data-commercial-theme="original"', false)

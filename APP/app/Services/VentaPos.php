@@ -97,8 +97,8 @@ class VentaPos
                     'monto' => (string) $pago['monto'], 'monto_recibido' => (string) $pago['recibido'],
                     'cambio' => (string) $pago['cambio'], 'fecha_pago' => $fecha->toDateTimeString(),
                 ], 'id_pago_venta');
-                DB::table('caja_movimiento')->insert([
-                    'id_sesion' => $sesion, 'id_usuario' => $actor->getKey(), 'id_forma_pago' => $pago['forma']->id_forma_pago,
+                $caja->movimientos()->create([
+                    'id_usuario' => $actor->getKey(), 'id_forma_pago' => $pago['forma']->id_forma_pago,
                     'tipo' => 'venta', 'monto' => (string) $pago['monto'], 'efectivo' => $pago['forma']->es_efectivo,
                     'origen' => 'pago_venta:'.$idPago, 'fecha' => $fecha->toDateTimeString(),
                 ]);
