@@ -20,6 +20,16 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     await sidebarToggle.click();
     const navigation = page.getByRole('navigation', { name: 'Menú principal' });
     await navigation.getByText('Catálogo maestro', { exact: true }).click();
+    for (const [nombre, icono] of [
+        ['Productos', 'package'],
+        ['Categorías', 'tags'],
+        ['Presentaciones', 'package-open'],
+        ['Unidades de medida', 'ruler'],
+    ]) {
+        const iconoEnlace = navigation.getByRole('link', { name: nombre, exact: true }).locator(`svg.lucide-${icono}`);
+        await expect(iconoEnlace).toBeVisible();
+        await expect(iconoEnlace).toHaveAttribute('aria-hidden', 'true');
+    }
     await navigation.getByRole('link', { name: 'Productos', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Productos', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Nuevo producto' })).toBeVisible();

@@ -24,12 +24,19 @@
                 @foreach($group['items'] as $item)
                     @php
                         $active = $estaActivo($item);
+                        $icono = match ($item['codigo']) {
+                            'catalogo-productos' => 'package',
+                            'catalogo-categorias' => 'tags',
+                            'catalogo-presentaciones' => 'package-open',
+                            'catalogo-unidades' => 'ruler',
+                            default => null,
+                        };
                     @endphp
                     <a href="{{ route($item['ruta']) }}" @class(['nav-item', 'active' => $active])
                         @if($active) aria-current="{{ request()->routeIs($item['ruta']) ? 'page' : 'location' }}" @endif
                         data-nav-option="{{ $item['codigo'] }}">
-                        @if($item['codigo'] === 'catalogo-productos')
-                            <i data-lucide="package" aria-hidden="true"></i>
+                        @if($icono)
+                            <i data-lucide="{{ $icono }}" aria-hidden="true"></i>
                         @else
                             <span class="nav-dot" aria-hidden="true"></span>
                         @endif
