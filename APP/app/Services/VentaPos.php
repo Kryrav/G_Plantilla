@@ -20,6 +20,35 @@ class VentaPos
         private Auditoria $auditoria,
     ) {}
 
+    public function buscarCodigo(UsuarioInterno $actor, string $codigo): array
+    {
+        $this->contexto->autorizar($actor, 'r');
+        $articulo = DB::table('codigo_barra_catalogo as c')
+            ->leftJoin('producto_presentacion as pp', 'pp.id', '=', 'c.id_presentacion')
+            ->join('producto as p', fn ($join) => $join->on('p.id_producto', '=', DB::raw('COALESCE(c.id_producto, pp.id_producto)')))
+            ->where('c.codigo', $codigo)
+            ->where('p.activo', true)->whereNull('p.eliminado_en')
+            ->where(fn ($query) => $query->whereNull('c.id_presentacion')->orWhere('pp.activo', true))
+            ->select('p.id_producto', 'p.nombre as producto', 'p.unidad_base', 'p.precio_venta', 'c.id_presentacion',
+                'pp.nombre as presentacion', 'pp.unidades_por_presentacion', 'pp.modo', 'pp.precio', 'pp.umbral', 'pp.descuento_pct')
+            ->first();
+        abort_unless($articulo, 404, 'Código sin presentación activa.');
+
+        $factor = BigDecimal::of((string) ($articulo->unidades_por_presentacion ?? 1));
+
+        return [
+            'id_producto' => $articulo->id_producto,
+            'id_presentacion' => $articulo->id_presentacion,
+            'producto' => $articulo->producto,
+            'presentacion' => $articulo->presentacion ?? 'Unidad base',
+            'unidad_base' => $articulo->unidad_base,
+            'unidades_por_presentacion' => (string) $factor,
+            'precio_regular' => (string) $this->precioBase($articulo, $articulo, $factor),
+            'umbral' => $articulo->modo === 'volumen' ? $articulo->umbral : null,
+            'descuento_pct' => $articulo->modo === 'volumen' ? $articulo->descuento_pct : null,
+        ];
+    }
+
     public function registrar(UsuarioInterno $actor, array $datos): array
     {
         $branch = $this->contexto->autorizar($actor, 'w');
@@ -108,15 +137,23 @@ class VentaPos
 
     private function precio(stdClass $producto, ?stdClass $presentacion, BigDecimal $cantidad, BigDecimal $factor): BigDecimal
     {
-        $precio = BigDecimal::of((string) $producto->precio_venta)->multipliedBy($factor);
-        if ($presentacion?->modo === 'independiente') {
-            abort_if($presentacion->precio === null, 422, 'Falta el precio independiente de la presentación.');
-            $precio = BigDecimal::of((string) $presentacion->precio);
-        } elseif ($presentacion?->modo === 'volumen' && $presentacion->umbral !== null && $cantidad->isGreaterThanOrEqualTo((string) $presentacion->umbral)) {
+        $precio = $this->precioBase($producto, $presentacion, $factor);
+        if ($presentacion?->modo === 'volumen' && $presentacion->umbral !== null && $cantidad->isGreaterThanOrEqualTo((string) $presentacion->umbral)) {
             $precio = $precio->multipliedBy(BigDecimal::of(100)->minus((string) $presentacion->descuento_pct))->dividedBy(100, 2, RoundingMode::HalfUp);
         }
 
         return $precio->toScale(2, RoundingMode::HalfUp);
+    }
+
+    private function precioBase(stdClass $producto, ?stdClass $presentacion, BigDecimal $factor): BigDecimal
+    {
+        if ($presentacion?->modo === 'independiente') {
+            abort_if($presentacion->precio === null, 422, 'Falta el precio independiente de la presentación.');
+
+            return BigDecimal::of((string) $presentacion->precio);
+        }
+
+        return BigDecimal::of((string) $producto->precio_venta)->multipliedBy($factor);
     }
 
     private function registrarLinea(int $id, array $linea, Sucursal $branch, UsuarioInterno $actor, string $fecha, string $ticket): void

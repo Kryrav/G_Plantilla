@@ -184,6 +184,20 @@
                     <label>Moneda <select><option>PEN (S/)</option><option>USD (Bs)</option></select></label>
                 </div>
             </div>
+            @unless($commercialPreview)
+                @can('module', ['operacion-comercial'])
+                    <form class="op-toolbar" method="GET" action="{{ route('pos.codigo') }}" id="posScan">
+                        <div class="op-toolbar-left">
+                            <label for="posScanCode">Código de barras
+                                <input id="posScanCode" name="codigo" maxlength="50" required autocomplete="off" autocapitalize="off" spellcheck="false"
+                                       placeholder="Escanea o escribe el código">
+                            </label>
+                            <button type="submit" class="btn-sm primary">Agregar por código</button>
+                        </div>
+                        <p class="op-muted" id="posScanStatus" role="status"></p>
+                    </form>
+                @endcan
+            @endunless
             <div class="op-toolbar" style="border-bottom:0;padding-bottom:0">
                 <div class="op-toolbar-left">
                     <label style="min-width:260px">Buscar producto <input id="posSearch" type="search" placeholder="Código o nombre..."></label>
@@ -207,7 +221,7 @@
             <div class="op-card-head">
                 <div>
                     <h2>Carrito / Ticket actual</h2>
-                    <p>Detalle del ticket en construcción.</p>
+                    <p>Carrito de referencia para revisar cantidades y precios.</p>
                 </div>
                 <span class="mono" id="posTicketNo">TCK-00046</span>
             </div>
@@ -215,8 +229,8 @@
                 <table class="op-table">
                     <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P.U.</th><th class="num">Importe</th><th></th></tr></thead>
                     <tbody id="posCartBody">
-                        <tr data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">Bolsa 1 kg</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="2" style="width:72px;margin:0"></td><td class="num">Bs 5.50</td><td class="num pos-line">Bs 11.00</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
-                        <tr data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">Lata 400 g</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="1" style="width:72px;margin:0"></td><td class="num">Bs 4.20</td><td class="num pos-line">Bs 4.20</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
+                        <tr data-key="demo:Arroz Superior" data-price="5.50"><td><strong>Arroz Superior</strong><div class="op-muted">Bolsa 1 kg</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="2" style="width:72px;margin:0"></td><td class="num">Bs 5.50</td><td class="num pos-line">Bs 11.00</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
+                        <tr data-key="demo:Leche Entera" data-price="4.20"><td><strong>Leche Entera</strong><div class="op-muted">Lata 400 g</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="1" style="width:72px;margin:0"></td><td class="num">Bs 4.20</td><td class="num pos-line">Bs 4.20</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -534,4 +548,3 @@
 </section>
 </div>
 @endsection
-

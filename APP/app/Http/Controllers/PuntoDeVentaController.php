@@ -38,6 +38,14 @@ class PuntoDeVentaController extends Controller
         )]);
     }
 
+    public function buscarCodigo(Request $request, VentaPos $ventas): JsonResponse
+    {
+        $input = $request->validate(['codigo' => ['required', 'string', 'max:50']]);
+
+        return response()->json($ventas->buscarCodigo($request->user(), $input['codigo']))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function registrarVenta(Request $request, VentaPos $ventas): JsonResponse
     {
         $input = $request->validate([
