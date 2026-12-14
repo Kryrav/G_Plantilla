@@ -207,6 +207,12 @@ test('crear un producto con foto, filtrarlo, consultar su ficha y quitar la foto
     await expect(alta.getByRole('alert')).toContainText('Revisa los campos marcados');
     await expect(alta.getByLabel('Nombre', { exact: true })).toHaveValue('Producto con foto');
     await elegirCategoria(alta, 'Categoría de la foto');
+    await alta.getByLabel('Precio de compra (Bs)', { exact: true }).fill('5.00');
+    await alta.getByLabel('Precio de venta (Bs)', { exact: true }).fill('4.99');
+    await alta.getByRole('button', { name: 'Guardar producto', exact: true }).click();
+    await expect(alta.getByText('El precio de venta debe ser igual o mayor al costo referencial.', { exact: true })).toBeVisible();
+    await expect(alta.getByLabel('Precio de compra (Bs)', { exact: true })).toHaveValue('5.00');
+    await alta.getByLabel('Precio de venta (Bs)', { exact: true }).fill('5.00');
     const imageData = await page.evaluate(() => {
         const canvas = document.createElement('canvas');
         canvas.width = 180;

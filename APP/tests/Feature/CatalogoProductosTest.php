@@ -78,6 +78,29 @@ class CatalogoProductosTest extends TestCase
         $this->assertDatabaseCount('movimiento_inventario', 0);
     }
 
+    public function test_product_sale_price_must_cover_the_reference_cost(): void
+    {
+        $this->seed();
+        $this->actingAs($this->usuario('administrador'));
+        $categoria = DB::table('categoria')->insertGetId(['nombre' => 'Productos con costo referencial'], 'id_categoria');
+        $producto = [
+            'nombre' => 'Bebida con costo referencial', 'id_categoria' => $categoria, 'unidad_base' => 'unidad',
+            'precio_compra' => '12.50', 'precio_venta' => '12.50', 'requiere_lote' => 0, 'requiere_vencimiento' => 0,
+            'publicado_web' => 0,
+        ];
+        $mensaje = 'El precio de venta debe ser igual o mayor al costo referencial.';
+        $this->post(self::RUTA.'/productos', array_replace($producto, ['precio_venta' => '12.49']))
+            ->assertSessionHasErrors(['precio_venta' => $mensaje]);
+        $this->assertDatabaseMissing('producto', ['nombre' => $producto['nombre']]);
+
+        $this->post(self::RUTA.'/productos', $producto)->assertSessionHasNoErrors()->assertRedirect(self::RUTA);
+        $id = DB::table('producto')->where('nombre', $producto['nombre'])->value('id_producto');
+        $this->put(self::RUTA.'/productos/'.$id, array_replace($producto, ['precio_compra' => '12.51']))
+            ->assertSessionHasErrors(['precio_venta' => $mensaje]);
+        $this->assertDatabaseHas('producto', ['id_producto' => $id, 'precio_compra' => '12.50', 'precio_venta' => '12.50']);
+        $this->assertDatabaseCount('historial_precio_catalogo', 1);
+    }
+
     public function test_product_creation_modal_reopens_with_validation_errors_and_old_input(): void
     {
         $this->seed();
@@ -537,6 +560,12 @@ class CatalogoProductosTest extends TestCase
         $this->assertDatabaseHas('stock_actual', ['id_producto' => $id, 'id_sucursal' => $central, 'cantidad_disponible' => 0]);
         $this->assertDatabaseCount('movimiento_inventario', 0);
         $this->post(self::RUTA.'/importar/confirmar', ['revision' => $revision])->assertSessionHasErrors('archivo');
+
+        $archivo = UploadedFile::fake()->createWithContent('precio-invalido.csv', "codigo_barras,precio_venta\n00076,6.19\n");
+        $this->post(self::RUTA.'/importar/revisar', ['modo' => 'actualizar', 'separador' => 'coma', 'archivo' => $archivo])
+            ->assertOk()->assertSee('El precio de venta debe ser igual o mayor al costo referencial.')
+            ->assertDontSee('Confirmar importación');
+        $this->assertDatabaseHas('producto', ['id_producto' => $id, 'precio_venta' => '8.50']);
 
         $archivo = UploadedFile::fake()->createWithContent('cambios.csv', "codigo_barras,precio_venta\n00076,9.00\n");
         $revision = $this->post(self::RUTA.'/importar/revisar', ['modo' => 'actualizar', 'separador' => 'coma', 'archivo' => $archivo])

@@ -104,6 +104,7 @@
                 @if(isset($modos['actualizar']))
                     <li>Para actualizar, indica <code>codigo_barras</code> y agrega las columnas que quieras cambiar. Una columna opcional vacía borra su valor. Las columnas omitidas conservan sus datos.</li>
                 @endif
+                <li>El precio de venta debe ser igual o mayor al costo referencial del producto.</li>
                 <li>Usa 1 o 0 en los controles de lote, vencimiento y publicación.</li>
             </ul>
             <div class="product-transfer-fields">

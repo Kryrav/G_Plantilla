@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -336,6 +337,10 @@ class CatalogoProductos
 
     public function validarFichaProducto(array $datos, ?stdClass $previo, bool $bloquear = false): void
     {
+        if (BigDecimal::of((string) $datos['precio_venta'])->isLessThan((string) $datos['precio_compra'])) {
+            $this->invalido('precio_venta', 'El precio de venta debe ser igual o mayor al costo referencial.');
+        }
+
         $this->referenciasProducto($datos, $previo, $previo?->activo ?? true, $bloquear);
         if ($previo && $datos['unidad_base'] !== $previo->unidad_base && $this->tieneHistorial($previo->id_producto)) {
             $this->invalido('unidad_base', 'La unidad base se conserva porque el producto ya tiene historial operativo.');

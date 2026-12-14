@@ -46,7 +46,7 @@
         'descripcion' => 'Opcional. Por ejemplo, sabor cola en envase retornable.',
         'unidad_base' => 'Así se cuenta el stock. Por ejemplo, unidad o kg.',
         'precio_compra' => 'Costo de referencia. Por ejemplo, Bs 5,00 por lata.',
-        'precio_venta' => 'Precio por unidad base. Por ejemplo, Bs 6,50 por lata.',
+        'precio_venta' => 'Por unidad base. Debe ser igual o mayor al costo referencial.',
     ];
     $controlesProducto = [
         'requiere_lote' => ['Exigir lote', 'Identifica la partida al recibir mercadería.'],
