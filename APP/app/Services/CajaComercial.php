@@ -6,8 +6,8 @@ use App\Models\CajaSesion;
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
 use Brick\Math\BigDecimal;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class CajaComercial
 {

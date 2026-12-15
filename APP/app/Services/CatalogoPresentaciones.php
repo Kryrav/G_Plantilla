@@ -149,7 +149,7 @@ class CatalogoPresentaciones
 
     private function validarPrecio(Producto $producto, array $datos, ?ProductoPresentacion $previo): void
     {
-        if ($previo && collect(HistorialPrecioCatalogo::CAMPOS['presentaciones'])->every(fn ($campo) => $previo->$campo == $datos[$campo])) {
+        if ($previo && collect(HistorialPrecioCatalogo::CAMPOS['presentaciones'])->every(fn ($campo) => $datos[$campo] == $previo->$campo)) {
             return;
         }
 
