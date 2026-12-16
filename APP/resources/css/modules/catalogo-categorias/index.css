@@ -1,0 +1,135 @@
+.product-dialog.category-dialog {
+    --category-dialog-padding: clamp(.95rem, 3vw, 1.35rem);
+    width: min(calc(100% - 1.5rem), 32rem);
+}
+
+.category-dialog .product-dialog-heading {
+    padding-inline: var(--category-dialog-padding);
+}
+
+.category-dialog-title {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.category-dialog-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.25rem;
+    height: 2.25rem;
+    border-radius: .65rem;
+    color: var(--mn-primary, var(--teal));
+    background: var(--mn-primary-container, #dff3e8);
+}
+
+.category-form-content {
+    padding: var(--category-dialog-padding);
+}
+
+.category-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+}
+
+.category-form label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--mn-on-surface, #343a40);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.category-form label .product-icon {
+    color: var(--mn-primary, var(--teal));
+}
+
+.category-form :is(input[type="text"], textarea) {
+    min-width: 0;
+    margin-top: .35rem;
+    padding: .65rem .75rem;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+
+.category-form textarea {
+    min-height: 5rem;
+    resize: vertical;
+}
+
+.category-form :is(input[type="text"], textarea):focus-visible {
+    outline: 2px solid var(--mn-primary, var(--teal));
+    outline-offset: 2px;
+}
+
+.mn-module .category-form [aria-invalid="true"] {
+    border-color: var(--mn-error, #ba1a1a);
+}
+
+.mn-module .category-form [aria-invalid="true"]:focus-visible {
+    outline-color: var(--mn-error, #ba1a1a);
+}
+
+.category-form small,
+.category-field-error {
+    display: block;
+    margin-top: .35rem;
+    font-size: .78rem;
+    line-height: 1.45;
+}
+
+.category-form small {
+    color: var(--mn-on-surface-variant, var(--muted));
+}
+
+.category-field-error,
+.category-form-alert {
+    color: var(--mn-error, #ba1a1a);
+}
+
+.category-form-alert {
+    margin-bottom: .85rem;
+    padding: .65rem .75rem;
+    border: 1px solid var(--mn-error-border, #f2cfc9);
+    border-radius: 8px;
+    background: var(--mn-error-container, #fff0ed);
+    font-size: .82rem;
+}
+
+.category-form .category-form-actions {
+    padding: .75rem var(--category-dialog-padding);
+    background: var(--mn-surface-container-low, #f7faf9);
+}
+
+.category-form-actions .button {
+    min-height: 2.75rem;
+    gap: .4rem;
+}
+
+@media (max-width: 480px) {
+    .category-form :is(input[type="text"], textarea) {
+        font-size: 1rem;
+    }
+
+    .category-form .category-form-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+    }
+
+    .category-form-actions .button {
+        padding-inline: .5rem;
+    }
+}
+
+.category-description {
+    overflow-wrap: anywhere;
+}
+
+.category-table .actions small {
+    display: block;
+    margin-top: .35rem;
+    text-align: right;
+}

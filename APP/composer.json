@@ -48,6 +48,12 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "quality": [
+            "@php vendor/bin/pint --test app routes config",
+            "@test",
+            "npm run build",
+            "npm run test:browser -- comercial.spec.js"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

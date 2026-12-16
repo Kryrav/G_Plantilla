@@ -10,11 +10,11 @@ class ContextoComercial
 {
     public function __construct(private AccesoUsuario $access) {}
 
-    public function autorizar(UsuarioInterno $actor, string $permiso): Sucursal
+    public function autorizar(UsuarioInterno $actor, string $permiso, string $modulo = 'operacion-comercial'): Sucursal
     {
         $sucursal = (int) session('sucursal_id');
         abort_unless($sucursal && $this->access->pertenece($actor, $sucursal)
-            && $this->access->permite($actor, 'operacion-comercial', $permiso, $sucursal, $actor->getKey()), 403);
+            && $this->access->permite($actor, $modulo, $permiso, $sucursal, $actor->getKey()), 403);
 
         $branch = Sucursal::findOrFail($sucursal);
         abort_unless(Institucion::whereKey($branch->id_institucion)->where('status', true)->exists(), 403);

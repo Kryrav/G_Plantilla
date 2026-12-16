@@ -44,6 +44,13 @@ return [
             'report' => true,
         ],
 
+        'product_photos' => [
+            'driver' => 'local',
+            'root' => env('PRODUCT_PHOTOS_PATH', storage_path('app/private/productos/fotos')),
+            'throw' => true,
+            'report' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

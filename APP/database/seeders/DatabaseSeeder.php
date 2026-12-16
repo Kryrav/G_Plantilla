@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             $parents = [];
             foreach (config('plantilla.modules') as $code => $module) {
                 $soloConsulta = $module['consulta'] ?? false;
+                $permiteMantenimiento = $module['mantenimiento'] ?? (! $soloConsulta || in_array($code, ['catalogo-productos', 'abastecimiento'], true));
                 if ($soloConsulta) {
                     DB::table('capacidad')->insertOrIgnore(['codigo' => $module['capacidad'], 'descripcion' => $module['titulo'], 'activo' => true]);
                 } else {
@@ -40,7 +41,7 @@ class DatabaseSeeder extends Seeder
                 MenuItem::firstOrCreate(['modulo_id' => $m->getKey()], ['titulo' => $module['titulo'], 'parent_id' => $parent->getKey(), 'ruta_nombre' => $code.'.index', 'orden' => $m->getKey() * 10]);
                 // firstOrCreate mantiene las modificaciones administrativas al repetir el seeder.
                 if (! DB::table('permisos')->where('rolid', $roles['administrador']->getKey())->where('moduloid', $m->getKey())->exists()) {
-                    DB::table('permisos')->insert(['rolid' => $roles['administrador']->getKey(), 'moduloid' => $m->getKey(), 'r' => true, 'w' => ! $soloConsulta, 'u' => ! $soloConsulta, 'd' => ! $soloConsulta]);
+                    DB::table('permisos')->insert(['rolid' => $roles['administrador']->getKey(), 'moduloid' => $m->getKey(), 'r' => true, 'w' => $permiteMantenimiento, 'u' => $permiteMantenimiento, 'd' => $permiteMantenimiento]);
                 }
                 DB::table('rol_capacidad')->insertOrIgnore(['id_rol' => $roles['administrador']->getKey(), 'capacidad' => $module['capacidad'], 'alcance' => 'global']);
                 if ($soloConsulta) {

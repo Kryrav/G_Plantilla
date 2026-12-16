@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\CajaComercial;
+use App\Http\Requests\CotizarVentaPosRequest;
+use App\Http\Requests\RegistrarVentaPosRequest;
 use App\Services\ReservasPedido;
 use App\Services\TurnosComerciales;
 use App\Services\VentaPos;
@@ -25,52 +26,23 @@ class PuntoDeVentaController extends Controller
         return response()->json($turnos->programar($request->user(), $input));
     }
 
-    public function abrirCaja(Request $request, CajaComercial $cajas): JsonResponse
+    public function buscarCodigo(Request $request, VentaPos $ventas): JsonResponse
     {
-        $input = $request->validate([
-            'id_turno_asignacion' => ['required', 'integer', 'min:1'],
-            'id_terminal' => ['required', 'integer', 'min:1'],
-            'monto_inicial' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
-        ]);
+        $input = $request->validate(['codigo' => ['required', 'string', 'max:50']]);
 
-        return response()->json(['id_sesion' => $cajas->abrir(
-            $request->user(), (int) $input['id_turno_asignacion'], (int) $input['id_terminal'], (string) $input['monto_inicial'],
-        )]);
+        return response()->json($ventas->buscarCodigo($request->user(), $input['codigo']))
+            ->header('Cache-Control', 'private, no-store');
     }
 
-    public function registrarVenta(Request $request, VentaPos $ventas): JsonResponse
+    public function cotizar(CotizarVentaPosRequest $request, VentaPos $ventas): JsonResponse
     {
-        $input = $request->validate([
-            'clave' => ['required', 'string', 'alpha_dash:ascii', 'max:80'],
-            'id_sesion' => ['required', 'integer', 'min:1'],
-            'id_cliente' => ['nullable', 'integer', 'min:1'],
-            'lineas' => ['required', 'list', 'min:1', 'max:100'],
-            'lineas.*' => ['required', 'array:id_producto,id_presentacion,cantidad'],
-            'lineas.*.id_producto' => ['required', 'integer', 'min:1'],
-            'lineas.*.id_presentacion' => ['nullable', 'integer', 'min:1'],
-            'lineas.*.cantidad' => ['required', 'numeric', 'decimal:0,3', 'between:0.001,999999999999.999'],
-            'pagos' => ['required', 'list', 'min:1', 'max:10'],
-            'pagos.*' => ['required', 'array:id_forma_pago,monto,recibido'],
-            'pagos.*.id_forma_pago' => ['required', 'integer', 'min:1'],
-            'pagos.*.monto' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
-            'pagos.*.recibido' => ['nullable', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
-        ]);
-
-        return response()->json($ventas->registrar($request->user(), $input));
+        return response()->json($ventas->cotizar($request->user(), $request->validated()))
+            ->header('Cache-Control', 'private, no-store');
     }
 
-    public function cerrarCaja(Request $request, CajaComercial $cajas, int $sesion): JsonResponse
+    public function registrarVenta(RegistrarVentaPosRequest $request, VentaPos $ventas): JsonResponse
     {
-        $input = $request->validate([
-            'monto_final_declarado' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
-            'motivo' => ['nullable', 'string', 'max:255'],
-        ]);
-        $result = $cajas->cerrar($request->user(), $sesion, (string) $input['monto_final_declarado'], $input['motivo'] ?? null);
-
-        return response()->json([
-            'id_sesion' => $result->id_sesion, 'estado' => $result->estado, 'efectivo_esperado' => $result->efectivo_esperado,
-            'diferencia' => $result->diferencia,
-        ]);
+        return response()->json($ventas->registrar($request->user(), $request->validated()));
     }
 
     public function reservarPedido(Request $request, ReservasPedido $reservas, int $pedido): JsonResponse

@@ -1,14 +1,26 @@
 <?php
 
+use App\Http\Controllers\AbastecimientoController;
 use App\Http\Controllers\AparienciaWebController;
+use App\Http\Controllers\AsignacionProductoController;
+use App\Http\Controllers\CajaController;
+use App\Http\Controllers\CatalogoAnteriorController;
+use App\Http\Controllers\CatalogoCategoriasController;
+use App\Http\Controllers\CatalogoPresentacionesController;
+use App\Http\Controllers\CatalogoProductosController;
+use App\Http\Controllers\CatalogoUnidadesController;
 use App\Http\Controllers\CredencialEmpleadoController;
 use App\Http\Controllers\EmpleadoController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\InstitucionController;
+use App\Http\Controllers\IntercambioCategoriasController;
+use App\Http\Controllers\IntercambioProductosController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\ModuloComercialController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ProveedoresController;
 use App\Http\Controllers\PuntoDeVentaController;
 use App\Http\Controllers\SeguridadController;
 use Illuminate\Http\Request;
@@ -28,13 +40,90 @@ Route::middleware('auth')->group(function () {
     Route::put('/sitio-web/apariencia', [AparienciaWebController::class, 'publish'])->name('sitio-web.publish');
     Route::get('/institucion/{institucion}/editar', [InstitucionController::class, 'edit'])->whereNumber('institucion')->name('institucion.edit');
     Route::put('/institucion/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('institucion.update');
-    foreach (['catalogo-productos', 'abastecimiento', 'operacion-comercial'] as $module) {
-        Route::get('/'.$module, [ModuloComercialController::class, 'show'])->defaults('module', $module)->name($module.'.index');
+    Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
+    Route::get('/almacen', [AbastecimientoController::class, 'index'])->defaults('inicio', 'recepciones')->name('almacen.index');
+    Route::get('/almacen/compras-pendientes', [AbastecimientoController::class, 'pendientes'])->name('almacen.pendientes');
+    Route::prefix('catalogo-categorias')->name('catalogo-categorias.')->group(function () {
+        Route::get('/', [CatalogoCategoriasController::class, 'index'])->name('index');
+        Route::get('/nuevo', [CatalogoCategoriasController::class, 'form'])->name('create');
+        Route::get('/{id}/editar', [CatalogoCategoriasController::class, 'form'])->whereNumber('id')->name('edit');
+        Route::post('/', [CatalogoCategoriasController::class, 'save'])->name('store');
+        Route::put('/{id}', [CatalogoCategoriasController::class, 'save'])->whereNumber('id')->name('update');
+        Route::patch('/{id}/estado', [CatalogoCategoriasController::class, 'estado'])->whereNumber('id')->name('estado');
+        Route::get('/exportar', [IntercambioCategoriasController::class, 'configurarExportacion'])->name('exportar');
+        Route::get('/exportar/descargar', [IntercambioCategoriasController::class, 'exportar'])->name('exportar.descargar');
+        Route::get('/importar', [IntercambioCategoriasController::class, 'configurarImportacion'])->name('importar');
+        Route::get('/importar/plantilla', [IntercambioCategoriasController::class, 'plantilla'])->name('importar.plantilla');
+        Route::post('/importar/revisar', [IntercambioCategoriasController::class, 'revisar'])->block(30, 10)->name('importar.revisar');
+        Route::post('/importar/confirmar', [IntercambioCategoriasController::class, 'importar'])->block(30, 10)->name('importar.confirmar');
+    });
+    $controladoresCatalogo = [
+        'catalogo-presentaciones' => CatalogoPresentacionesController::class,
+        'catalogo-unidades' => CatalogoUnidadesController::class,
+        'proveedores' => ProveedoresController::class,
+    ];
+    foreach ($controladoresCatalogo as $modulo => $controlador) {
+        Route::prefix($modulo)->name($modulo.'.')->group(function () use ($controlador) {
+            Route::get('/', [$controlador, 'index'])->name('index');
+            Route::get('/nuevo', [$controlador, 'form'])->name('create');
+            Route::get('/{id}/editar', [$controlador, 'form'])->whereNumber('id')->name('edit');
+            Route::post('/', [$controlador, 'save'])->name('store');
+            Route::put('/{id}', [$controlador, 'save'])->whereNumber('id')->name('update');
+            Route::patch('/{id}/estado', [$controlador, 'estado'])->whereNumber('id')->name('estado');
+        });
     }
+    Route::prefix('catalogo-productos')->name('catalogo-productos.')->group(function () {
+        // Compatibilidad con las direcciones anteriores a la separación del catálogo.
+        foreach ([
+            'categorias' => CatalogoCategoriasController::class,
+            'presentaciones' => CatalogoPresentacionesController::class,
+            'unidades' => CatalogoUnidadesController::class,
+            'proveedores' => ProveedoresController::class,
+        ] as $segmento => $controlador) {
+            Route::get('/'.$segmento.'/nuevo', [$controlador, 'form']);
+            Route::get('/'.$segmento.'/{id}/editar', [$controlador, 'form'])->whereNumber('id');
+            Route::post('/'.$segmento, [$controlador, 'save']);
+            Route::put('/'.$segmento.'/{id}', [$controlador, 'save'])->whereNumber('id');
+            Route::patch('/'.$segmento.'/{id}/estado', [$controlador, 'estado'])->whereNumber('id');
+        }
+        Route::get('/', [CatalogoAnteriorController::class, 'index'])->name('index');
+        Route::get('/asignaciones', [AsignacionProductoController::class, 'index'])->name('asignaciones');
+        Route::post('/asignaciones/{id}', [AsignacionProductoController::class, 'store'])->whereNumber('id')->name('asignaciones.store');
+        Route::get('/exportar', [IntercambioProductosController::class, 'configurarExportacion'])->name('exportar');
+        Route::get('/exportar/descargar', [IntercambioProductosController::class, 'exportar'])->name('exportar.descargar');
+        Route::get('/importar', [IntercambioProductosController::class, 'configurarImportacion'])->name('importar');
+        Route::get('/importar/plantilla', [IntercambioProductosController::class, 'plantilla'])->name('importar.plantilla');
+        Route::post('/importar/revisar', [IntercambioProductosController::class, 'revisar'])->block(30, 10)->name('importar.revisar');
+        Route::post('/importar/confirmar', [IntercambioProductosController::class, 'importar'])->block(30, 10)->name('importar.confirmar');
+        Route::get('/{id}', [CatalogoProductosController::class, 'ficha'])->whereNumber('id')->name('show');
+        Route::get('/{id}/foto', [CatalogoProductosController::class, 'foto'])->whereNumber('id')->name('foto');
+        Route::get('/{id}/historial-precios', [CatalogoProductosController::class, 'historial'])->whereNumber('id')->name('historial');
+        Route::get('/{entidad}/nuevo', [CatalogoProductosController::class, 'form'])->where('entidad', 'productos')->name('create');
+        Route::get('/{entidad}/{id}/editar', [CatalogoProductosController::class, 'form'])->where('entidad', 'productos')->whereNumber('id')->name('edit');
+        Route::post('/{entidad}', [CatalogoProductosController::class, 'save'])->where('entidad', 'productos')->name('store');
+        Route::put('/{entidad}/{id}', [CatalogoProductosController::class, 'save'])->where('entidad', 'productos')->whereNumber('id')->name('update');
+        Route::patch('/{entidad}/{id}/estado', [CatalogoProductosController::class, 'estado'])->where('entidad', 'productos')->whereNumber('id')->name('estado');
+    });
+    Route::prefix('abastecimiento')->name('abastecimiento.')->group(function () {
+        $tipos = ['compras', 'recepciones'];
+        Route::get('/', [AbastecimientoController::class, 'index'])->name('index');
+        Route::get('/{tipo}/nuevo', [AbastecimientoController::class, 'create'])->whereIn('tipo', $tipos)->name('create');
+        Route::post('/{tipo}', [AbastecimientoController::class, 'store'])->whereIn('tipo', $tipos)->name('store');
+        Route::get('/{tipo}/{id}', [AbastecimientoController::class, 'show'])->whereIn('tipo', $tipos)->whereNumber('id')->name('show');
+        Route::patch('/{tipo}/{id}/anulacion', [AbastecimientoController::class, 'destroy'])->whereIn('tipo', $tipos)->whereNumber('id')->name('anular');
+    });
+    Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('module', 'operacion-comercial')->name('operacion-comercial.index');
+    Route::prefix('caja')->name('caja.')->group(function () {
+        Route::get('/', [CajaController::class, 'index'])->name('index');
+        Route::post('/sesiones', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('abrir');
+        Route::post('/sesiones/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cerrar');
+    });
     Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
         Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
-        Route::post('/cajas', [PuntoDeVentaController::class, 'abrirCaja'])->can('module', ["'operacion-comercial'", "'w'"])->name('cajas.abrir');
-        Route::post('/cajas/{sesion}/cierre', [PuntoDeVentaController::class, 'cerrarCaja'])->whereNumber('sesion')->can('module', ["'operacion-comercial'", "'u'"])->name('cajas.cerrar');
+        Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
+        Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
+        Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
+        Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.cotizar');
         Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
     });
     Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CajaSesion;
 use App\Models\Rol;
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
@@ -60,6 +61,34 @@ class IntegridadComercialTest extends TestCase
         $this->postJson('/operacion-comercial/pos/ventas', array_replace($venta, ['clave' => 'otra']))->assertConflict();
         $this->rechaza(fn () => DB::table('venta')->where('id_venta', $respuesta['id_venta'])->update(['total' => 1]));
         $this->rechaza(fn () => DB::table('movimiento_origen')->delete());
+    }
+
+    public function test_cash_module_can_open_and_close_its_own_session_without_sales_permission(): void
+    {
+        $d = $this->preparar();
+        $actor = $d['actor'];
+        $this->actingAs($actor);
+        $permisos = DB::table('permisos')->where('rolid', $actor->id_rol);
+        (clone $permisos)->where('moduloid', DB::table('modulo')->where('codigo', 'operacion-comercial')->value('idmodulo'))
+            ->update(['r' => false, 'w' => false, 'u' => false]);
+
+        $apertura = ['id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00'];
+        $this->get('/caja')->assertOk()->assertSee('Caja')->assertDontSee('Abrir caja');
+        $this->post('/caja/sesiones', $apertura)->assertForbidden();
+        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertForbidden();
+
+        $permisos->where('moduloid', DB::table('modulo')->where('codigo', 'caja')->value('idmodulo'))->update(['w' => true, 'u' => true]);
+        $this->get('/operacion-comercial')->assertForbidden();
+        $this->get('/caja')->assertOk()->assertSee('Abrir caja')->assertSee('Terminal administrativa 1');
+        $this->post('/caja/sesiones', $apertura)->assertRedirect('/caja');
+        $sesion = CajaSesion::where('id_usuario', $actor->getKey())->firstOrFail();
+
+        $this->get('/caja')->assertOk()->assertSee('Sesión #'.$sesion->id_sesion)->assertSee('Cerrar caja');
+        $this->postJson('/operacion-comercial/pos/ventas', ['id_sesion' => $sesion->id_sesion])->assertForbidden();
+        $this->from('/caja')->post('/caja/sesiones/'.$sesion->id_sesion.'/cierre', ['monto_final_declarado' => '48.00'])
+            ->assertRedirect('/caja')->assertSessionHasErrors('caja');
+        $this->post('/caja/sesiones/'.$sesion->id_sesion.'/cierre', ['monto_final_declarado' => '50.00'])->assertRedirect('/caja');
+        $this->get('/caja')->assertOk()->assertSee('Cerrada')->assertSee('Bs 50,00');
     }
 
     public function test_database_rejects_context_crossings_and_pos_cannot_use_reserved_stock(): void
@@ -187,8 +216,8 @@ class IntegridadComercialTest extends TestCase
 
     private function habilitar(UsuarioInterno $actor): void
     {
-        DB::table('permisos')->where('rolid', $actor->id_rol)->where('moduloid',
-            DB::table('modulo')->where('codigo', 'operacion-comercial')->value('idmodulo'))->update(['w' => true, 'u' => true]);
+        DB::table('permisos')->where('rolid', $actor->id_rol)->whereIn('moduloid',
+            DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
     }
 
     private function rechaza(Closure $operation): void

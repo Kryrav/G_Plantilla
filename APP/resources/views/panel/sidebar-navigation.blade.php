@@ -12,7 +12,10 @@
         </a>
         @foreach($navigation as $group)
             @php
-                $activeGroup = collect($group['items'])->contains(fn ($item) => request()->routeIs(str_replace('.index', '.*', $item['ruta'])));
+                $estaActivo = fn ($item) => isset($moduloNavegacion)
+                    ? $moduloNavegacion === $item['codigo']
+                    : request()->routeIs(str_replace('.index', '.*', $item['ruta']));
+                $activeGroup = collect($group['items'])->contains($estaActivo);
             @endphp
             <details class="nav-group" data-nav-group @if($activeGroup) open @endif>
                 <summary @class(['nav-group-heading', 'nav-group-active' => $activeGroup]) data-nav-group-title>
@@ -20,12 +23,24 @@
                 </summary>
                 @foreach($group['items'] as $item)
                     @php
-                        $active = request()->routeIs(str_replace('.index', '.*', $item['ruta']));
+                        $active = $estaActivo($item);
+                        $icono = match ($item['codigo']) {
+                            'catalogo-productos' => 'package',
+                            'catalogo-categorias' => 'tags',
+                            'catalogo-presentaciones' => 'package-open',
+                            'catalogo-unidades' => 'ruler',
+                            default => null,
+                        };
                     @endphp
                     <a href="{{ route($item['ruta']) }}" @class(['nav-item', 'active' => $active])
                         @if($active) aria-current="{{ request()->routeIs($item['ruta']) ? 'page' : 'location' }}" @endif
                         data-nav-option="{{ $item['codigo'] }}">
-                        <span class="nav-dot" aria-hidden="true"></span>{{ $item['titulo'] }}
+                        @if($icono)
+                            <i data-lucide="{{ $icono }}" aria-hidden="true"></i>
+                        @else
+                            <span class="nav-dot" aria-hidden="true"></span>
+                        @endif
+                        {{ $item['titulo'] }}
                         @if($active)<span class="nav-arrow" aria-hidden="true">›</span>@endif
                     </a>
                 @endforeach

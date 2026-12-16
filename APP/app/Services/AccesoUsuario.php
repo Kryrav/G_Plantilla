@@ -29,6 +29,9 @@ class AccesoUsuario
         if (! $scope) {
             return false;
         }
+        if ($module === 'inventario' && $scope === 'propio') {
+            return false;
+        }
         if (in_array($module, ['institucion', 'contactos', 'empleados', 'usuarios', 'roles', 'modulos', 'menu', 'sesiones', 'accesos', 'sitio-web'], true) && $scope !== 'global') {
             return false;
         }
@@ -45,6 +48,11 @@ class AccesoUsuario
         }
 
         return true;
+    }
+
+    public function puedeMantenerGlobal(UsuarioInterno $user, string $modulo, string $permiso): bool
+    {
+        return $this->permite($user, $modulo) && $this->alcance($user, $modulo, $permiso) === 'global';
     }
 
     public function pertenece(UsuarioInterno $user, int $sucursal): bool

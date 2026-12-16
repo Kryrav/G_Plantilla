@@ -9,6 +9,7 @@ const environment = {
     DB_CONNECTION: 'sqlite', DB_DATABASE: process.env.E2E_DATABASE,
     INSTITUTION_LOGOS_PATH: process.env.E2E_DATABASE + '.logos',
     EMPLOYEE_PHOTOS_PATH: process.env.E2E_DATABASE + '.photos',
+    PRODUCT_PHOTOS_PATH: process.env.E2E_DATABASE + '.products-photos',
     CACHE_STORE: 'array', SESSION_DRIVER: 'database', MAIL_MAILER: 'array', QUEUE_CONNECTION: 'sync',
 };
 export { environment };

@@ -4,15 +4,20 @@ namespace App\Livewire;
 
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class SelectorSucursal extends Component
 {
     public string $sucursal = '';
 
-    public function mount(): void
+    #[Locked]
+    public bool $enProductos = false;
+
+    public function mount(bool $enProductos = false): void
     {
         $this->sucursal = (string) session('sucursal_id', '');
+        $this->enProductos = $enProductos;
     }
 
     public function updatedSucursal(string $value)
@@ -23,7 +28,7 @@ class SelectorSucursal extends Component
         session()->flash('status', 'Sucursal activa actualizada.');
         session()->flash('status_type', 'info');
 
-        return $this->redirectRoute('dashboard.index');
+        return $this->redirectRoute($this->enProductos ? 'catalogo-productos.index' : 'dashboard.index');
     }
 
     public function render()

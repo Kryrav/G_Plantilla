@@ -10,43 +10,103 @@ if (root) {
 
   // Caja movimientos (mock)
   const movBody = document.getElementById('opMovBody');
-  const movSearch = document.getElementById('opMovSearch');
-  const movTipo = document.getElementById('opMovTipo');
-  const movCount = document.getElementById('opMovCount');
-  function filterMovs(){
-    const q = (movSearch.value||'').toLowerCase(); const tipo = movTipo.value;
-    let n=0; Array.from(movBody.querySelectorAll('tr')).forEach(tr=>{ const ok = (!tipo || tr.dataset.tipo===tipo) && tr.textContent.toLowerCase().includes(q); tr.style.display = ok?'':'none'; if(ok) n++; });
-    movCount.textContent = n + (n===1?' movimiento':' movimientos');
+  if (movBody) {
+    const movSearch = document.getElementById('opMovSearch');
+    const movTipo = document.getElementById('opMovTipo');
+    const movCount = document.getElementById('opMovCount');
+    function filterMovs(){
+      const q = (movSearch.value||'').toLowerCase(); const tipo = movTipo.value;
+      let n=0; Array.from(movBody.querySelectorAll('tr')).forEach(tr=>{ const ok = (!tipo || tr.dataset.tipo===tipo) && tr.textContent.toLowerCase().includes(q); tr.style.display = ok?'':'none'; if(ok) n++; });
+      movCount.textContent = n + (n===1?' movimiento':' movimientos');
+    }
+    movSearch.addEventListener('input', filterMovs); movTipo.addEventListener('change', filterMovs);
+    document.getElementById('opAddMov').addEventListener('click', ()=> document.getElementById('opMovFormMonto').focus());
+    document.getElementById('opClearMov').addEventListener('click', ()=>{ ['opMovFormMonto','opMovFormDesc','opMovFormRef'].forEach(id=>document.getElementById(id).value=''); document.getElementById('opMovFormTipo').value='INGRESO'; });
+    document.getElementById('opSaveMov').addEventListener('click', ()=>{
+      const tipo=document.getElementById('opMovFormTipo').value, monto=parseFloat(document.getElementById('opMovFormMonto').value||0), desc=(document.getElementById('opMovFormDesc').value||'Movimiento manual').trim(), ref=(document.getElementById('opMovFormRef').value||'—').trim();
+      if (!(monto > 0)) return;
+      const tr=document.createElement('tr'); tr.dataset.tipo=tipo;
+      const id = '#'+String(movBody.querySelectorAll('tr').length+1).padStart(3,'0');
+      const badge = tipo==='EGRESO' ? '<span class="pill-status danger">EGRESO</span>' : '<span class="pill-status">INGRESO</span>';
+      tr.innerHTML = `<td class="mono">${id}</td><td>2026-04-04 12:00</td><td>${badge}</td><td><strong>${desc.replace(/</g,'&lt;')}</strong></td><td class="mono">${ref.replace(/</g,'&lt;')}</td><td class="num">Bs ${monto.toFixed(2)}</td><td><span class="pill-status">VIGENTE</span></td>`;
+      movBody.prepend(tr); document.getElementById('opClearMov').click(); filterMovs();
+    });
   }
-  movSearch.addEventListener('input', filterMovs); movTipo.addEventListener('change', filterMovs);
-  document.getElementById('opAddMov').addEventListener('click', ()=> document.getElementById('opMovFormMonto').focus());
-  document.getElementById('opClearMov').addEventListener('click', ()=>{ ['opMovFormMonto','opMovFormDesc','opMovFormRef'].forEach(id=>document.getElementById(id).value=''); document.getElementById('opMovFormTipo').value='INGRESO'; });
-  document.getElementById('opSaveMov').addEventListener('click', ()=>{
-    const tipo=document.getElementById('opMovFormTipo').value, monto=parseFloat(document.getElementById('opMovFormMonto').value||0), desc=(document.getElementById('opMovFormDesc').value||'Movimiento manual').trim(), ref=(document.getElementById('opMovFormRef').value||'—').trim();
-    if (!(monto > 0)) return;
-    const tr=document.createElement('tr'); tr.dataset.tipo=tipo;
-    const id = '#'+String(movBody.querySelectorAll('tr').length+1).padStart(3,'0');
-    const badge = tipo==='EGRESO' ? '<span class="pill-status danger">EGRESO</span>' : '<span class="pill-status">INGRESO</span>';
-    tr.innerHTML = `<td class="mono">${id}</td><td>2026-04-04 12:00</td><td>${badge}</td><td><strong>${desc.replace(/</g,'&lt;')}</strong></td><td class="mono">${ref.replace(/</g,'&lt;')}</td><td class="num">Bs ${monto.toFixed(2)}</td><td><span class="pill-status">VIGENTE</span></td>`;
-    movBody.prepend(tr); document.getElementById('opClearMov').click(); filterMovs();
-  });
 
   // Clientes filter
   const cliSearch=document.getElementById('opCliSearch'), cliEstado=document.getElementById('opCliEstado'), cliBody=document.getElementById('opCliBody'), cliCount=document.getElementById('opCliCount');
   function filterCli(){ const q=(cliSearch.value||'').toLowerCase(), e=cliEstado.value; let n=0; Array.from(cliBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q) && (!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok)n++; }); cliCount.textContent=n+(n===1?' cliente':' clientes'); }
   cliSearch.addEventListener('input', filterCli); cliEstado.addEventListener('change', filterCli);
 
-  // POS
-  const posSearch=document.getElementById('posSearch'), posCatalog=document.getElementById('posCatalog'), cartBody=document.getElementById('posCartBody');
-  function money(v){ return 'Bs ' + Number(v).toFixed(2); }
-  function recalcPos(){ let sub=0; Array.from(cartBody.querySelectorAll('tr')).forEach(tr=>{ const qty=parseFloat(tr.querySelector('.pos-qty').value||0); const price=parseFloat(tr.dataset.price||0); const line=Math.max(0, qty)*price; tr.querySelector('.pos-line').textContent=money(line); sub+=line; }); document.getElementById('posSubtotal').textContent=money(sub); document.getElementById('posIgv').textContent=money(0); document.getElementById('posTotal').textContent=money(sub); }
-  posSearch.addEventListener('input', ()=>{ const q=(posSearch.value||'').toLowerCase(); Array.from(posCatalog.querySelectorAll('tr')).forEach(tr=> tr.style.display = tr.textContent.toLowerCase().includes(q)?'':'none'); });
-  posCatalog.addEventListener('click', (e)=>{ const btn=e.target.closest('[data-pos-add]'); if(!btn) return; const r=btn.closest('tr'); const name=r.dataset.name, pres=r.dataset.pres, price=parseFloat(r.dataset.price); const existing=Array.from(cartBody.querySelectorAll('tr')).find(tr=>tr.querySelector('strong').textContent===name); if(existing){ const q=existing.querySelector('.pos-qty'); q.value=String(parseFloat(q.value||0)+1); recalcPos(); return; }
-    const tr=document.createElement('tr'); tr.dataset.price=String(price); tr.innerHTML=`<td><strong>${name}</strong><div class="op-muted">${pres}</div></td><td class="num"><input class="pos-qty" type="number" min="1" value="1" style="width:72px;margin:0"></td><td class="num">${money(price)}</td><td class="num pos-line">${money(price)}</td><td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td>`; cartBody.appendChild(tr); recalcPos(); });
-  cartBody.addEventListener('input', (e)=>{ if(e.target.classList.contains('pos-qty')) recalcPos(); });
-  cartBody.addEventListener('click', (e)=>{ const btn=e.target.closest('[data-pos-del]'); if(!btn) return; btn.closest('tr').remove(); recalcPos(); });
-  document.getElementById('posClear').addEventListener('click', ()=>{ cartBody.innerHTML=''; recalcPos(); });
-  recalcPos();
+  if (root.querySelector("#posCatalog")) {
+    const posSearch = document.getElementById('posSearch');
+    const posCatalog = document.getElementById('posCatalog');
+    const cartBody = document.getElementById('posCartBody');
+    const money = value => 'Bs ' + value.toFixed(2);
+    const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
+
+    function recalcPos() {
+      let subtotal = 0;
+      for (const row of cartBody.rows) {
+        const quantity = Math.max(0, Number(row.querySelector('.pos-qty').value));
+        const discount = row.dataset.threshold && quantity >= Number(row.dataset.threshold) ? Number(row.dataset.discount) : 0;
+        const price = roundMoney(Number(row.dataset.price) * (100 - discount) / 100);
+        const amount = roundMoney(price * quantity);
+        row.querySelector('.pos-line').textContent = money(amount);
+        row.cells[2].textContent = money(price);
+        subtotal += amount;
+      }
+      document.getElementById('posSubtotal').textContent = money(subtotal);
+      document.getElementById('posIgv').textContent = money(0);
+      document.getElementById('posTotal').textContent = money(subtotal);
+    }
+
+    function addPosLine({ key, name, presentation, price, threshold, discount }) {
+      let row = [...cartBody.rows].find(line => line.dataset.key === key);
+      if (!row) {
+        row = cartBody.insertRow();
+        row.dataset.key = key;
+        row.innerHTML = `<td><strong></strong><div class="op-muted"></div></td>
+          <td class="num"><input class="pos-qty" type="number" min="1" value="0" aria-label="Cantidad" style="width:72px;margin:0"></td>
+          <td class="num"></td><td class="num pos-line"></td>
+          <td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td>`;
+        row.querySelector('strong').textContent = name;
+        row.querySelector('.op-muted').textContent = presentation;
+      }
+      row.dataset.price = price;
+      row.dataset.threshold = threshold ?? '';
+      row.dataset.discount = discount ?? '';
+      const quantity = row.querySelector('.pos-qty');
+      quantity.value = String(Math.max(0, Number(quantity.value)) + 1);
+      recalcPos();
+    }
+
+    posSearch.addEventListener('input', () => {
+      const query = posSearch.value.toLowerCase();
+      for (const row of posCatalog.rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+    });
+    posCatalog.addEventListener('click', event => {
+      const button = event.target.closest('[data-pos-add]');
+      if (!button) return;
+      const { name, pres, price } = button.closest('tr').dataset;
+      addPosLine({ key: 'demo:' + name, name, presentation: pres, price });
+    });
+    cartBody.addEventListener('input', event => {
+      if (event.target.classList.contains('pos-qty')) recalcPos();
+    });
+    cartBody.addEventListener('click', event => {
+      const button = event.target.closest('[data-pos-del]');
+      if (!button) return;
+      button.closest('tr').remove();
+      recalcPos();
+    });
+    document.getElementById('posClear').addEventListener('click', () => {
+      cartBody.replaceChildren();
+      recalcPos();
+    });
+
+    recalcPos();
+  }
 
   // Ventas
   const vForm=document.getElementById('vFormWrap');
