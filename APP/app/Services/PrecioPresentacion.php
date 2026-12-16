@@ -18,6 +18,16 @@ class PrecioPresentacion
         return BigDecimal::of((string) $producto->precio_venta)->multipliedBy($factor);
     }
 
+    public static function paraCantidad(object $producto, ?object $presentacion, BigDecimal $factor, BigDecimal $cantidad): BigDecimal
+    {
+        $precio = self::regular($producto, $presentacion, $factor);
+        if ($presentacion?->modo === 'volumen' && $presentacion->umbral !== null && $cantidad->isGreaterThanOrEqualTo((string) $presentacion->umbral)) {
+            return self::conDescuento($precio, (string) $presentacion->descuento_pct);
+        }
+
+        return $precio->toScale(2, RoundingMode::HalfUp);
+    }
+
     public static function conDescuento(BigDecimal $precio, string $porcentaje): BigDecimal
     {
         return $precio->multipliedBy(BigDecimal::of(100)->minus($porcentaje))->dividedBy(100, 2, RoundingMode::HalfUp);

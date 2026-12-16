@@ -6,7 +6,9 @@ use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
@@ -49,6 +51,24 @@ class VentaPos
         ];
     }
 
+    public function formasDePago(Sucursal $sucursal): Collection
+    {
+        return DB::table('forma_pago')->where('id_institucion', $sucursal->id_institucion)->where('activo', true)
+            ->orderBy('nombre')->get(['id_forma_pago', 'nombre', 'es_efectivo', 'requiere_cambio']);
+    }
+
+    public function cotizar(UsuarioInterno $actor, array $datos): array
+    {
+        $sucursal = $this->contexto->autorizar($actor, 'w');
+        $sesion = $this->cajas->sesionActual($actor, $sucursal);
+        abort_unless($sesion && $sesion->estado === 'abierta' && $sesion->id_sesion === (int) $datos['id_sesion'],
+            409, 'Abre una caja en la sucursal activa para cotizar el carrito.');
+
+        $lineas = $this->calcularLineas($datos['lineas'], bloquear: false);
+
+        return ['total' => (string) $this->total($lineas)];
+    }
+
     public function registrar(UsuarioInterno $actor, array $datos): array
     {
         $branch = $this->contexto->autorizar($actor, 'w');
@@ -73,11 +93,7 @@ class VentaPos
                 ->where('id_institucion', $branch->id_institucion)->where('activo', true)->whereNull('eliminado_en')->first() : null;
             abort_if(isset($datos['id_cliente']) && ! $cliente, 422, 'El cliente no está activo en esta institución.');
             $lineas = $this->calcularLineas($datos['lineas']);
-            $total = BigDecimal::zero()->toScale(2);
-            foreach ($lineas as $linea) {
-                $total = $total->plus($linea['subtotal']);
-            }
-            abort_if($total->isLessThanOrEqualTo(0) || $total->isGreaterThan('9999999999.99'), 422, 'La venta debe tener un total positivo dentro del rango.');
+            $total = $this->total($lineas);
             $pagos = $this->validarPagos($branch, $datos['pagos'], $total);
             $gestion = (int) $fecha->year;
             $id = DB::table('venta')->insertGetId([
@@ -114,14 +130,27 @@ class VentaPos
         }, 3);
     }
 
-    private function calcularLineas(array $lineas): array
+    private function total(array $lineas): BigDecimal
     {
-        return collect($lineas)->sortBy('id_producto')->map(function (array $linea): array {
+        $total = BigDecimal::zero()->toScale(2);
+        foreach ($lineas as $linea) {
+            $total = $total->plus($linea['subtotal']);
+        }
+        abort_if($total->isLessThanOrEqualTo(0) || $total->isGreaterThan('9999999999.99'), 422, 'La venta debe tener un total positivo dentro del rango.');
+
+        return $total;
+    }
+
+    private function calcularLineas(array $lineas, bool $bloquear = true): array
+    {
+        return collect($lineas)->sortBy('id_producto')->map(function (array $linea) use ($bloquear): array {
             $producto = DB::table('producto')->where('id_producto', $linea['id_producto'])
-                ->where('activo', true)->whereNull('eliminado_en')->lockForUpdate()->first();
+                ->where('activo', true)->whereNull('eliminado_en')
+                ->when($bloquear, fn (Builder $query) => $query->lockForUpdate())->first();
             abort_unless($producto, 422, 'El producto no está activo.');
             $presentacion = isset($linea['id_presentacion']) ? DB::table('producto_presentacion')->where('id', $linea['id_presentacion'])
-                ->where('id_producto', $producto->id_producto)->where('activo', true)->lockForUpdate()->first() : null;
+                ->where('id_producto', $producto->id_producto)->where('activo', true)
+                ->when($bloquear, fn (Builder $query) => $query->lockForUpdate())->first() : null;
             abort_if(isset($linea['id_presentacion']) && ! $presentacion, 422, 'La presentación no está activa para el producto.');
             $cantidad = BigDecimal::of((string) $linea['cantidad']);
             $factor = BigDecimal::of((string) ($presentacion?->unidades_por_presentacion ?? 1));
@@ -137,12 +166,7 @@ class VentaPos
 
     private function precio(stdClass $producto, ?stdClass $presentacion, BigDecimal $cantidad, BigDecimal $factor): BigDecimal
     {
-        $precio = PrecioPresentacion::regular($producto, $presentacion, $factor);
-        if ($presentacion?->modo === 'volumen' && $presentacion->umbral !== null && $cantidad->isGreaterThanOrEqualTo((string) $presentacion->umbral)) {
-            $precio = PrecioPresentacion::conDescuento($precio, (string) $presentacion->descuento_pct);
-        }
-
-        return $precio->toScale(2, RoundingMode::HalfUp);
+        return PrecioPresentacion::paraCantidad($producto, $presentacion, $factor, $cantidad);
     }
 
     private function registrarLinea(int $id, array $linea, Sucursal $branch, UsuarioInterno $actor, string $fecha, string $ticket): void

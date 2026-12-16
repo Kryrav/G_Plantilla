@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CotizarVentaPosRequest;
+use App\Http\Requests\RegistrarVentaPosRequest;
 use App\Services\ReservasPedido;
 use App\Services\TurnosComerciales;
 use App\Services\VentaPos;
@@ -32,25 +34,15 @@ class PuntoDeVentaController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function registrarVenta(Request $request, VentaPos $ventas): JsonResponse
+    public function cotizar(CotizarVentaPosRequest $request, VentaPos $ventas): JsonResponse
     {
-        $input = $request->validate([
-            'clave' => ['required', 'string', 'alpha_dash:ascii', 'max:80'],
-            'id_sesion' => ['required', 'integer', 'min:1'],
-            'id_cliente' => ['nullable', 'integer', 'min:1'],
-            'lineas' => ['required', 'list', 'min:1', 'max:100'],
-            'lineas.*' => ['required', 'array:id_producto,id_presentacion,cantidad'],
-            'lineas.*.id_producto' => ['required', 'integer', 'min:1'],
-            'lineas.*.id_presentacion' => ['nullable', 'integer', 'min:1'],
-            'lineas.*.cantidad' => ['required', 'numeric', 'decimal:0,3', 'between:0.001,999999999999.999'],
-            'pagos' => ['required', 'list', 'min:1', 'max:10'],
-            'pagos.*' => ['required', 'array:id_forma_pago,monto,recibido'],
-            'pagos.*.id_forma_pago' => ['required', 'integer', 'min:1'],
-            'pagos.*.monto' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
-            'pagos.*.recibido' => ['nullable', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
-        ]);
+        return response()->json($ventas->cotizar($request->user(), $request->validated()))
+            ->header('Cache-Control', 'private, no-store');
+    }
 
-        return response()->json($ventas->registrar($request->user(), $input));
+    public function registrarVenta(RegistrarVentaPosRequest $request, VentaPos $ventas): JsonResponse
+    {
+        return response()->json($ventas->registrar($request->user(), $request->validated()));
     }
 
     public function reservarPedido(Request $request, ReservasPedido $reservas, int $pedido): JsonResponse

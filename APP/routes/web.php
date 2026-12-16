@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
         Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
         Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
+        Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.cotizar');
         Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
     });
     Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])
