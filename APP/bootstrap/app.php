@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function () {
             Route::group([], __DIR__.'/../routes/sitio-web.php');
+            Route::middleware('web')->group(__DIR__.'/../routes/inventario_almacen.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
