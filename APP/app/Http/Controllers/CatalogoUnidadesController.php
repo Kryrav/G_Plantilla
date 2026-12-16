@@ -72,12 +72,11 @@ class CatalogoUnidadesController extends Controller
 
     private function autorizar(Request $request, string $permiso): void
     {
-        Gate::authorize('module', [self::MODULO]);
         abort_unless($this->puede($request, $permiso), 403);
     }
 
     private function puede(Request $request, string $permiso): bool
     {
-        return $this->acceso->alcance($request->user(), self::MODULO, $permiso) === 'global';
+        return $this->acceso->puedeMantenerGlobal($request->user(), self::MODULO, $permiso);
     }
 }

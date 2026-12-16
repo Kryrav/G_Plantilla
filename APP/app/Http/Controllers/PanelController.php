@@ -8,6 +8,7 @@ use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
 use App\Services\AccesoUsuario;
 use App\Services\Auditoria;
+use App\Services\RecursosAdministrativos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -103,19 +104,7 @@ class PanelController extends Controller
         if ($id && isset($data['activo']) && ! $data['activo'] && $record->activo) {
             Gate::authorize('module', [$module, 'd']);
         }
-        DB::transaction(function () use ($record, $data, $module, $request, $id) {
-            $before = $record->toArray();
-            $record->fill($data);
-            if (in_array($module, ['sucursales', 'contactos']) && ! $id) {
-                $record->id_institucion = Institucion::firstOrFail()->getKey();
-            }
-            $record->save();
-            if ($module === 'sucursales' && ! $id) {
-                $request->user()->sucursales()->syncWithoutDetaching([$record->getKey() => ['activo' => true]]);
-                $request->user()->increment('auth_version');
-            }
-            app(Auditoria::class)->registrar($module.($id ? '.actualizar' : '.crear'), $record->getTable().':'.$record->getKey(), ['antes' => $before, 'despues' => $record->toArray()], $module === 'sucursales' ? $record->getKey() : $record->id_sucursal);
-        });
+        app(RecursosAdministrativos::class)->guardar($record, $module, $data, $request->user());
 
         return redirect()->route($module.'.index')->with('status', 'Cambios guardados correctamente.')->with('status_type', 'success');
     }

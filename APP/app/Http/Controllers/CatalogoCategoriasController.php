@@ -99,12 +99,11 @@ class CatalogoCategoriasController extends Controller
 
     private function autorizar(Request $request, string $permiso): void
     {
-        Gate::authorize('module', [self::MODULO]);
         abort_unless($this->tienePermiso($request, $permiso), 403);
     }
 
     private function tienePermiso(Request $request, string $permiso): bool
     {
-        return $this->acceso->alcance($request->user(), self::MODULO, $permiso) === 'global';
+        return $this->acceso->puedeMantenerGlobal($request->user(), self::MODULO, $permiso);
     }
 }

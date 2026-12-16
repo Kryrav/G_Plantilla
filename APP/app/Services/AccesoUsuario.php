@@ -50,6 +50,11 @@ class AccesoUsuario
         return true;
     }
 
+    public function puedeMantenerGlobal(UsuarioInterno $user, string $modulo, string $permiso): bool
+    {
+        return $this->permite($user, $modulo) && $this->alcance($user, $modulo, $permiso) === 'global';
+    }
+
     public function pertenece(UsuarioInterno $user, int $sucursal): bool
     {
         return $user->sucursales()->where('sucursal.id', $sucursal)->where('sucursal.activo', true)->wherePivot('activo', true)->exists();
