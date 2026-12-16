@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbastecimientoController;
 use App\Http\Controllers\AparienciaWebController;
+use App\Http\Controllers\AsignacionProductoController;
 use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CatalogoAnteriorController;
 use App\Http\Controllers\CatalogoCategoriasController;
@@ -86,6 +87,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/'.$segmento.'/{id}/estado', [$controlador, 'estado'])->whereNumber('id');
         }
         Route::get('/', [CatalogoAnteriorController::class, 'index'])->name('index');
+        Route::get('/asignaciones', [AsignacionProductoController::class, 'index'])->name('asignaciones');
+        Route::post('/asignaciones/{id}', [AsignacionProductoController::class, 'store'])->whereNumber('id')->name('asignaciones.store');
         Route::get('/exportar', [IntercambioProductosController::class, 'configurarExportacion'])->name('exportar');
         Route::get('/exportar/descargar', [IntercambioProductosController::class, 'exportar'])->name('exportar.descargar');
         Route::get('/importar', [IntercambioProductosController::class, 'configurarImportacion'])->name('importar');

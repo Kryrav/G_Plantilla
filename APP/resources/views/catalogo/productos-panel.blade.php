@@ -35,6 +35,9 @@
     </div>
     @if($sucursalCatalogo || $puedeCrear)
         <div class="product-module-actions">
+            @if($sucursalCatalogo && $puedeEditar)
+                <a class="button secondary" href="{{ route('catalogo-productos.asignaciones') }}">Asignaciones por sucursal</a>
+            @endif
             @if($sucursalCatalogo && ($puedeCrear || $puedeEditar))
                 <a class="button secondary" href="{{ route('catalogo-productos.importar') }}">
                     <i data-lucide="upload" aria-hidden="true"></i>Importar

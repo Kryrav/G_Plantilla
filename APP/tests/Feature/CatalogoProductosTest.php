@@ -577,6 +577,45 @@ class CatalogoProductosTest extends TestCase
         $this->post(self::RUTA.'/importar/confirmar')->assertForbidden();
     }
 
+    public function test_legacy_product_can_be_assigned_once_without_inventing_stock_or_exposing_other_branches(): void
+    {
+        $this->seed();
+        $administrador = $this->usuario('administrador');
+        $central = Sucursal::where('codigo', 'CENTRAL')->value('id');
+        $norte = Sucursal::where('codigo', 'NORTE')->value('id');
+        $categoria = DB::table('categoria')->insertGetId(['nombre' => 'Asignaciones de prueba'], 'id_categoria');
+        $producto = DB::table('producto')->insertGetId([
+            'id_categoria' => $categoria, 'nombre' => 'Producto heredado para asignar', 'codigo_barras' => 'HER-003',
+        ], 'id_producto');
+        $this->actingAs($administrador)->withSession(['sucursal_id' => $central]);
+        $this->get(self::RUTA)->assertOk()->assertDontSee('Producto heredado para asignar');
+        $this->get(self::RUTA.'/asignaciones')->assertOk()->assertSee('Sin asignar');
+        $guardar = route('catalogo-productos.asignaciones.store', $producto);
+        $this->postJson($guardar, ['sucursal' => $norte])->assertUnprocessable();
+        $this->post($guardar, ['sucursal' => $central])->assertRedirect(self::RUTA.'/asignaciones');
+        $this->post($guardar, ['sucursal' => $central])->assertRedirect(self::RUTA.'/asignaciones');
+
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $producto, 'id_sucursal' => $central, 'cantidad_disponible' => 0]);
+        $this->assertDatabaseMissing('stock_actual', ['id_producto' => $producto, 'id_sucursal' => $norte]);
+        $this->assertSame(1, DB::table('auditoria_operacion')->where('operacion', 'catalogo.asignar_sucursal')->count());
+        $this->assertDatabaseCount('movimiento_inventario', 0);
+        $this->get(self::RUTA.'/asignaciones')->assertOk()->assertSee('Asignado con saldo cero');
+        $this->get(self::RUTA)->assertOk()->assertSee('Producto heredado para asignar');
+        $opciones = ['alcance' => 'todos', 'separador' => 'punto_coma', 'columnas' => ['codigo_barras']];
+        $csv = $this->get(route('catalogo-productos.exportar.descargar', $opciones))->assertOk()->streamedContent();
+        $this->assertStringContainsString('HER-003', $csv);
+
+        $administrador->sucursales()->syncWithoutDetaching([$norte => ['activo' => true]]);
+        $this->withSession(['sucursal_id' => $norte])->get(self::RUTA)->assertOk()->assertDontSee('Producto heredado para asignar');
+        $csv = $this->get(route('catalogo-productos.exportar.descargar', $opciones))->assertOk()->streamedContent();
+        $this->assertStringNotContainsString('HER-003', $csv);
+        $archivo = UploadedFile::fake()->createWithContent('heredado.csv', "codigo_barras,precio_venta\nHER-003,5.00\n");
+        $this->post(self::RUTA.'/importar/revisar', ['modo' => 'actualizar', 'separador' => 'coma', 'archivo' => $archivo])
+            ->assertOk()->assertSee('Indica el código de barras de un producto de la sucursal activa.');
+        $this->flushSession();
+        $this->actingAs($this->usuario('operador-sucursal'))->post($guardar, ['sucursal' => $central])->assertForbidden();
+    }
+
     public function test_import_requires_review_and_creates_or_updates_using_catalog_rules(): void
     {
         $this->seed();
