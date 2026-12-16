@@ -38,109 +38,75 @@ if (root) {
   function filterCli(){ const q=(cliSearch.value||'').toLowerCase(), e=cliEstado.value; let n=0; Array.from(cliBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q) && (!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok)n++; }); cliCount.textContent=n+(n===1?' cliente':' clientes'); }
   cliSearch.addEventListener('input', filterCli); cliEstado.addEventListener('change', filterCli);
 
-  const posSearch = document.getElementById('posSearch');
-  const posCatalog = document.getElementById('posCatalog');
-  const cartBody = document.getElementById('posCartBody');
-  const scanForm = document.getElementById('posScan');
-  const money = value => 'Bs ' + value.toFixed(2);
-  const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
+  if (root.querySelector("#posCatalog")) {
+    const posSearch = document.getElementById('posSearch');
+    const posCatalog = document.getElementById('posCatalog');
+    const cartBody = document.getElementById('posCartBody');
+    const money = value => 'Bs ' + value.toFixed(2);
+    const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
 
-  function recalcPos() {
-    let subtotal = 0;
-    for (const row of cartBody.rows) {
-      const quantity = Math.max(0, Number(row.querySelector('.pos-qty').value));
-      const discount = row.dataset.threshold && quantity >= Number(row.dataset.threshold) ? Number(row.dataset.discount) : 0;
-      const price = roundMoney(Number(row.dataset.price) * (100 - discount) / 100);
-      const amount = roundMoney(price * quantity);
-      row.querySelector('.pos-line').textContent = money(amount);
-      row.cells[2].textContent = money(price);
-      subtotal += amount;
-    }
-    document.getElementById('posSubtotal').textContent = money(subtotal);
-    document.getElementById('posIgv').textContent = money(0);
-    document.getElementById('posTotal').textContent = money(subtotal);
-  }
-
-  function addPosLine({ key, name, presentation, price, threshold, discount }) {
-    let row = [...cartBody.rows].find(line => line.dataset.key === key);
-    if (!row) {
-      row = cartBody.insertRow();
-      row.dataset.key = key;
-      row.innerHTML = `<td><strong></strong><div class="op-muted"></div></td>
-        <td class="num"><input class="pos-qty" type="number" min="1" value="0" aria-label="Cantidad" style="width:72px;margin:0"></td>
-        <td class="num"></td><td class="num pos-line"></td>
-        <td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td>`;
-      row.querySelector('strong').textContent = name;
-      row.querySelector('.op-muted').textContent = presentation;
-    }
-    row.dataset.price = price;
-    row.dataset.threshold = threshold ?? '';
-    row.dataset.discount = discount ?? '';
-    const quantity = row.querySelector('.pos-qty');
-    quantity.value = String(Math.max(0, Number(quantity.value)) + 1);
-    recalcPos();
-  }
-
-  posSearch.addEventListener('input', () => {
-    const query = posSearch.value.toLowerCase();
-    for (const row of posCatalog.rows) row.hidden = !row.textContent.toLowerCase().includes(query);
-  });
-  posCatalog.addEventListener('click', event => {
-    const button = event.target.closest('[data-pos-add]');
-    if (!button) return;
-    const { name, pres, price } = button.closest('tr').dataset;
-    addPosLine({ key: 'demo:' + name, name, presentation: pres, price });
-  });
-  cartBody.addEventListener('input', event => {
-    if (event.target.classList.contains('pos-qty')) recalcPos();
-  });
-  cartBody.addEventListener('click', event => {
-    const button = event.target.closest('[data-pos-del]');
-    if (!button) return;
-    button.closest('tr').remove();
-    recalcPos();
-  });
-  document.getElementById('posClear').addEventListener('click', () => {
-    cartBody.replaceChildren();
-    recalcPos();
-  });
-
-  scanForm?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const input = scanForm.elements.namedItem('codigo');
-    const status = document.getElementById('posScanStatus');
-    const code = input.value.trim();
-    if (!code) return;
-    const url = new URL(scanForm.action);
-    url.searchParams.set('codigo', code);
-    input.value = '';
-    input.focus();
-    status.textContent = 'Buscando código…';
-
-    try {
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!response.ok) {
-        status.textContent = response.status === 404 ? 'Código sin presentación activa.'
-          : response.status === 403 ? 'Revisa tu acceso a Operación comercial y la sucursal activa.'
-          : 'No se pudo consultar el código.';
-        return;
+    function recalcPos() {
+      let subtotal = 0;
+      for (const row of cartBody.rows) {
+        const quantity = Math.max(0, Number(row.querySelector('.pos-qty').value));
+        const discount = row.dataset.threshold && quantity >= Number(row.dataset.threshold) ? Number(row.dataset.discount) : 0;
+        const price = roundMoney(Number(row.dataset.price) * (100 - discount) / 100);
+        const amount = roundMoney(price * quantity);
+        row.querySelector('.pos-line').textContent = money(amount);
+        row.cells[2].textContent = money(price);
+        subtotal += amount;
       }
-      const result = await response.json();
-      const units = Number(result.unidades_por_presentacion);
-      addPosLine({
-        key: result.id_producto + ':' + (result.id_presentacion ?? 'base'),
-        name: result.producto,
-        presentation: result.presentacion + ' · ' + units + ' ' + result.unidad_base,
-        price: result.precio_regular,
-        threshold: result.umbral,
-        discount: result.descuento_pct,
-      });
-      status.textContent = 'Agregado: ' + result.producto + ' · ' + result.presentacion + '.';
-    } catch {
-      status.textContent = 'No se pudo consultar el código.';
+      document.getElementById('posSubtotal').textContent = money(subtotal);
+      document.getElementById('posIgv').textContent = money(0);
+      document.getElementById('posTotal').textContent = money(subtotal);
     }
-  });
-  recalcPos();
+
+    function addPosLine({ key, name, presentation, price, threshold, discount }) {
+      let row = [...cartBody.rows].find(line => line.dataset.key === key);
+      if (!row) {
+        row = cartBody.insertRow();
+        row.dataset.key = key;
+        row.innerHTML = `<td><strong></strong><div class="op-muted"></div></td>
+          <td class="num"><input class="pos-qty" type="number" min="1" value="0" aria-label="Cantidad" style="width:72px;margin:0"></td>
+          <td class="num"></td><td class="num pos-line"></td>
+          <td class="actions"><button type="button" class="btn-sm danger" data-pos-del>Quitar</button></td>`;
+        row.querySelector('strong').textContent = name;
+        row.querySelector('.op-muted').textContent = presentation;
+      }
+      row.dataset.price = price;
+      row.dataset.threshold = threshold ?? '';
+      row.dataset.discount = discount ?? '';
+      const quantity = row.querySelector('.pos-qty');
+      quantity.value = String(Math.max(0, Number(quantity.value)) + 1);
+      recalcPos();
+    }
+
+    posSearch.addEventListener('input', () => {
+      const query = posSearch.value.toLowerCase();
+      for (const row of posCatalog.rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+    });
+    posCatalog.addEventListener('click', event => {
+      const button = event.target.closest('[data-pos-add]');
+      if (!button) return;
+      const { name, pres, price } = button.closest('tr').dataset;
+      addPosLine({ key: 'demo:' + name, name, presentation: pres, price });
+    });
+    cartBody.addEventListener('input', event => {
+      if (event.target.classList.contains('pos-qty')) recalcPos();
+    });
+    cartBody.addEventListener('click', event => {
+      const button = event.target.closest('[data-pos-del]');
+      if (!button) return;
+      button.closest('tr').remove();
+      recalcPos();
+    });
+    document.getElementById('posClear').addEventListener('click', () => {
+      cartBody.replaceChildren();
+      recalcPos();
+    });
+
+    recalcPos();
+  }
 
   // Ventas
   const vForm=document.getElementById('vFormWrap');

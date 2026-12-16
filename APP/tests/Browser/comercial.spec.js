@@ -75,7 +75,8 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     await expect(page.getByRole('heading', { name: 'Caja', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Punto de venta', exact: true }).click();
     await expect(page).toHaveURL(/\/operacion-comercial#pos$/);
-    await page.getByRole('tab', { name: 'Punto de venta (POS)' }).click();
+    await expect(page.getByText('Abre una caja en esta sucursal para cobrar.')).toBeVisible();
+    await page.goto('/parametros/estilo-comercial/vista-previa/operacion-comercial?tema=original#pos');
     await page.locator('#posClear').click();
     await page.locator('#posCatalog').getByRole('button', { name: 'Agregar' }).first().click();
     await expect(page.locator('#posCartBody tr')).toHaveCount(1);
@@ -400,7 +401,6 @@ test('escanear la unidad y el pack agrega renglones distintos al carrito de caja
     await expect(page).toHaveURL(/\/catalogo-presentaciones\?.*modo=automatico/);
 
     await page.goto('/operacion-comercial#pos');
-    await page.getByRole('button', { name: 'Vaciar', exact: true }).click();
     const code = page.getByRole('textbox', { name: 'Código de barras' });
     const cart = page.locator('#posCartBody');
     for (const value of ['000355', '000355-P6', '000355-P6']) {
@@ -415,6 +415,68 @@ test('escanear la unidad y el pack agrega renglones distintos al carrito de caja
     await code.press('Enter');
     await expect(page.locator('#posScanStatus')).toHaveText('Código sin presentación activa.');
     await expect(cart.getByRole('row')).toHaveCount(2);
+});
+
+test('cobrar un paquete y recuperar la venta sin duplicarla después de perder la respuesta', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Usuario', { exact: true }).fill('revisor');
+    await page.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_PASSWORD);
+    await page.getByRole('button', { name: /Ingresar al sistema/ }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto('/caja');
+    await page.getByLabel('Turno').selectOption({ label: 'Turno de prueba POS (08:00–17:00)' });
+    await page.getByLabel('Terminal').selectOption({ label: 'Terminal administrativa 1' });
+    await page.getByLabel('Monto inicial (Bs)').fill('50');
+    await page.getByRole('button', { name: 'Abrir caja' }).click();
+    await expect(page.getByRole('heading', { name: /Sesión #/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Punto de venta', exact: true }).click();
+
+    const codigo = page.getByRole('textbox', { name: 'Código de barras' });
+    await codigo.fill('E2E-PAQUETE-06');
+    await codigo.press('Enter');
+    const carrito = page.locator('#posCartBody');
+    await expect(carrito.getByRole('row')).toContainText('Paquete prueba de cobro');
+    const botonTotal = page.getByRole('button', { name: 'Confirmar total' });
+    const botonCobrar = page.getByRole('button', { name: 'Cobrar / Registrar venta' });
+    await expect(botonCobrar).toBeDisabled();
+    await carrito.getByRole('spinbutton').fill('3');
+    await botonTotal.click();
+    await expect(page.locator('[data-pos-cotizacion]')).toContainText('Bs 99.00');
+    await botonCobrar.click();
+    await expect(page.locator('[data-pos-estado]')).toContainText('Existencia vendible insuficiente');
+    await expect(carrito.getByRole('spinbutton')).toHaveValue('3');
+
+    await carrito.getByRole('spinbutton').fill('1');
+    await botonTotal.click();
+    await expect(page.locator('[data-pos-cotizacion]')).toContainText('Bs 33.00');
+    await page.getByLabel('Forma de pago').selectOption({ label: 'Efectivo' });
+    await page.getByLabel('Monto recibido (Bs)').fill('40');
+    const ventas = /\/operacion-comercial\/pos\/ventas$/;
+    let enviada;
+    await page.route(ventas, async route => {
+        enviada = route.request().postDataJSON();
+        expect((await route.fetch()).ok()).toBe(true);
+        await route.abort();
+    }, { times: 1 });
+
+    await botonCobrar.click();
+    await expect(page.getByRole('button', { name: 'Reintentar cobro' })).toBeEnabled();
+    await page.reload();
+    await expect(carrito.getByRole('row')).toContainText('Paquete prueba de cobro');
+    const reenviada = page.waitForRequest(ventas);
+    await page.getByRole('button', { name: 'Reintentar cobro' }).click();
+    expect((await reenviada).postDataJSON()).toEqual(enviada);
+    await expect(page.locator('[data-pos-ticket]')).toContainText(/POS-\d+ · Bs 33\.00 · Cambio Bs 7\.00/);
+    await expect(carrito.getByRole('row')).toHaveCount(0);
+
+    await page.goto('/caja');
+    const movimientos = page.getByRole('region', { name: 'Tabla de movimientos de caja' });
+    await expect(movimientos.getByRole('row').filter({ hasText: /Venta/ })).toHaveCount(1);
+    await expect(movimientos.getByRole('row').filter({ hasText: /Venta/ })).toContainText('Bs 33,00');
+    await page.getByLabel('Efectivo contado (Bs)').fill('83');
+    await page.getByRole('button', { name: 'Cerrar caja' }).click();
+    await expect(page.getByText('Efectivo esperado', { exact: true })).toBeVisible();
+    await expect(page.getByText('Cerrada', { exact: true })).toBeVisible();
 });
 
 test('revisar, importar y exportar productos con las columnas elegidas', async ({ page }) => {

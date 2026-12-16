@@ -40,7 +40,8 @@ class ModulosComercialesTest extends TestCase
             } elseif ($abastecimiento) {
                 $response->assertSee('Registrar compra')->assertDontSee('Vista previa · Datos de ejemplo');
             } elseif ($module === 'operacion-comercial') {
-                $response->assertSee('Vista previa · Datos de ejemplo');
+                $response->assertSee('Punto de venta')->assertSee('muestran datos de ejemplo')
+                    ->assertDontSee('Las operaciones de esta pantalla son de demostración.');
             } else {
                 $response->assertDontSee('Vista previa · Datos de ejemplo');
             }
