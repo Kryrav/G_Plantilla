@@ -19,10 +19,13 @@ use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\ModuloComercialController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ParametrosController;
+use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ProveedoresController;
 use App\Http\Controllers\PuntoDeVentaController;
+use App\Http\Controllers\ReporteComercialController;
 use App\Http\Controllers\SeguridadController;
+use App\Http\Controllers\VentaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -123,14 +126,28 @@ Route::middleware('auth')->group(function () {
         Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
         Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
         Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
+        Route::get('/productos', [PuntoDeVentaController::class, 'buscarProductos'])->can('module', ["'operacion-comercial'"])->name('productos');
+        Route::get('/ventas', [VentaController::class, 'index'])->can('module', ["'operacion-comercial'"])->name('ventas.index');
+        Route::get('/ventas/{venta}/comprobante', [VentaController::class, 'comprobante'])->whereNumber('venta')->can('module', ["'operacion-comercial'"])->name('ventas.comprobante');
         Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
         Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.cotizar');
         Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
     });
-    Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])
-        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'w'"])->name('pedidos.reservar');
-    Route::post('/operacion-comercial/pedidos/{pedido}/cancelacion', [PuntoDeVentaController::class, 'cancelarPedido'])
-        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'u'"])->name('pedidos.cancelar');
+    Route::prefix('pedidos')->name('pedidos.')->group(function () {
+        Route::get('/', [PedidoController::class, 'index'])->can('module', ["'pedidos'"])->name('index');
+        Route::get('/crear', [PedidoController::class, 'crear'])->can('module', ["'pedidos'", "'w'"])->name('crear');
+        Route::post('/', [PedidoController::class, 'guardar'])->can('module', ["'pedidos'", "'w'"])->name('guardar');
+        Route::get('/{pedido}', [PedidoController::class, 'ver'])->whereNumber('pedido')->can('module', ["'pedidos'"])->name('ver');
+        Route::post('/{pedido}/reserva', [PedidoController::class, 'reservar'])->whereNumber('pedido')->can('module', ["'pedidos'", "'w'"])->name('reserva');
+        Route::post('/{pedido}/listo', [PedidoController::class, 'listo'])->whereNumber('pedido')->can('module', ["'pedidos'", "'u'"])->name('listo');
+        Route::post('/{pedido}/entrega', [PedidoController::class, 'entregar'])->whereNumber('pedido')->can('module', ["'pedidos'", "'u'"])->name('entregar');
+        Route::post('/{pedido}/cancelacion', [PedidoController::class, 'cancelar'])->whereNumber('pedido')->can('module', ["'pedidos'", "'u'"])->name('cancelacion');
+    });
+    Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PedidoController::class, 'reservar'])
+        ->whereNumber('pedido')->can('module', ["'pedidos'", "'w'"])->name('pedidos.reservar');
+    Route::post('/operacion-comercial/pedidos/{pedido}/cancelacion', [PedidoController::class, 'cancelar'])
+        ->whereNumber('pedido')->can('module', ["'pedidos'", "'u'"])->name('pedidos.cancelar');
+    Route::get('/reportes-comerciales', [ReporteComercialController::class, 'index'])->can('module', ["'reportes-comerciales'"])->name('reportes-comerciales.index');
     foreach (array_keys(config('recursos')) as $module) {
         if ($module === 'institucion') {
             continue;

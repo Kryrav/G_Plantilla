@@ -15,4 +15,5 @@ import './modules/catalogo-categorias/dialogo.js';
 import './modules/catalogo-presentaciones/form.js';
 import './modules/operacion-comercial/index.js';
 import './modules/operacion-comercial/pos.js';
+import './modules/pedidos/form.js';
 import './modules/commercial-theme.js';

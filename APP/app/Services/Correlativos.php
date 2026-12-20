@@ -17,6 +17,11 @@ class Correlativos
         return $this->siguiente($sucursal, $gestion, 'VENTA_POS');
     }
 
+    public function siguientePedido(int $sucursal, int $gestion): int
+    {
+        return $this->siguiente($sucursal, $gestion, 'PEDIDO');
+    }
+
     public function siguienteCompra(int $sucursal, int $gestion): int
     {
         return $this->siguiente($sucursal, $gestion, 'COMPRA');

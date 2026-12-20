@@ -22,8 +22,8 @@ class ContextoComercial
         return $branch;
     }
 
-    public function autorizarRegistro(UsuarioInterno $actor, string $permiso, Sucursal $branch, int $responsable): void
+    public function autorizarRegistro(UsuarioInterno $actor, string $permiso, Sucursal $branch, int $responsable, string $modulo = 'operacion-comercial'): void
     {
-        abort_unless($this->access->permite($actor, 'operacion-comercial', $permiso, $branch->id, $responsable), 403);
+        abort_unless($this->access->permite($actor, $modulo, $permiso, $branch->id, $responsable), 403);
     }
 }

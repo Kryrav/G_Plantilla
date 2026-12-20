@@ -1,4 +1,4 @@
-<section class="op-panel" id="op-panel-pos" data-op-panel="pos" data-pos-real>
+<section class="op-panel" id="op-panel-pos" data-op-panel="pos" data-pos-real data-url-comprobante="{{ route('pos.ventas.comprobante', 0) }}">
     <div class="op-split">
         <section class="op-card" aria-labelledby="pos-operativo-titulo">
             <div class="op-card-head">
@@ -19,6 +19,12 @@
                     </div>
                     <p class="op-muted" id="posScanStatus" role="status"></p>
                 </form>
+                <form class="op-toolbar" action="{{ route('pos.productos') }}" method="GET" data-pos-buscar>
+                    <label>Buscar por nombre<input type="search" name="q" minlength="2" maxlength="80" required autocomplete="off"></label>
+                    <button class="btn-sm" type="submit">Buscar productos</button>
+                </form>
+                <p data-pos-busqueda-estado role="status"></p>
+                <ul class="actions" data-pos-resultados aria-label="Productos vendibles"></ul>
             @else
                 <div class="op-card-body"><p>Selecciona una sucursal activa para consultar productos.</p></div>
             @endif
@@ -65,6 +71,7 @@
                     </form>
                     <p class="op-muted" data-pos-estado role="status"></p>
                     <p data-pos-ticket role="status" hidden></p>
+                    <a class="button secondary" data-pos-comprobante hidden>Ver comprobante</a>
                 @elseif($cajaPos)
                     <p class="notice">Activa una forma de pago para registrar ventas.</p>
                 @elseif($puedeCobrarPos)

@@ -2,15 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\Cliente;
+use App\Models\Pedido;
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
+use App\Models\Venta;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use stdClass;
 
 class VentaPos
 {
@@ -20,11 +21,15 @@ class VentaPos
         private ExistenciasComerciales $existencias,
         private Correlativos $correlativos,
         private Auditoria $auditoria,
+        private LineasComerciales $calculo,
+        private CatalogoPos $catalogo,
+        private ConsultaCatalogoInventario $inventario,
+        private ReservasPedido $reservas,
     ) {}
 
     public function buscarCodigo(UsuarioInterno $actor, string $codigo): array
     {
-        $this->contexto->autorizar($actor, 'r');
+        $sucursal = $this->contexto->autorizar($actor, 'r');
         $articulo = DB::table('codigo_barra_catalogo as c')
             ->leftJoin('producto_presentacion as pp', 'pp.id', '=', 'c.id_presentacion')
             ->join('producto as p', fn ($join) => $join->on('p.id_producto', '=', DB::raw('COALESCE(c.id_producto, pp.id_producto)')))
@@ -36,19 +41,9 @@ class VentaPos
             ->first();
         abort_unless($articulo, 404, 'Código sin presentación activa.');
 
-        $factor = BigDecimal::of((string) ($articulo->unidades_por_presentacion ?? 1));
+        $articulo->vendible = $this->inventario->stockCatalogo($sucursal)->where('p.id_producto', $articulo->id_producto)->first()?->vendible ?? 0;
 
-        return [
-            'id_producto' => $articulo->id_producto,
-            'id_presentacion' => $articulo->id_presentacion,
-            'producto' => $articulo->producto,
-            'presentacion' => $articulo->presentacion ?? 'Unidad base',
-            'unidad_base' => $articulo->unidad_base,
-            'unidades_por_presentacion' => (string) $factor,
-            'precio_regular' => (string) PrecioPresentacion::regular($articulo, $articulo, $factor),
-            'umbral' => $articulo->modo === 'volumen' ? $articulo->umbral : null,
-            'descuento_pct' => $articulo->modo === 'volumen' ? $articulo->descuento_pct : null,
-        ];
+        return $this->catalogo->respuesta($articulo);
     }
 
     public function formasDePago(Sucursal $sucursal): Collection
@@ -64,23 +59,32 @@ class VentaPos
         abort_unless($sesion && $sesion->estado === 'abierta' && $sesion->id_sesion === (int) $datos['id_sesion'],
             409, 'Abre una caja en la sucursal activa para cotizar el carrito.');
 
-        $lineas = $this->calcularLineas($datos['lineas'], bloquear: false);
+        $lineas = $this->calculo->calcular($datos['lineas'], bloquear: false);
+        $saldos = $this->inventario->stockCatalogo($sucursal)->whereIn('p.id_producto', array_column($datos['lineas'], 'id_producto'))
+            ->get()->keyBy('id_producto');
+        $requeridos = [];
+        foreach ($lineas as $linea) {
+            $producto = $linea['producto'];
+            $id = $producto->id_producto;
+            $requeridos[$id] = ($requeridos[$id] ?? BigDecimal::zero())->plus($linea['base']);
+            abort_if($requeridos[$id]->isGreaterThan((string) ($saldos[$id]->vendible ?? 0)), 422, 'Existencia vendible insuficiente para '.$producto->nombre.'.');
+        }
 
-        return ['total' => (string) $this->total($lineas)];
+        return ['total' => (string) $this->calculo->total($lineas)];
     }
 
-    public function registrar(UsuarioInterno $actor, array $datos): array
+    public function registrar(UsuarioInterno $actor, array $datos, ?Pedido $pedido = null): array
     {
         $branch = $this->contexto->autorizar($actor, 'w');
         $fecha = now($branch->zona_horaria);
         $huella = hash('sha256', json_encode(Arr::sortRecursive($datos), JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($actor, $datos, $branch, $fecha, $huella): array {
+        return DB::transaction(function () use ($actor, $datos, $branch, $fecha, $huella, $pedido): array {
             $sesion = (int) $datos['id_sesion'];
             $caja = $this->cajas->bloquear($actor, $sesion, $branch->id);
             $scope = [
                 'id_usuario' => $actor->getKey(), 'id_sucursal' => $branch->id,
-                'operacion' => 'comercial.venta', 'clave' => $datos['clave'],
+                'operacion' => $pedido ? 'comercial.venta.pedido' : 'comercial.venta', 'clave' => $datos['clave'],
             ];
             $previa = DB::table('operacion_idempotente')->where($scope)->lockForUpdate()->first();
             if ($previa) {
@@ -89,37 +93,40 @@ class VentaPos
                 return json_decode($previa->resultado, true, flags: JSON_THROW_ON_ERROR);
             }
             abort_unless($caja->estado === 'abierta', 409, 'Abre una caja antes de registrar una venta.');
-            $cliente = isset($datos['id_cliente']) ? DB::table('cliente')->where('id_cliente', $datos['id_cliente'])
-                ->where('id_institucion', $branch->id_institucion)->where('activo', true)->whereNull('eliminado_en')->first() : null;
+            $cliente = isset($datos['id_cliente']) ? Cliente::query()->where('id_institucion', $branch->id_institucion)
+                ->where('activo', true)->find($datos['id_cliente']) : null;
             abort_if(isset($datos['id_cliente']) && ! $cliente, 422, 'El cliente no está activo en esta institución.');
-            $lineas = $this->calcularLineas($datos['lineas']);
-            $total = $this->total($lineas);
+            abort_if($pedido && ($pedido->id_sucursal !== $branch->id || (int) $pedido->gestion !== (int) $fecha->year), 409,
+                'El pedido debe pertenecer a la sucursal y gestión vigentes.');
+            $lineas = $pedido ? $this->lineasDePedido($pedido) : $this->calculo->calcular($datos['lineas']);
+            $total = $this->calculo->total($lineas);
             $pagos = $this->validarPagos($branch, $datos['pagos'], $total);
             $gestion = (int) $fecha->year;
-            $id = DB::table('venta')->insertGetId([
+            $venta = Venta::create([
                 'id_institucion' => $branch->id_institucion, 'id_sucursal' => $branch->id, 'gestion' => $gestion,
                 'numero_ticket' => $ticket = $this->ticket($branch->id, $gestion), 'id_usuario' => $actor->getKey(),
                 'id_cliente' => $cliente?->id_cliente, 'id_sesion' => $sesion, 'fecha_venta' => $fecha->toDateTimeString(),
                 'subtotal' => (string) $total, 'total' => (string) $total, 'estado' => 'pendiente',
-                'snapshot_cliente' => $cliente ? trim($cliente->nombre.' '.$cliente->apellido) : null,
+                'snapshot_cliente' => $pedido?->snapshot_cliente ?? $cliente?->nombreCompleto(),
                 'created_at' => now(), 'updated_at' => now(),
-            ], 'id_venta');
+            ]);
+            $id = $venta->getKey();
             foreach ($lineas as $linea) {
                 $this->registrarLinea((int) $id, $linea, $branch, $actor, $fecha->toDateTimeString(), $ticket);
             }
             foreach ($pagos as $pago) {
-                $idPago = DB::table('pago_venta')->insertGetId([
-                    'id_venta' => $id, 'id_forma_pago' => $pago['forma']->id_forma_pago, 'id_sesion' => $sesion,
+                $idPago = $venta->pagos()->create([
+                    'id_forma_pago' => $pago['forma']->id_forma_pago, 'id_sesion' => $sesion,
                     'monto' => (string) $pago['monto'], 'monto_recibido' => (string) $pago['recibido'],
                     'cambio' => (string) $pago['cambio'], 'fecha_pago' => $fecha->toDateTimeString(),
-                ], 'id_pago_venta');
+                ])->getKey();
                 $caja->movimientos()->create([
                     'id_usuario' => $actor->getKey(), 'id_forma_pago' => $pago['forma']->id_forma_pago,
                     'tipo' => 'venta', 'monto' => (string) $pago['monto'], 'efectivo' => $pago['forma']->es_efectivo,
                     'origen' => 'pago_venta:'.$idPago, 'fecha' => $fecha->toDateTimeString(),
                 ]);
             }
-            DB::table('venta')->where('id_venta', $id)->update(['estado' => 'pagada', 'updated_at' => now()]);
+            $venta->update(['estado' => 'pagada', 'updated_at' => now()]);
             $resultado = ['id_venta' => (int) $id, 'numero_ticket' => $ticket, 'total' => (string) $total];
             DB::table('operacion_idempotente')->insert($scope + [
                 'huella' => $huella, 'resultado' => json_encode($resultado, JSON_THROW_ON_ERROR),
@@ -130,49 +137,33 @@ class VentaPos
         }, 3);
     }
 
-    private function total(array $lineas): BigDecimal
+    private function lineasDePedido(Pedido $pedido): array
     {
-        $total = BigDecimal::zero()->toScale(2);
-        foreach ($lineas as $linea) {
-            $total = $total->plus($linea['subtotal']);
-        }
-        abort_if($total->isLessThanOrEqualTo(0) || $total->isGreaterThan('9999999999.99'), 422, 'La venta debe tener un total positivo dentro del rango.');
+        return $pedido->detalles()->orderBy('id_producto')->orderBy('id_detalle_pedido')->get()
+            ->map(function ($detalle): array {
+                $producto = DB::table('producto')->where('id_producto', $detalle->id_producto)->lockForUpdate()->firstOrFail();
+                $presentacion = $detalle->id_producto_presentacion ? (object) [
+                    'id' => $detalle->id_producto_presentacion, 'nombre' => $detalle->presentacion,
+                ] : null;
 
-        return $total;
-    }
-
-    private function calcularLineas(array $lineas, bool $bloquear = true): array
-    {
-        return collect($lineas)->sortBy('id_producto')->map(function (array $linea) use ($bloquear): array {
-            $producto = DB::table('producto')->where('id_producto', $linea['id_producto'])
-                ->where('activo', true)->whereNull('eliminado_en')
-                ->when($bloquear, fn (Builder $query) => $query->lockForUpdate())->first();
-            abort_unless($producto, 422, 'El producto no está activo.');
-            $presentacion = isset($linea['id_presentacion']) ? DB::table('producto_presentacion')->where('id', $linea['id_presentacion'])
-                ->where('id_producto', $producto->id_producto)->where('activo', true)
-                ->when($bloquear, fn (Builder $query) => $query->lockForUpdate())->first() : null;
-            abort_if(isset($linea['id_presentacion']) && ! $presentacion, 422, 'La presentación no está activa para el producto.');
-            $cantidad = BigDecimal::of((string) $linea['cantidad']);
-            $factor = BigDecimal::of((string) ($presentacion?->unidades_por_presentacion ?? 1));
-            $precio = $this->precio($producto, $presentacion, $cantidad, $factor);
-            $base = $cantidad->multipliedBy($factor)->toScale(3, RoundingMode::HalfUp);
-            $subtotal = $cantidad->multipliedBy($precio)->toScale(2, RoundingMode::HalfUp);
-            abort_if($base->isLessThanOrEqualTo(0) || $base->isGreaterThan('999999999999.999')
-                || $precio->isGreaterThan('9999999999.99') || $precio->isLessThan(0), 422, 'La conversión o el precio del producto excede el rango.');
-
-            return compact('producto', 'presentacion', 'cantidad', 'factor', 'precio', 'base', 'subtotal');
-        })->values()->all();
-    }
-
-    private function precio(stdClass $producto, ?stdClass $presentacion, BigDecimal $cantidad, BigDecimal $factor): BigDecimal
-    {
-        return PrecioPresentacion::paraCantidad($producto, $presentacion, $factor, $cantidad);
+                return [
+                    'producto' => $producto, 'presentacion' => $presentacion, 'pedido' => $detalle,
+                    'cantidad' => BigDecimal::of((string) $detalle->cantidad),
+                    'base' => BigDecimal::of((string) $detalle->cantidad_base),
+                    'factor' => BigDecimal::of((string) $detalle->factor),
+                    'precio' => BigDecimal::of((string) $detalle->precio_unitario),
+                    'subtotal' => BigDecimal::of((string) $detalle->subtotal),
+                ];
+            })->all();
     }
 
     private function registrarLinea(int $id, array $linea, Sucursal $branch, UsuarioInterno $actor, string $fecha, string $ticket): void
     {
         $producto = $linea['producto'];
-        $lotes = $this->existencias->asignar($producto, $branch->id, $linea['base'], $fecha);
+        $detallePedido = $linea['pedido'] ?? null;
+        $lotes = $detallePedido
+            ? $this->reservas->consumirLinea($detallePedido, $producto, $branch, $fecha)
+            : $this->existencias->asignar($producto, $branch->id, $linea['base'], $fecha);
         $costo = BigDecimal::zero();
         foreach ($lotes as $item) {
             $costo = $costo->plus($item['cantidad']->multipliedBy((string) ($item['lote']->costo_unitario ?? $producto->precio_compra)));
@@ -180,15 +171,15 @@ class VentaPos
         $detalle = DB::table('detalle_venta')->insertGetId([
             'id_venta' => $id, 'id_producto' => $producto->id_producto, 'id_producto_presentacion' => $linea['presentacion']?->id,
             'cantidad' => (string) $linea['cantidad'], 'cantidad_base' => (string) $linea['base'], 'factor' => (string) $linea['factor'],
-            'presentacion' => $linea['presentacion']?->nombre, 'descripcion' => $producto->nombre, 'unidad_base' => $producto->unidad_base,
-            'precio_unitario' => (string) $linea['precio'], 'costo_unitario' => (string) $costo->dividedBy($linea['cantidad'], 6, RoundingMode::HalfUp),
+            'presentacion' => $linea['presentacion']?->nombre, 'descripcion' => $detallePedido?->descripcion ?? $producto->nombre, 'unidad_base' => $detallePedido?->unidad_base ?? $producto->unidad_base,
+            'precio_unitario' => (string) $linea['precio'], 'descuento' => $detallePedido?->descuento ?? 0, 'costo_unitario' => (string) $costo->dividedBy($linea['cantidad'], 6, RoundingMode::HalfUp),
             'costo_total' => (string) $costo->toScale(2, RoundingMode::HalfUp), 'subtotal' => (string) $linea['subtotal'],
         ], 'id_detalle_venta');
         foreach ($lotes as $item) {
             $movimiento = DB::table('movimiento_inventario')->insertGetId([
                 'id_producto' => $producto->id_producto, 'id_persona' => $actor->getKey(), 'id_sucursal' => $branch->id,
                 'id_lote' => $item['lote']->id_lote, 'tipo' => 'salida', 'cantidad' => (string) $item['cantidad'],
-                'referencia' => $ticket, 'motivo' => 'Venta POS', 'fecha_movimiento' => $fecha,
+                'referencia' => $ticket, 'motivo' => $detallePedido ? 'Entrega de pedido' : 'Venta POS', 'fecha_movimiento' => $fecha,
             ], 'id_movimiento');
             DB::table('movimiento_origen')->insert(['id_movimiento' => $movimiento, 'id_detalle_venta' => $detalle]);
         }

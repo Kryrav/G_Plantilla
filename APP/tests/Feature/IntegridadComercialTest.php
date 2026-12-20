@@ -144,7 +144,80 @@ class IntegridadComercialTest extends TestCase
         $this->assertDatabaseHas('pedido_estado', ['codigo' => 'pendiente', 'nombre' => 'Personalizado']);
     }
 
-    private function preparar(): array
+    public function test_pedido_se_reserva_y_se_entrega_con_un_solo_cobro(): void
+    {
+        $d = $this->preparar();
+        $this->actingAs($d['actor']);
+        $entrada = [
+            'clave' => 'pedido-demostracion', 'entrega' => $d['fecha'].'T14:00',
+            'documento' => 'CI-PRUEBA', 'nombre_cliente' => 'Cliente del kiosco',
+            'lineas' => [['id_producto' => $d['producto'], 'cantidad' => '3']],
+        ];
+        $this->postJson('/pedidos', $entrada)->assertForbidden();
+        $this->habilitar($d['actor']);
+        $this->get('/pedidos/crear')->assertOk()->assertSee('Nuevo pedido');
+        $caja = $this->postJson('/caja/sesiones', [
+            'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '20.00',
+        ])->assertOk()->json('id_sesion');
+        $id = $this->postJson('/pedidos', $entrada)->assertOk()->json('id_pedido');
+        $this->postJson('/pedidos', $entrada)->assertOk()->assertJsonPath('id_pedido', $id);
+        $this->get('/pedidos')->assertOk()->assertSee('Cliente del kiosco');
+        $this->get("/pedidos/{$id}")->assertOk()->assertSee('Confirmar reserva');
+        $this->postJson("/pedidos/{$id}/reserva", ['vence_en' => $d['fecha'].'T16:00'])->assertOk()->assertJsonPath('reservas', 2);
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'cantidad_disponible' => 7]);
+        $this->getJson('/operacion-comercial/pos/productos?q=Producto')->assertOk()->assertJsonPath('0.vendible', '4');
+        $this->postJson("/pedidos/{$id}/listo")->assertOk();
+        $pago = ['id_sesion' => $caja, 'id_forma_pago' => $d['efectivo'], 'recibido' => '20.00'];
+        $venta = $this->postJson("/pedidos/{$id}/entrega", $pago)->assertOk()->json('id_venta');
+        $this->postJson("/pedidos/{$id}/entrega", $pago)->assertOk()->assertJsonPath('id_venta', $venta);
+        $this->postJson("/pedidos/{$id}/cancelacion")->assertConflict();
+        $this->assertDatabaseHas('pedido', ['id_pedido' => $id, 'id_venta' => $venta]);
+        $this->assertDatabaseHas('pedido_programacion', ['id_pedido' => $id, 'estado' => 'entregado']);
+        $this->assertDatabaseCount('venta', 1);
+        $this->assertDatabaseCount('caja_movimiento', 1);
+        $this->assertDatabaseCount('movimiento_origen', 2);
+        $this->assertSame(2, DB::table('reserva_inventario')->where('estado', 'consumida')->count());
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'cantidad_disponible' => 4]);
+        $this->get("/operacion-comercial/pos/ventas/{$venta}/comprobante")->assertOk()->assertSee('Comprobante interno')->assertSee('Cliente del kiosco');
+        $this->get('/reportes-comerciales?tipo=ventas')->assertOk()->assertSee('16,50');
+    }
+
+    public function test_venta_fraccionada_y_egresos_cuadran_con_el_arqueo(): void
+    {
+        $d = $this->preparar('kg');
+        $this->actingAs($d['actor']);
+        $this->habilitar($d['actor']);
+        $caja = $this->postJson('/caja/sesiones', [
+            'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00',
+        ])->assertOk()->json('id_sesion');
+        $negocio = ['id_sesion' => $caja, 'lineas' => [['id_producto' => $d['producto'], 'cantidad' => '0.500']]];
+        $discreto = DB::table('producto')->insertGetId([
+            'id_categoria' => DB::table('producto')->where('id_producto', $d['producto'])->value('id_categoria'),
+            'nombre' => 'Empaque individual', 'unidad_base' => 'unidad', 'precio_venta' => 5.5,
+        ], 'id_producto');
+        $this->postJson('/operacion-comercial/pos/ventas/cotizacion', [
+            'id_sesion' => $caja, 'lineas' => [['id_producto' => $discreto, 'cantidad' => '0.500']],
+        ])->assertUnprocessable()->assertJsonPath('message', 'Este producto se vende en unidades enteras.');
+        $this->postJson('/operacion-comercial/pos/ventas/cotizacion', $negocio)->assertOk()->assertJsonPath('total', '2.75');
+        $this->postJson('/operacion-comercial/pos/ventas', $negocio + [
+            'clave' => 'venta-medio-kilo', 'pagos' => [['id_forma_pago' => $d['efectivo'], 'monto' => '2.75']],
+        ])->assertOk();
+        $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'cantidad_disponible' => 6.5]);
+        $movimiento = ['clave' => 'efectivo-adicional', 'tipo' => 'ingreso', 'monto' => '10.00', 'motivo' => 'Cambio chico'];
+        $registro = $this->postJson("/caja/sesiones/{$caja}/movimientos", $movimiento)->assertOk()->json();
+        $this->postJson("/caja/sesiones/{$caja}/movimientos", $movimiento)->assertOk()->assertExactJson($registro);
+        $retiro = ['clave' => 'pago-bolsa', 'tipo' => 'retiro', 'monto' => '5.00', 'motivo' => 'Bolsas para pedidos'];
+        $this->postJson("/caja/sesiones/{$caja}/movimientos", $retiro)->assertOk();
+        $this->postJson("/caja/sesiones/{$caja}/movimientos", array_replace($retiro, ['clave' => 'retiro-invalido', 'monto' => '999.00']))->assertUnprocessable();
+        $this->get('/caja')->assertOk()->assertSee('Bs 57,75');
+        $this->postJson("/caja/sesiones/{$caja}/cierre", ['monto_final_declarado' => '57.50', 'motivo' => 'Faltante registrado'])
+            ->assertOk()->assertJsonPath('efectivo_esperado', '57.75')->assertJsonPath('diferencia', '-0.25');
+        $this->get('/caja')->assertOk()->assertSee('Faltante registrado');
+        $this->get('/reportes-comerciales?tipo=caja')->assertOk()->assertSee('57.75');
+        $this->assertDatabaseCount('caja_movimiento', 3);
+    }
+
+    private function preparar(string $unidad = 'unidad'): array
     {
         $this->travelTo(now('America/La_Paz')->startOfYear()->addDays(10)->setHour(12));
         $this->seed();
@@ -169,7 +242,7 @@ class IntegridadComercialTest extends TestCase
         $efectivo = DB::table('forma_pago')->where('codigo', 'efectivo')->value('id_forma_pago');
         $category = DB::table('categoria')->insertGetId(['nombre' => 'Abarrotes'], 'id_categoria');
         $producto = DB::table('producto')->insertGetId([
-            'id_categoria' => $category, 'nombre' => 'Producto POS', 'precio_venta' => 5.5, 'requiere_lote' => true, 'requiere_vencimiento' => true,
+            'id_categoria' => $category, 'nombre' => 'Producto POS', 'unidad_base' => $unidad, 'precio_venta' => 5.5, 'requiere_lote' => true, 'requiere_vencimiento' => true,
         ], 'id_producto');
         $lote = function (string $code, int $days, int $amount) use ($branch, $actor, $producto, $fecha): int {
             $id = DB::table('lote_inventario')->insertGetId([
@@ -217,7 +290,7 @@ class IntegridadComercialTest extends TestCase
     private function habilitar(UsuarioInterno $actor): void
     {
         DB::table('permisos')->where('rolid', $actor->id_rol)->whereIn('moduloid',
-            DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
+            DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja', 'pedidos'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
     }
 
     private function rechaza(Closure $operation): void

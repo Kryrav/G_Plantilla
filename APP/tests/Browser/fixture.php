@@ -22,7 +22,7 @@ $revisor = UsuarioInterno::where('usuario', 'revisor')->firstOrFail();
 $sucursal = Sucursal::findOrFail($revisor->id_sucursal_default);
 $ahora = now($sucursal->zona_horaria);
 DB::table('permisos')->where('rolid', $revisor->id_rol)->whereIn('moduloid',
-    DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja'])->select('idmodulo'),
+    DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja', 'pedidos'])->select('idmodulo'),
 )->update(['w' => true, 'u' => true]);
 $turno = DB::table('turno')->insertGetId([
     'id_institucion' => $sucursal->id_institucion, 'id_sucursal' => $sucursal->id,

@@ -108,28 +108,32 @@ if (root) {
     recalcPos();
   }
 
-  // Ventas
-  const vForm=document.getElementById('vFormWrap');
-  document.getElementById('vNewBtn').addEventListener('click', ()=> vForm.style.display = vForm.style.display==='none'?'block':'none');
-  document.getElementById('vCloseForm').addEventListener('click', ()=> vForm.style.display='none');
-  document.getElementById('vCancelForm').addEventListener('click', ()=> vForm.style.display='none');
-  const vSearch=document.getElementById('vSearch'), vEstado=document.getElementById('vEstado'), vBody=document.getElementById('vBody');
-  function filterVentas(){ const q=(vSearch.value||'').toLowerCase(), e=vEstado.value; let total=0; Array.from(vBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q)&&(!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok){ const m=tr.children[5].textContent.replace(/[^0-9.]/g,''); total+=parseFloat(m||0);} }); document.getElementById('vTotal').textContent='Bs '+total.toFixed(2); }
-  vSearch.addEventListener('input', filterVentas); vEstado.addEventListener('change', filterVentas);
-  const vDetails={
-    'V-102':{rows:[['Arroz Superior','Bolsa 1 kg','3','Bs 5.50','Bs 0.00','Bs 16.50'],['Aceite Vegetal','Botella 1 L','1','Bs 12.00','Bs 0.00','Bs 12.00']]},
-    'V-101':{rows:[['Arroz Superior','Bolsa 1 kg','10','Bs 5.50','Bs 0.00','Bs 55.00'],['Azúcar Rubia','Bolsa 1 kg','10','Bs 4.80','Bs 0.00','Bs 48.00'],['Aceite Vegetal','Botella 1 L','4','Bs 12.00','Bs 0.00','Bs 48.00'],['Flete/ajuste','Servicio','1','Bs 5.00','Bs 0.00','Bs 5.00']]},
-    'V-100':{rows:[['Aceite Vegetal','Botella 1 L','1','Bs 12.00','Bs 0.00','Bs 12.00']]}
-  };
-  vBody.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-v-view]'); if(!btn) return; const id=btn.getAttribute('data-v-view'); const det=vDetails[id]; if(!det) return; document.getElementById('vDetId').textContent='#'+id; document.getElementById('vDetBody').innerHTML = det.rows.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join(''); document.getElementById('vDetalleCard').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+  if (document.getElementById('vFormWrap')) {
+    // Ventas
+    const vForm=document.getElementById('vFormWrap');
+    document.getElementById('vNewBtn').addEventListener('click', ()=> vForm.style.display = vForm.style.display==='none'?'block':'none');
+    document.getElementById('vCloseForm').addEventListener('click', ()=> vForm.style.display='none');
+    document.getElementById('vCancelForm').addEventListener('click', ()=> vForm.style.display='none');
+    const vSearch=document.getElementById('vSearch'), vEstado=document.getElementById('vEstado'), vBody=document.getElementById('vBody');
+    function filterVentas(){ const q=(vSearch.value||'').toLowerCase(), e=vEstado.value; let total=0; Array.from(vBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q)&&(!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok){ const m=tr.children[5].textContent.replace(/[^0-9.]/g,''); total+=parseFloat(m||0);} }); document.getElementById('vTotal').textContent='Bs '+total.toFixed(2); }
+    vSearch.addEventListener('input', filterVentas); vEstado.addEventListener('change', filterVentas);
+    const vDetails={
+      'V-102':{rows:[['Arroz Superior','Bolsa 1 kg','3','Bs 5.50','Bs 0.00','Bs 16.50'],['Aceite Vegetal','Botella 1 L','1','Bs 12.00','Bs 0.00','Bs 12.00']]},
+      'V-101':{rows:[['Arroz Superior','Bolsa 1 kg','10','Bs 5.50','Bs 0.00','Bs 55.00'],['Azúcar Rubia','Bolsa 1 kg','10','Bs 4.80','Bs 0.00','Bs 48.00'],['Aceite Vegetal','Botella 1 L','4','Bs 12.00','Bs 0.00','Bs 48.00'],['Flete/ajuste','Servicio','1','Bs 5.00','Bs 0.00','Bs 5.00']]},
+      'V-100':{rows:[['Aceite Vegetal','Botella 1 L','1','Bs 12.00','Bs 0.00','Bs 12.00']]}
+    };
+    vBody.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-v-view]'); if(!btn) return; const id=btn.getAttribute('data-v-view'); const det=vDetails[id]; if(!det) return; document.getElementById('vDetId').textContent='#'+id; document.getElementById('vDetBody').innerHTML = det.rows.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join(''); document.getElementById('vDetalleCard').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+  }
 
-  // Pedidos subtabs
-  const showPedido = commercialTabs(root, '[data-ped-tab]', tab => tab.dataset.pedTab,
-      tab => document.getElementById('ped-panel-' + tab.dataset.pedTab));
-  const pedSearch=document.getElementById('pedSearch'), pedEstado=document.getElementById('pedEstado'), pedBody=document.getElementById('pedBody'), pedCount=document.getElementById('pedCount');
-  function filterPed(){ const q=(pedSearch.value||'').toLowerCase(), e=pedEstado.value; let n=0; Array.from(pedBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q)&&(!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok)n++; }); pedCount.textContent=n+(n===1?' pedido':' pedidos'); }
-  pedSearch.addEventListener('input', filterPed); pedEstado.addEventListener('change', filterPed);
-  pedBody.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-ped-ver]'); if(!btn) return; const id='#'+btn.getAttribute('data-ped-ver'); document.getElementById('pedSelPago').textContent=id; showPedido('pagos'); document.getElementById('ped-panel-pagos').focus(); });
+  if (document.getElementById('pedBody')) {
+    // Pedidos subtabs
+    const showPedido = commercialTabs(root, '[data-ped-tab]', tab => tab.dataset.pedTab,
+        tab => document.getElementById('ped-panel-' + tab.dataset.pedTab));
+    const pedSearch=document.getElementById('pedSearch'), pedEstado=document.getElementById('pedEstado'), pedBody=document.getElementById('pedBody'), pedCount=document.getElementById('pedCount');
+    function filterPed(){ const q=(pedSearch.value||'').toLowerCase(), e=pedEstado.value; let n=0; Array.from(pedBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q)&&(!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok)n++; }); pedCount.textContent=n+(n===1?' pedido':' pedidos'); }
+    pedSearch.addEventListener('input', filterPed); pedEstado.addEventListener('change', filterPed);
+    pedBody.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-ped-ver]'); if(!btn) return; const id='#'+btn.getAttribute('data-ped-ver'); document.getElementById('pedSelPago').textContent=id; showPedido('pagos'); document.getElementById('ped-panel-pagos').focus(); });
+  }
 
   // Devoluciones
   const devSearch=document.getElementById('devSearch'), devEstado=document.getElementById('devEstado'), devBody=document.getElementById('devBody'), devCount=document.getElementById('devCount');

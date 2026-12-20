@@ -28,6 +28,8 @@ return [
         'almacen' => ['titulo' => 'Recepciones', 'grupo' => 'Almacén', 'capacidad' => 'almacen'],
         'inventario' => ['titulo' => 'Existencias, lotes y kardex', 'grupo' => 'Inventario', 'capacidad' => 'inventario', 'mantenimiento' => false],
         'caja' => ['titulo' => 'Caja', 'grupo' => 'Comercial', 'capacidad' => 'caja', 'mantenimiento' => false],
+        'pedidos' => ['titulo' => 'Pedidos anticipados', 'grupo' => 'Comercial', 'capacidad' => 'pedidos', 'mantenimiento' => false],
+        'reportes-comerciales' => ['titulo' => 'Reportes comerciales', 'grupo' => 'Comercial', 'capacidad' => 'reportes-comerciales', 'consulta' => true],
         'operacion-comercial' => ['titulo' => 'Operación comercial', 'grupo' => 'Comercial', 'capacidad' => 'operacion-comercial', 'consulta' => true],
         'parametros' => ['titulo' => 'Parámetros', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],
         'gestiones' => ['titulo' => 'Gestiones y contadores', 'grupo' => 'Configuración', 'capacidad' => 'configuration'],

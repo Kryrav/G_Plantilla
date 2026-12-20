@@ -5,7 +5,7 @@
 @if($commercialPreview)
     @include('panel.commercial.preview-notice')
 @else
-    <p class="commercial-demo-notice">Las secciones de Clientes, Ventas y pagos, Pedidos y Devoluciones muestran datos de ejemplo.</p>
+    <p class="commercial-demo-notice">Clientes y Devoluciones muestran datos de ejemplo.</p>
 @endif
 <div class="page-heading">
     <div>
@@ -196,6 +196,7 @@
 @endif
 
 <section class="op-panel" id="op-panel-ventas" data-op-panel="ventas">
+@if($commercialPreview)
     <div class="op-card">
         <div class="op-toolbar">
             <div class="op-toolbar-left">
@@ -300,8 +301,16 @@
             </div>
         </div>
     </div>
+@else
+    <div class="op-card op-card-body">
+        <h2>Ventas cobradas</h2>
+        <p>Consulta folios y vuelve a imprimir comprobantes de la sucursal activa.</p>
+        @if($sucursalPos)<a class="button" href="{{ route('pos.ventas.index') }}">Ver ventas y comprobantes</a>@endif
+    </div>
+@endif
 </section>
 <section class="op-panel" id="op-panel-pedidos" data-op-panel="pedidos">
+@if($commercialPreview)
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -407,6 +416,13 @@
             </div>
         </div>
     </div>
+@else
+    <div class="op-card op-card-body">
+        <h2>Pedidos anticipados</h2>
+        <p>Registra encargos, confirma sus reservas y realiza el seguimiento hasta el recojo.</p>
+        @can('module', ['pedidos'])<a class="button" href="{{ route('pedidos.index') }}">Ir a Pedidos</a>@endcan
+    </div>
+@endif
 </section>
 <section class="op-panel" id="op-panel-devoluciones" data-op-panel="devoluciones">
     <div class="op-card">

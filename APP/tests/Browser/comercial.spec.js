@@ -431,9 +431,10 @@ test('cobrar un paquete y recuperar la venta sin duplicarla después de perder l
     await expect(page.getByRole('heading', { name: /Sesión #/ })).toBeVisible();
     await page.getByRole('link', { name: 'Punto de venta', exact: true }).click();
 
-    const codigo = page.getByRole('textbox', { name: 'Código de barras' });
-    await codigo.fill('E2E-PAQUETE-06');
-    await codigo.press('Enter');
+    await page.getByRole('searchbox', { name: 'Buscar por nombre' }).fill('Paquete prueba de cobro');
+    await page.getByRole('button', { name: 'Buscar productos' }).click();
+    const opcion = page.getByRole('button', { name: /Mercadería prueba cobro · Paquete prueba de cobro · Vendible 2/ });
+    await opcion.click();
     const carrito = page.locator('#posCartBody');
     await expect(carrito.getByRole('row')).toContainText('Paquete prueba de cobro');
     const botonTotal = page.getByRole('button', { name: 'Confirmar total' });
@@ -441,9 +442,8 @@ test('cobrar un paquete y recuperar la venta sin duplicarla después de perder l
     await expect(botonCobrar).toBeDisabled();
     await carrito.getByRole('spinbutton').fill('3');
     await botonTotal.click();
-    await expect(page.locator('[data-pos-cotizacion]')).toContainText('Bs 99.00');
-    await botonCobrar.click();
     await expect(page.locator('[data-pos-estado]')).toContainText('Existencia vendible insuficiente');
+    await expect(botonCobrar).toBeDisabled();
     await expect(carrito.getByRole('spinbutton')).toHaveValue('3');
 
     await carrito.getByRole('spinbutton').fill('1');
@@ -468,6 +468,24 @@ test('cobrar un paquete y recuperar la venta sin duplicarla después de perder l
     expect((await reenviada).postDataJSON()).toEqual(enviada);
     await expect(page.locator('[data-pos-ticket]')).toContainText(/POS-\d+ · Bs 33\.00 · Cambio Bs 7\.00/);
     await expect(carrito.getByRole('row')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Ver comprobante' }).click();
+    await expect(page.getByRole('heading', { name: 'Comprobante interno' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Imprimir comprobante' })).toBeVisible();
+
+    await page.goto('/pedidos/crear');
+    const recojo = page.getByLabel('Recojo programado');
+    const minimoRecojo = await recojo.getAttribute('min');
+    await recojo.fill(new Date(Date.parse(minimoRecojo + 'Z') + 1800000).toISOString().slice(0, 16));
+    await page.getByRole('combobox', { name: 'Producto', exact: true }).selectOption({ label: 'Mercadería prueba cobro · unidad' });
+    await page.getByRole('button', { name: 'Agregar producto' }).click();
+    await expect(page.getByRole('combobox', { name: 'Producto', exact: true })).toHaveCount(2);
+    await page.getByRole('button', { name: 'Quitar', exact: true }).last().click();
+    await page.getByRole('button', { name: 'Guardar pedido' }).click();
+    await expect(page).toHaveURL(/\/pedidos\/\d+$/);
+    await page.getByRole('button', { name: 'Confirmar reserva' }).click();
+    await expect(page.getByRole('button', { name: 'Marcar listo' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancelar pedido y liberar reserva' }).click();
+    await expect(page.getByRole('main').getByText(/Cliente de mostrador.*Cancelado/)).toBeVisible();
 
     await page.goto('/caja');
     const movimientos = page.getByRole('region', { name: 'Tabla de movimientos de caja' });

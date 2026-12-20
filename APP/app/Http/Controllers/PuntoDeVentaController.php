@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CotizarVentaPosRequest;
 use App\Http\Requests\RegistrarVentaPosRequest;
-use App\Services\ReservasPedido;
+use App\Services\CatalogoPos;
 use App\Services\TurnosComerciales;
 use App\Services\VentaPos;
 use Illuminate\Http\JsonResponse;
@@ -45,15 +45,11 @@ class PuntoDeVentaController extends Controller
         return response()->json($ventas->registrar($request->user(), $request->validated()));
     }
 
-    public function reservarPedido(Request $request, ReservasPedido $reservas, int $pedido): JsonResponse
+    public function buscarProductos(Request $request, CatalogoPos $catalogo): JsonResponse
     {
-        $input = $request->validate(['vence_en' => ['required', 'date_format:Y-m-d H:i:s']]);
+        $input = $request->validate(['q' => ['required', 'string', 'min:2', 'max:80']]);
 
-        return response()->json($reservas->confirmar($request->user(), $pedido, $input['vence_en']));
-    }
-
-    public function cancelarPedido(Request $request, ReservasPedido $reservas, int $pedido): JsonResponse
-    {
-        return response()->json($reservas->cancelar($request->user(), $pedido));
+        return response()->json($catalogo->buscar($request->user(), $input['q']))
+            ->header('Cache-Control', 'private, no-store');
     }
 }

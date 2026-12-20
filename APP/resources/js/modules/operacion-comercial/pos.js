@@ -2,6 +2,10 @@ const pos = document.querySelector('[data-pos-real]');
 
 if (pos) {
     const escaner = pos.querySelector('#posScan');
+    const buscar = pos.querySelector('[data-pos-buscar]');
+    const resultados = pos.querySelector('[data-pos-resultados]');
+    const busquedaEstado = pos.querySelector('[data-pos-busqueda-estado]');
+    const comprobante = pos.querySelector('[data-pos-comprobante]');
     const tabla = pos.querySelector('#posCartBody');
     const vaciar = pos.querySelector('#posClear');
     const cobro = pos.querySelector('[data-pos-cobro]');
@@ -32,14 +36,17 @@ if (pos) {
     function coincideTotal() {
         const valores = [...carrito.values()];
         return valores.length > 0 && valores.length <= 100
-            && valores.every(({ cantidad }) => /^\d+(?:\.\d{1,3})?$/.test(cantidad)
-                && Number(cantidad) > 0 && Number(cantidad) <= 999999999999.999);
+            && valores.every(({ cantidad, paso }) => /^\d+(?:\.\d{1,3})?$/.test(cantidad)
+                && Number(cantidad) > 0 && Number(cantidad) <= 999999999999.999
+                && (paso !== '1' || Number.isInteger(Number(cantidad))));
     }
 
     function controles() {
         const bloqueado = ocupado || pendiente !== null;
         const conCambio = forma?.selectedOptions[0]?.dataset.cambio === '1';
         escaner?.querySelectorAll('input, button').forEach(control => { control.disabled = bloqueado; });
+        buscar?.querySelectorAll('input, button').forEach(control => { control.disabled = bloqueado; });
+        resultados?.querySelectorAll('button').forEach(control => { control.disabled = bloqueado; });
         tabla.querySelectorAll('input, button').forEach(control => { control.disabled = bloqueado; });
         vaciar.disabled = bloqueado || carrito.size === 0;
         if (!cobro) return;
@@ -88,15 +95,21 @@ if (pos) {
             + '<td class="actions"><button class="btn-sm danger" type="button" data-pos-del>Quitar</button></td>';
         fila.querySelector('strong').textContent = articulo.producto;
         fila.querySelector('.op-muted').textContent = articulo.presentacion + ' · '
-            + Number(articulo.unidades_por_presentacion) + ' ' + articulo.unidad_base;
-        fila.querySelector('input').value = articulo.cantidad;
+            + Number(articulo.unidades_por_presentacion) + ' ' + articulo.unidad_base
+            + (articulo.vendible === undefined ? '' : ' · Vendible ' + articulo.vendible);
+        const cantidad = fila.querySelector('input');
+        cantidad.step = articulo.paso ?? '0.001';
+        cantidad.min = cantidad.step;
+        cantidad.value = articulo.cantidad;
         return fila;
     }
 
     function agregar(resultado) {
         const clave = resultado.id_producto + ':' + (resultado.id_presentacion ?? 'base');
         const actual = carrito.get(clave);
-        const cantidad = String(Math.round(((Number(actual?.cantidad) || 0) + 1) * 1000) / 1000);
+        const inicial = Number(resultado.vendible) > 0 && Number(resultado.vendible) < 1
+            ? Number(resultado.vendible) : 1;
+        const cantidad = String(Math.round(((Number(actual?.cantidad) || 0) + inicial) * 1000) / 1000);
         const articulo = { ...resultado, clave, cantidad };
         carrito.set(clave, articulo);
         if (actual) [...tabla.rows].find(fila => fila.dataset.key === clave).querySelector('input').value = cantidad;
@@ -129,6 +142,40 @@ if (pos) {
     function mensajeError(contenido) {
         return Object.values(contenido.errors ?? {}).flat()[0] ?? contenido.message ?? 'No se pudo procesar la operación.';
     }
+
+    buscar?.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        if (ocupado || pendiente) return;
+        const url = new URL(buscar.action);
+        const campo = buscar.elements.namedItem('q');
+        if (campo.value.trim().length < 2) return;
+        url.searchParams.set('q', campo.value.trim());
+        ocupado = true;
+        controles();
+        resultados.replaceChildren();
+        busquedaEstado.textContent = 'Buscando…';
+        try {
+            const respuesta = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!respuesta.ok) throw new Error('Consulta de productos fallida.');
+            const articulos = await respuesta.json();
+            for (const articulo of articulos) {
+                const item = document.createElement('li');
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'btn-sm';
+                boton.textContent = articulo.producto + ' · ' + articulo.presentacion + ' · Vendible ' + articulo.vendible;
+                boton.addEventListener('click', () => { if (!ocupado && !pendiente) agregar(articulo); });
+                item.append(boton);
+                resultados.append(item);
+            }
+            busquedaEstado.textContent = articulos.length === 0 ? 'No hay coincidencias con saldo vendible.' : 'Selecciona un artículo para agregarlo.';
+        } catch {
+            busquedaEstado.textContent = 'No se pudo consultar el catálogo.';
+        } finally {
+            ocupado = false;
+            controles();
+        }
+    });
 
     escaner?.addEventListener('submit', async evento => {
         evento.preventDefault();
@@ -244,6 +291,8 @@ if (pos) {
                 ticket.textContent = 'Ticket ' + contenido.numero_ticket + ' · ' + dinero(contenido.total)
                     + (cambio > 0 ? ' · Cambio ' + dinero(cambio / 100) : '');
                 ticket.hidden = false;
+                comprobante.href = pos.dataset.urlComprobante.replace('/0/comprobante', '/' + contenido.id_venta + '/comprobante');
+                comprobante.hidden = false;
                 estado.textContent = 'Venta registrada.';
                 pendiente = null;
                 guardarPendiente();
