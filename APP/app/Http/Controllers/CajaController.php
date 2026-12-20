@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CajaSesion;
 use App\Models\Terminal;
 use App\Services\AccesoUsuario;
 use App\Services\CajaComercial;
@@ -32,6 +33,11 @@ class CajaController extends Controller
 
         return view('caja.index', [
             'sucursal' => $sucursal, 'sesion' => $sesion, 'abierta' => $abierta, 'puedeAbrir' => $puedeAbrir, 'puedeCerrar' => $puedeCerrar,
+            'puedeMover' => $sucursal && $abierta && $acceso->permite($actor, CajaComercial::MODULO, 'w', $sucursal->id, $actor->getKey()),
+            'esperadoActual' => $abierta ? (string) $this->cajas->efectivoEsperado($sesion) : null,
+            'historial' => $sucursal ? CajaSesion::where('id_sucursal', $sucursal->id)->where('estado', 'cerrada')
+                ->when($acceso->alcance($actor, CajaComercial::MODULO) === 'propio', fn ($q) => $q->where('id_usuario', $actor->getKey()))
+                ->latest('fecha_cierre')->paginate(12, pageName: 'historial')->withQueryString() : null,
             'turnos' => $puedeAbrir ? $this->cajas->turnosVigentes($actor, $sucursal) : collect(),
             'terminales' => $puedeAbrir ? Terminal::where('id_sucursal', $sucursal->id)->where('activo', true)->orderBy('nombre')->get() : collect(),
             'movimientos' => $sesion?->movimientos()->latest('fecha')->latest('id_movimiento_caja')->paginate(20),
@@ -68,6 +74,18 @@ class CajaController extends Controller
                 'efectivo_esperado' => $resultado->efectivo_esperado, 'diferencia' => $resultado->diferencia,
             ];
         }, 'Caja cerrada.');
+    }
+
+    public function movimiento(Request $request, int $sesion): JsonResponse|RedirectResponse
+    {
+        $input = $request->validate([
+            'clave' => ['required', 'string', 'alpha_dash:ascii', 'max:60'],
+            'tipo' => ['required', 'in:ingreso,retiro'],
+            'monto' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
+            'motivo' => ['required', 'string', 'max:255'],
+        ]);
+
+        return $this->operar($request, fn () => $this->cajas->registrarMovimiento($request->user(), $sesion, $input), 'Movimiento registrado.');
     }
 
     private function operar(Request $request, Closure $operacion, string $mensaje): JsonResponse|RedirectResponse

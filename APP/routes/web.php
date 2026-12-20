@@ -116,6 +116,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('caja')->name('caja.')->group(function () {
         Route::get('/', [CajaController::class, 'index'])->name('index');
         Route::post('/sesiones', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('abrir');
+        Route::post('/sesiones/{sesion}/movimientos', [CajaController::class, 'movimiento'])->whereNumber('sesion')->can('module', ["'caja'", "'w'"])->name('movimientos.guardar');
         Route::post('/sesiones/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cerrar');
     });
     Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {

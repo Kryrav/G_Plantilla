@@ -6,6 +6,7 @@ use App\Models\CajaSesion;
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -58,6 +59,46 @@ class CajaComercial
             $this->auditoria->registrar('comercial.caja.abrir', 'caja:'.$id, ['terminal' => $terminal], $branch->id);
 
             return (int) $id;
+        }, 3);
+    }
+
+    public function efectivoEsperado(CajaSesion $caja): BigDecimal
+    {
+        $saldo = $caja->movimientos()->where('efectivo', true)
+            ->selectRaw("COALESCE(SUM(CASE WHEN tipo IN ('retiro', 'devolucion') THEN -monto ELSE monto END), 0) as neto")
+            ->first()->neto;
+
+        return BigDecimal::of((string) $caja->monto_inicial)->plus((string) $saldo)->toScale(2, RoundingMode::HalfUp);
+    }
+
+    public function registrarMovimiento(UsuarioInterno $actor, int $sesion, array $datos): array
+    {
+        $sucursal = $this->contexto->autorizar($actor, 'w', self::MODULO);
+
+        return DB::transaction(function () use ($actor, $sesion, $datos, $sucursal): array {
+            $caja = $this->bloquear($actor, $sesion, $sucursal->id);
+            $origen = 'manual:'.$datos['clave'];
+            $monto = BigDecimal::of((string) $datos['monto'])->toScale(2);
+            $previo = $caja->movimientos()->where('origen', $origen)->first();
+            if ($previo) {
+                abort_unless($previo->tipo === $datos['tipo'] && $monto->isEqualTo((string) $previo->monto)
+                    && $previo->motivo === $datos['motivo'], 409, 'La clave ya pertenece a otro movimiento.');
+
+                return ['id_movimiento_caja' => $previo->getKey()];
+            }
+
+            abort_unless($caja->estado === 'abierta', 409, 'La caja debe estar abierta.');
+            abort_if($datos['tipo'] === 'retiro' && $monto->isGreaterThan($this->efectivoEsperado($caja)), 422, 'El egreso supera el efectivo disponible.');
+            $movimiento = $caja->movimientos()->create([
+                'id_usuario' => $actor->getKey(), 'tipo' => $datos['tipo'], 'monto' => (string) $monto,
+                'efectivo' => true, 'origen' => $origen, 'motivo' => $datos['motivo'],
+                'fecha' => now($sucursal->zona_horaria)->toDateTimeString(),
+            ]);
+            $this->auditoria->registrar('comercial.caja.movimiento', 'caja:'.$sesion, [
+                'movimiento' => $movimiento->getKey(), 'tipo' => $datos['tipo'], 'monto' => (string) $monto, 'motivo' => $datos['motivo'],
+            ], $sucursal->id);
+
+            return ['id_movimiento_caja' => $movimiento->getKey()];
         }, 3);
     }
 

@@ -95,6 +95,29 @@
         </section>
     @endif
 
+    @if($puedeMover)
+        <section class="op-card">
+            <div class="op-card-head">
+                <div><h2>Ingresos y egresos de efectivo</h2><p>Saldo esperado actual {{ $importe($esperadoActual) }}</p></div>
+            </div>
+            <div class="op-card-body">
+                <form action="{{ route('caja.movimientos.guardar', $sesion) }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="clave" value="{{ old('clave', \Illuminate\Support\Str::uuid()->toString()) }}">
+                    <div class="form-grid">
+                        <label>Tipo<select name="tipo">
+                            <option value="ingreso">Ingreso</option>
+                            <option value="retiro" @selected(old('tipo') === 'retiro')>Egreso</option>
+                        </select></label>
+                        <label>Importe (Bs)<input name="monto" type="number" min="0.01" max="9999999999.99" step="0.01" value="{{ old('monto') }}" required></label>
+                        <label>Concepto<input name="motivo" maxlength="255" value="{{ old('clave') ? old('motivo') : '' }}" required></label>
+                    </div>
+                    <button class="button" type="submit">Registrar movimiento</button>
+                </form>
+            </div>
+        </section>
+    @endif
+
     @if($puedeCerrar)
         <section class="op-card" aria-labelledby="caja-cierre">
             <div class="op-card-head"><h2 id="caja-cierre">Cerrar caja</h2></div>
@@ -127,7 +150,7 @@
                             <tr>
                                 <td>{{ $movimiento->fecha }}</td>
                                 <td>{{ $tipos[$movimiento->tipo] }}</td>
-                                <td>{{ $movimiento->origen }}</td>
+                                <td>{{ $movimiento->motivo ?? $movimiento->origen }}</td>
                                 <td class="num">{{ $importe($movimiento->monto) }}</td>
                             </tr>
                         @empty
@@ -137,6 +160,25 @@
                 </table>
             </div>
             @if($movimientos->hasPages())<div class="op-card-body">{{ $movimientos->links() }}</div>@endif
+        </section>
+    @endif
+    @if($historial)
+        <section class="op-card">
+            <div class="op-card-head"><h2>Historial de cierres</h2></div>
+            <div class="op-table-wrap">
+                <table class="op-table">
+                    <thead><tr><th>Sesión</th><th>Fecha</th><th>Esperado</th><th>Contado</th><th>Diferencia</th><th>Motivo</th></tr></thead>
+                    <tbody>
+                        @forelse($historial as $cierre)
+                            <tr><td>{{ $cierre->getKey() }}</td><td>{{ $cierre->fecha_cierre }}</td><td>{{ $importe($cierre->efectivo_esperado) }}</td>
+                                <td>{{ $importe($cierre->monto_final_declarado) }}</td><td>{{ $importe($cierre->diferencia) }}</td><td>{{ $cierre->motivo_diferencia ?? '—' }}</td></tr>
+                        @empty
+                            <tr><td colspan="6">Aún no hay cierres de caja en esta consulta.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            {{ $historial->links() }}
         </section>
     @endif
 </div>
