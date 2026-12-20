@@ -70,13 +70,13 @@ test('navegación móvil, filtros de catálogo, recepción de muestra y carrito 
     await page.getByRole('button', { name: 'Consultar detalle' }).nth(1).click();
     await expect(page.getByRole('heading', { name: /ENT-00411/ })).toBeVisible();
 
-    await page.goto('/operacion-comercial');
+    await page.goto('/punto-venta');
     await page.getByRole('link', { name: 'Ir a Caja' }).click();
     await expect(page.getByRole('heading', { name: 'Caja', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Punto de venta', exact: true }).click();
-    await expect(page).toHaveURL(/\/operacion-comercial#pos$/);
+    await expect(page).toHaveURL(/\/punto-venta$/);
     await expect(page.getByText('Abre una caja en esta sucursal para cobrar.')).toBeVisible();
-    await page.goto('/parametros/estilo-comercial/vista-previa/operacion-comercial?tema=original#pos');
+    await page.goto('/parametros/estilo-comercial/vista-previa/punto-venta?tema=original#pos');
     await page.locator('#posClear').click();
     await page.locator('#posCatalog').getByRole('button', { name: 'Agregar' }).first().click();
     await expect(page.locator('#posCartBody tr')).toHaveCount(1);
@@ -121,7 +121,7 @@ test('comparar los estilos, guardar por institución y regresar al diseño origi
     await expect(module).toHaveAttribute('data-commercial-theme', 'naraservices');
     await page.getByRole('button', { name: 'Guardar estilo' }).click();
     await expect(page.getByRole('radio', { name: /Identidad NaraServices/ })).toBeChecked();
-    await page.goto('/operacion-comercial');
+    await page.goto('/punto-venta');
     await expect(page.locator('[data-commercial-theme]')).toHaveAttribute('data-commercial-theme', 'naraservices');
     await page.goto('/parametros');
     await page.getByRole('radio', { name: /Original/ }).check();
@@ -400,7 +400,7 @@ test('escanear la unidad y el pack agrega renglones distintos al carrito de caja
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/catalogo-presentaciones\?.*modo=automatico/);
 
-    await page.goto('/operacion-comercial#pos');
+    await page.goto('/punto-venta#pos');
     const code = page.getByRole('textbox', { name: 'Código de barras' });
     const cart = page.locator('#posCartBody');
     for (const value of ['000355', '000355-P6', '000355-P6']) {
@@ -451,7 +451,7 @@ test('cobrar un paquete y recuperar la venta sin duplicarla después de perder l
     await expect(page.locator('[data-pos-cotizacion]')).toContainText('Bs 33.00');
     await page.getByLabel('Forma de pago').selectOption({ label: 'Efectivo' });
     await page.getByLabel('Monto recibido (Bs)').fill('40');
-    const ventas = /\/operacion-comercial\/pos\/ventas$/;
+    const ventas = /\/punto-venta\/pos\/ventas$/;
     let enviada;
     await page.route(ventas, async route => {
         enviada = route.request().postDataJSON();

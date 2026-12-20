@@ -7,6 +7,7 @@ use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ModulosComercialesTest extends TestCase
@@ -14,11 +15,22 @@ class ModulosComercialesTest extends TestCase
     use RefreshDatabase;
 
     private const MODULES = ['catalogo-productos', 'catalogo-categorias', 'catalogo-presentaciones', 'catalogo-unidades',
-        'abastecimiento', 'proveedores', 'almacen', 'inventario', 'operacion-comercial', 'caja'];
+        'abastecimiento', 'proveedores', 'almacen', 'inventario', 'caja', 'punto-venta', 'ventas', 'pedidos', 'clientes', 'devoluciones'];
+
+    private const BANDERAS = [
+        'punto-venta' => [1, 1, 0, 0],
+        'ventas' => [1, 0, 0, 0],
+        'pedidos' => [1, 1, 1, 0],
+        'clientes' => [1, 1, 1, 0],
+        'devoluciones' => [1, 0, 1, 0],
+    ];
 
     public function test_commercial_modules_enforce_permissions_and_enable_operational_modules(): void
     {
         $this->seed();
+        $this->assertDatabaseMissing('modulo', ['codigo' => 'operacion-comercial']);
+        $this->assertDatabaseMissing('capacidad', ['codigo' => 'operacion-comercial']);
+        $this->assertDatabaseMissing('rol_capacidad', ['capacidad' => 'operacion-comercial']);
         $admin = $this->account('administrador');
         $operator = $this->account('operador-sucursal');
 
@@ -30,8 +42,12 @@ class ModulosComercialesTest extends TestCase
             $id = DB::table('modulo')->where('codigo', $module)->value('idmodulo');
             $catalogo = $module === 'catalogo-productos';
             $abastecimiento = $module === 'abastecimiento';
-            $operativo = ! in_array($module, ['inventario', 'operacion-comercial', 'caja'], true);
-            $this->assertDatabaseHas('permisos', ['rolid' => $admin->id_rol, 'moduloid' => $id, 'r' => 1, 'w' => (int) $operativo, 'u' => (int) $operativo, 'd' => (int) $operativo]);
+            $banderas = self::BANDERAS[$module] ?? [1, 1, 1, 1];
+            if (! isset(self::BANDERAS[$module])) {
+                $banderas = in_array($module, ['inventario', 'caja'], true) ? [1, 0, 0, 0] : [1, 1, 1, 1];
+            }
+            [$r, $w, $u, $d] = $banderas;
+            $this->assertDatabaseHas('permisos', ['rolid' => $admin->id_rol, 'moduloid' => $id, 'r' => $r, 'w' => $w, 'u' => $u, 'd' => $d]);
             $response = $this->get('/'.$module)->assertOk()
                 ->assertSee('data-commercial-theme="original"', false)
                 ->assertSee('href="'.route($module.'.index').'"', false);
@@ -39,9 +55,8 @@ class ModulosComercialesTest extends TestCase
                 $response->assertSee('Nuevo producto')->assertDontSee('Vista previa · Datos de ejemplo');
             } elseif ($abastecimiento) {
                 $response->assertSee('Registrar compra')->assertDontSee('Vista previa · Datos de ejemplo');
-            } elseif ($module === 'operacion-comercial') {
-                $response->assertSee('Punto de venta')->assertSee('muestran datos de ejemplo')
-                    ->assertDontSee('Las operaciones de esta pantalla son de demostración.');
+            } elseif (isset(self::BANDERAS[$module])) {
+                $response->assertSee(config('plantilla.modules.'.$module.'.titulo'));
             } else {
                 $response->assertDontSee('Vista previa · Datos de ejemplo');
             }
@@ -84,6 +99,26 @@ class ModulosComercialesTest extends TestCase
         $this->get($preview.'?tema=naraservices')->assertForbidden();
         $this->post('/parametros', $change)->assertForbidden();
         $this->post('/parametros', $change + ['id_sucursal' => session('sucursal_id')])->assertStatus(422);
+    }
+
+    public function test_turnos_use_write_permission_and_cotizar_route_requires_it(): void
+    {
+        $this->seed();
+        $admin = $this->account('administrador');
+        $branch = Sucursal::where('codigo', 'CENTRAL')->firstOrFail();
+        $this->actingAs($admin)->withSession(['sucursal_id' => $branch->getKey()]);
+
+        $this->postJson('/punto-venta/pos/turnos', [
+            'id_usuario' => $admin->getKey(),
+            'codigo' => 'TURN-TEST',
+            'nombre' => 'Turno de prueba',
+            'hora_inicio' => '08:00',
+            'hora_fin' => '17:00',
+            'fecha' => now($branch->zona_horaria)->toDateString(),
+        ])->assertOk()->assertJsonStructure(['id_turno', 'id_turno_asignacion']);
+
+        $middleware = Route::getRoutes()->getByName('pos.ventas.cotizar')->gatherMiddleware();
+        $this->assertContains("can:module,'punto-venta','w'", $middleware);
     }
 
     private function account(string $code): UsuarioInterno

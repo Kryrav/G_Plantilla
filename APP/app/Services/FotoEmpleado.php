@@ -21,12 +21,12 @@ class FotoEmpleado extends ImagenPrivada
         ])->setPrivate();
     }
 
-    protected function disco(): string
+    public function disco(): string
     {
         return 'employee_photos';
     }
 
-    protected function campo(): string
+    public function campo(): string
     {
         return 'foto';
     }

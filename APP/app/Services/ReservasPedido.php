@@ -18,7 +18,7 @@ class ReservasPedido
 
     public function confirmar(UsuarioInterno $actor, int $pedidoId, string $vence): array
     {
-        $branch = $this->contexto->autorizar($actor, 'w');
+        $branch = $this->contexto->autorizar($actor, 'w', 'pedidos');
         $fecha = now($branch->zona_horaria)->toDateTimeString();
         abort_unless($vence > $fecha, 422, 'El vencimiento de la reserva debe ser posterior a la fecha local.');
 
@@ -57,7 +57,7 @@ class ReservasPedido
 
     public function cancelar(UsuarioInterno $actor, int $pedidoId): array
     {
-        $branch = $this->contexto->autorizar($actor, 'u');
+        $branch = $this->contexto->autorizar($actor, 'u', 'pedidos');
 
         return DB::transaction(function () use ($actor, $pedidoId, $branch): array {
             $pedido = $this->bloquear($pedidoId, $branch);

@@ -29,6 +29,12 @@
                             'catalogo-categorias' => 'tags',
                             'catalogo-presentaciones' => 'package-open',
                             'catalogo-unidades' => 'ruler',
+                            'caja' => 'wallet',
+                            'punto-venta' => 'scan-line',
+                            'ventas' => 'receipt',
+                            'pedidos' => 'clipboard-list',
+                            'clientes' => 'users',
+                            'devoluciones' => 'undo-2',
                             default => null,
                         };
                     @endphp

@@ -3,10 +3,13 @@ import { commercialTabs } from '../commercial-tabs.js';
 const root = document.querySelector('[data-module="operacion-comercial"]');
 
 if (root) {
-  const showTab = commercialTabs(root, '[data-op-tab]', tab => tab.dataset.opTab,
-      tab => document.getElementById('op-panel-' + tab.dataset.opTab));
-  const currentTab = location.hash.slice(1);
-  if ([...root.querySelectorAll('[data-op-tab]')].some(tab => tab.dataset.opTab === currentTab)) showTab(currentTab);
+  const tabButtons = [...root.querySelectorAll('[data-op-tab]')].filter(tab => document.getElementById('op-panel-' + tab.dataset.opTab));
+  if (tabButtons.length) {
+    const showTab = commercialTabs(root, '[data-op-tab]', tab => tab.dataset.opTab,
+        tab => document.getElementById('op-panel-' + tab.dataset.opTab));
+    const currentTab = (new URLSearchParams(location.search).get('tab') || location.hash.slice(1) || '').trim();
+    if (tabButtons.some(tab => tab.dataset.opTab === currentTab)) showTab(currentTab);
+  }
 
   // Caja movimientos (mock)
   const movBody = document.getElementById('opMovBody');

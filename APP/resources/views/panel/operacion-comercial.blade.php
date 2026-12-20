@@ -1,7 +1,7 @@
 @extends($commercialPreview ? 'layouts.commercial-preview' : 'layouts.panel')
-@section('title', 'Operación comercial')
+@section('title', $moduloTitulo)
 @section('content')
-<div class="mn-module" data-module="operacion-comercial" data-commercial-theme="{{ $commercialTheme }}">
+<div class="mn-module" data-module="operacion-comercial" data-comercial-module="{{ $moduloCodigo }}" data-commercial-theme="{{ $commercialTheme }}">
 @if($commercialPreview)
     @include('panel.commercial.preview-notice')
 @else
@@ -9,9 +9,9 @@
 @endif
 <div class="page-heading">
     <div>
-        <span class="eyebrow">OPERACIÓN COMERCIAL</span>
-        <h1>Operación comercial</h1>
-        <p>Consulta clientes, ventas, pedidos y devoluciones, y accede al punto de venta.</p>
+        <span class="eyebrow">{{ $operacionGrupos[0]['titulo'] ?? 'OPERACIÓN COMERCIAL' }}</span>
+        <h1>{{ $moduloTitulo }}</h1>
+        <p>Consulta y gestiona este módulo de la operación comercial.</p>
     </div>
     @if($commercialPreview)
         <span class="date-chip">Sesión de ejemplo · Caja 1</span>
@@ -29,15 +29,27 @@
 </div>
 
 @endif
-<div class="op-tabs" role="tablist" aria-label="Secciones de operación comercial">
-    <button type="button" class="op-tab is-active" data-op-tab="caja">Caja y movimientos</button>
-    <button type="button" class="op-tab" data-op-tab="clientes">Clientes</button>
-    <button type="button" class="op-tab" data-op-tab="pos">Punto de venta (POS)</button>
-    <button type="button" class="op-tab" data-op-tab="ventas">Ventas y pagos</button>
-    <button type="button" class="op-tab" data-op-tab="pedidos">Pedidos y reservas</button>
-    <button type="button" class="op-tab" data-op-tab="devoluciones">Devoluciones</button>
+<div class="op-groups" aria-label="Secciones de operación comercial">
+    @foreach($operacionGrupos as $grupo)
+        <section class="op-group">
+            <div class="op-group-head">
+                <h2>{{ $grupo['titulo'] }}</h2>
+                <p>{{ $grupo['descripcion'] }}</p>
+            </div>
+            <div class="op-tabs op-tabs--group" role="tablist" aria-label="{{ $grupo['titulo'] }}">
+                @foreach($grupo['items'] as $item)
+                    @if($item['tipo'] === 'link')
+                        <a class="op-tab op-tab-link" href="{{ route($item['ruta']) }}">{{ $item['titulo'] }}</a>
+                    @else
+                        <button type="button" @class(['op-tab', 'is-active' => $operacionTabActiva === $item['tab']]) data-op-tab="{{ $item['tab'] }}">{{ $item['titulo'] }}</button>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 </div>
-<section class="op-panel is-active" id="op-panel-caja" data-op-panel="caja">
+@can('module', ['caja'])
+<section class="op-panel{{ $operacionTabActiva === 'caja' ? ' is-active' : '' }}" id="op-panel-caja" data-op-panel="caja">
     @if($commercialPreview)
     <div class="op-card">
         <div class="op-card-head">
@@ -143,7 +155,9 @@
     @endif
 </section>
 
-<section class="op-panel" id="op-panel-clientes" data-op-panel="clientes">
+@endcan
+@can('module', ['clientes'])
+<section class="op-panel{{ $operacionTabActiva === 'clientes' ? ' is-active' : '' }}" id="op-panel-clientes" data-op-panel="clientes">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -189,13 +203,17 @@
         </div>
     </div>
 </section>
+@endcan
+@can('module', ['punto-venta'])
 @if($commercialPreview)
     @include('panel.commercial.pos-preview')
 @else
     @include('panel.commercial.pos')
 @endif
+@endcan
 
-<section class="op-panel" id="op-panel-ventas" data-op-panel="ventas">
+@can('module', ['ventas'])
+<section class="op-panel{{ $operacionTabActiva === 'ventas' ? ' is-active' : '' }}" id="op-panel-ventas" data-op-panel="ventas">
     <div class="op-card">
         <div class="op-toolbar">
             <div class="op-toolbar-left">
@@ -301,7 +319,9 @@
         </div>
     </div>
 </section>
-<section class="op-panel" id="op-panel-pedidos" data-op-panel="pedidos">
+@endcan
+@can('module', ['pedidos'])
+<section class="op-panel{{ $operacionTabActiva === 'pedidos' ? ' is-active' : '' }}" id="op-panel-pedidos" data-op-panel="pedidos">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -408,7 +428,9 @@
         </div>
     </div>
 </section>
-<section class="op-panel" id="op-panel-devoluciones" data-op-panel="devoluciones">
+@endcan
+@can('module', ['devoluciones'])
+<section class="op-panel{{ $operacionTabActiva === 'devoluciones' ? ' is-active' : '' }}" id="op-panel-devoluciones" data-op-panel="devoluciones">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -492,5 +514,6 @@
         </div>
     </div>
 </section>
+@endcan
 </div>
 @endsection

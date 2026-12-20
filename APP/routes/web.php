@@ -112,24 +112,26 @@ Route::middleware('auth')->group(function () {
         Route::get('/{tipo}/{id}', [AbastecimientoController::class, 'show'])->whereIn('tipo', $tipos)->whereNumber('id')->name('show');
         Route::patch('/{tipo}/{id}/anulacion', [AbastecimientoController::class, 'destroy'])->whereIn('tipo', $tipos)->whereNumber('id')->name('anular');
     });
-    Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('module', 'operacion-comercial')->name('operacion-comercial.index');
     Route::prefix('caja')->name('caja.')->group(function () {
         Route::get('/', [CajaController::class, 'index'])->name('index');
         Route::post('/sesiones', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('abrir');
         Route::post('/sesiones/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cerrar');
     });
-    Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
-        Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
+    foreach (['punto-venta', 'ventas', 'pedidos', 'clientes', 'devoluciones'] as $modulo) {
+        Route::get('/'.$modulo, [ModuloComercialController::class, 'show'])->defaults('modulo', $modulo)->name($modulo.'.index');
+    }
+    Route::prefix('punto-venta/pos')->name('pos.')->group(function () {
+        Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'punto-venta'", "'w'"])->name('turnos.programar');
         Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
         Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
-        Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
-        Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.cotizar');
-        Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
+        Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'punto-venta'", "'r'"])->name('codigo');
+        Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'punto-venta'", "'w'"])->name('ventas.cotizar');
+        Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'punto-venta'", "'w'"])->name('ventas.registrar');
     });
-    Route::post('/operacion-comercial/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])
-        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'w'"])->name('pedidos.reservar');
-    Route::post('/operacion-comercial/pedidos/{pedido}/cancelacion', [PuntoDeVentaController::class, 'cancelarPedido'])
-        ->whereNumber('pedido')->can('module', ["'operacion-comercial'", "'u'"])->name('pedidos.cancelar');
+    Route::post('/pedidos/{pedido}/reserva', [PuntoDeVentaController::class, 'reservarPedido'])
+        ->whereNumber('pedido')->can('module', ["'pedidos'", "'w'"])->name('pedidos.reservar');
+    Route::post('/pedidos/{pedido}/cancelacion', [PuntoDeVentaController::class, 'cancelarPedido'])
+        ->whereNumber('pedido')->can('module', ["'pedidos'", "'u'"])->name('pedidos.cancelar');
     foreach (array_keys(config('recursos')) as $module) {
         if ($module === 'institucion') {
             continue;

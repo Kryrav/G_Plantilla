@@ -24,7 +24,7 @@ class VentaPos
 
     public function buscarCodigo(UsuarioInterno $actor, string $codigo): array
     {
-        $this->contexto->autorizar($actor, 'r');
+        $this->contexto->autorizar($actor, 'r', 'punto-venta');
         $articulo = DB::table('codigo_barra_catalogo as c')
             ->leftJoin('producto_presentacion as pp', 'pp.id', '=', 'c.id_presentacion')
             ->join('producto as p', fn ($join) => $join->on('p.id_producto', '=', DB::raw('COALESCE(c.id_producto, pp.id_producto)')))
@@ -59,7 +59,7 @@ class VentaPos
 
     public function cotizar(UsuarioInterno $actor, array $datos): array
     {
-        $sucursal = $this->contexto->autorizar($actor, 'w');
+        $sucursal = $this->contexto->autorizar($actor, 'w', 'punto-venta');
         $sesion = $this->cajas->sesionActual($actor, $sucursal);
         abort_unless($sesion && $sesion->estado === 'abierta' && $sesion->id_sesion === (int) $datos['id_sesion'],
             409, 'Abre una caja en la sucursal activa para cotizar el carrito.');
@@ -71,7 +71,7 @@ class VentaPos
 
     public function registrar(UsuarioInterno $actor, array $datos): array
     {
-        $branch = $this->contexto->autorizar($actor, 'w');
+        $branch = $this->contexto->autorizar($actor, 'w', 'punto-venta');
         $fecha = now($branch->zona_horaria);
         $huella = hash('sha256', json_encode(Arr::sortRecursive($datos), JSON_THROW_ON_ERROR));
 

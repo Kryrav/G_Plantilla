@@ -9,14 +9,60 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-abstract class ImagenPrivada
+class ImagenPrivada
 {
-    abstract protected function disco(): string;
+    public function __construct(
+        private string $disk = 'local',
+        private string $campo = 'imagen',
+    ) {}
 
-    abstract protected function campo(): string;
+    public static function deCatalogo(): self
+    {
+        return new self(disk: 'local', campo: 'imagen');
+    }
+
+    public static function deEmpresa(): self
+    {
+        return new self(disk: 'logos_empresas', campo: 'logo');
+    }
+
+    public function disco(): string
+    {
+        return $this->disk;
+    }
+
+    public function campo(): string
+    {
+        return $this->campo;
+    }
+
+    public function respuesta(?string $filename)
+    {
+        if (! $this->nombreValido($filename) || ! Storage::disk($this->disco())->exists($filename)) {
+            abort(404);
+        }
+
+        return Storage::disk($this->disco())->response($filename);
+    }
 
     protected function preparar(GdImage $image, string $mime, UploadedFile $file): GdImage
     {
+        $image = $this->orientarCamara($image, $mime, $file);
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $max = 1600;
+        if ($width > $max || $height > $max) {
+            $scale = $max / max($width, $height);
+            $targetWidth = max(1, (int) round($width * $scale));
+            $targetHeight = max(1, (int) round($height * $scale));
+            $resized = imagecreatetruecolor($targetWidth, $targetHeight);
+            imagealphablending($resized, false);
+            imagesavealpha($resized, true);
+            imagecopyresampled($resized, $image, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+            imagedestroy($image);
+            $image = $resized;
+        }
+
         return $image;
     }
 
@@ -26,7 +72,6 @@ abstract class ImagenPrivada
             return $image;
         }
 
-        // Conserva la orientación de la cámara antes de descartar los metadatos.
         $orientation = (int) (@exif_read_data($file->getPathname())['Orientation'] ?? 1);
         if (in_array($orientation, [2, 5, 7], true)) {
             imageflip($image, IMG_FLIP_HORIZONTAL);
@@ -48,11 +93,15 @@ abstract class ImagenPrivada
 
     public function guardar(UploadedFile $file): string
     {
+        if (! function_exists('imagecreatefromstring')) {
+            return $this->guardarSinGd($file);
+        }
+
         $image = @imagecreatefromstring($file->getContent());
         if ($image === false) {
             throw ValidationException::withMessages([$this->campo() => 'No se pudo leer la imagen seleccionada.']);
         }
-        // Volver a codificar elimina metadatos y conserva únicamente la imagen raster.
+
         $mime = $file->getMimeType() ?? '';
         $image = $this->preparar($image, $mime, $file);
         $extension = match ($mime) {
@@ -86,6 +135,31 @@ abstract class ImagenPrivada
         return $filename;
     }
 
+    protected function guardarSinGd(UploadedFile $file): string
+    {
+        $contents = $file->getContent();
+        if ($contents === '' || @getimagesizefromstring($contents) === false) {
+            throw ValidationException::withMessages([$this->campo() => 'No se pudo leer la imagen seleccionada.']);
+        }
+
+        $extension = match ($file->getMimeType() ?? '') {
+            'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/png' => 'png', default => null,
+        };
+        if ($extension === null) {
+            throw ValidationException::withMessages([$this->campo() => 'La imagen debe ser JPG, PNG o WEBP.']);
+        }
+
+        $filename = Str::uuid().'.'.$extension;
+        try {
+            Storage::disk($this->disco())->put($filename, $contents);
+        } catch (\Throwable $exception) {
+            $this->retirar($filename);
+            throw $exception;
+        }
+
+        return $filename;
+    }
+
     public function existe(?string $filename): bool
     {
         return $this->nombreValido($filename) && Storage::disk($this->disco())->exists($filename);
@@ -99,7 +173,6 @@ abstract class ImagenPrivada
         try {
             Storage::disk($this->disco())->delete($filename);
         } catch (\Throwable $exception) {
-            // La base ya se confirmó: la limpieza fallida no debe presentarse como un guardado fallido.
             Log::warning('No se pudo limpiar una imagen privada.', ['disco' => $this->disco(), 'archivo' => $filename, 'error' => $exception->getMessage()]);
         }
     }

@@ -31,19 +31,19 @@ class IntegridadComercialTest extends TestCase
         $d = $this->preparar();
         $this->actingAs($d['actor']);
         $apertura = ['id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00'];
-        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertForbidden();
+        $this->postJson('/punto-venta/pos/cajas', $apertura)->assertForbidden();
         $this->habilitar($d['actor']);
-        $caja = $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertOk()->json('id_sesion');
-        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertOk()->assertJsonPath('id_sesion', $caja);
+        $caja = $this->postJson('/punto-venta/pos/cajas', $apertura)->assertOk()->json('id_sesion');
+        $this->postJson('/punto-venta/pos/cajas', $apertura)->assertOk()->assertJsonPath('id_sesion', $caja);
 
         $venta = [
             'clave' => 'venta-prueba-1', 'id_sesion' => $caja,
             'lineas' => [['id_producto' => $d['producto'], 'cantidad' => '5.000']],
             'pagos' => [['id_forma_pago' => $d['efectivo'], 'monto' => '27.50', 'recibido' => '30.00']],
         ];
-        $respuesta = $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertJsonPath('total', '27.50')->json();
-        $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
-        $this->postJson('/operacion-comercial/pos/ventas', array_replace($venta, ['id_cliente' => 42]))->assertConflict();
+        $respuesta = $this->postJson('/punto-venta/pos/ventas', $venta)->assertOk()->assertJsonPath('total', '27.50')->json();
+        $this->postJson('/punto-venta/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
+        $this->postJson('/punto-venta/pos/ventas', array_replace($venta, ['id_cliente' => 42]))->assertConflict();
         $this->assertDatabaseHas('venta', ['id_venta' => $respuesta['id_venta'], 'estado' => 'pagada']);
         $this->assertDatabaseHas('pago_venta', ['monto' => 27.5, 'monto_recibido' => 30, 'cambio' => 2.5]);
         $this->assertDatabaseCount('venta', 1);
@@ -54,11 +54,11 @@ class IntegridadComercialTest extends TestCase
         $this->assertDatabaseHas('stock_actual', ['id_producto' => $d['producto'], 'id_sucursal' => $d['branch']->id, 'cantidad_disponible' => 2]);
         $this->assertDatabaseHas('auditoria_operacion', ['operacion' => 'comercial.venta.registrar']);
 
-        $this->postJson("/operacion-comercial/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '70.00'])->assertUnprocessable();
-        $this->postJson("/operacion-comercial/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '77.50'])->assertOk()
+        $this->postJson("/punto-venta/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '70.00'])->assertUnprocessable();
+        $this->postJson("/punto-venta/pos/cajas/{$caja}/cierre", ['monto_final_declarado' => '77.50'])->assertOk()
             ->assertJsonPath('estado', 'cerrada')->assertJsonPath('efectivo_esperado', '77.50');
-        $this->postJson('/operacion-comercial/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
-        $this->postJson('/operacion-comercial/pos/ventas', array_replace($venta, ['clave' => 'otra']))->assertConflict();
+        $this->postJson('/punto-venta/pos/ventas', $venta)->assertOk()->assertExactJson($respuesta);
+        $this->postJson('/punto-venta/pos/ventas', array_replace($venta, ['clave' => 'otra']))->assertConflict();
         $this->rechaza(fn () => DB::table('venta')->where('id_venta', $respuesta['id_venta'])->update(['total' => 1]));
         $this->rechaza(fn () => DB::table('movimiento_origen')->delete());
     }
@@ -69,22 +69,22 @@ class IntegridadComercialTest extends TestCase
         $actor = $d['actor'];
         $this->actingAs($actor);
         $permisos = DB::table('permisos')->where('rolid', $actor->id_rol);
-        (clone $permisos)->where('moduloid', DB::table('modulo')->where('codigo', 'operacion-comercial')->value('idmodulo'))
+        (clone $permisos)->where('moduloid', DB::table('modulo')->where('codigo', 'punto-venta')->value('idmodulo'))
             ->update(['r' => false, 'w' => false, 'u' => false]);
 
         $apertura = ['id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00'];
         $this->get('/caja')->assertOk()->assertSee('Caja')->assertDontSee('Abrir caja');
         $this->post('/caja/sesiones', $apertura)->assertForbidden();
-        $this->postJson('/operacion-comercial/pos/cajas', $apertura)->assertForbidden();
+        $this->postJson('/punto-venta/pos/cajas', $apertura)->assertForbidden();
 
         $permisos->where('moduloid', DB::table('modulo')->where('codigo', 'caja')->value('idmodulo'))->update(['w' => true, 'u' => true]);
-        $this->get('/operacion-comercial')->assertForbidden();
+        $this->get('/punto-venta')->assertForbidden();
         $this->get('/caja')->assertOk()->assertSee('Abrir caja')->assertSee('Terminal administrativa 1');
         $this->post('/caja/sesiones', $apertura)->assertRedirect('/caja');
         $sesion = CajaSesion::where('id_usuario', $actor->getKey())->firstOrFail();
 
         $this->get('/caja')->assertOk()->assertSee('Sesión #'.$sesion->id_sesion)->assertSee('Cerrar caja');
-        $this->postJson('/operacion-comercial/pos/ventas', ['id_sesion' => $sesion->id_sesion])->assertForbidden();
+        $this->postJson('/punto-venta/pos/ventas', ['id_sesion' => $sesion->id_sesion])->assertForbidden();
         $this->from('/caja')->post('/caja/sesiones/'.$sesion->id_sesion.'/cierre', ['monto_final_declarado' => '48.00'])
             ->assertRedirect('/caja')->assertSessionHasErrors('caja');
         $this->post('/caja/sesiones/'.$sesion->id_sesion.'/cierre', ['monto_final_declarado' => '50.00'])->assertRedirect('/caja');
@@ -100,17 +100,17 @@ class IntegridadComercialTest extends TestCase
             'id_institucion' => $d['branch']->id_institucion, 'id_sucursal' => Sucursal::where('codigo', 'NORTE')->value('id'),
             'id_turno' => $d['turno'], 'id_usuario' => $d['actor']->getKey(), 'fecha' => $d['fecha'],
         ]));
-        $this->postJson('/operacion-comercial/pos/cajas', [
+        $this->postJson('/punto-venta/pos/cajas', [
             'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['otraTerminal'], 'monto_inicial' => '0.00',
         ])->assertUnprocessable()->assertJsonPath('message', 'La terminal no está activa en la sucursal.');
-        $caja = $this->postJson('/operacion-comercial/pos/cajas', [
+        $caja = $this->postJson('/punto-venta/pos/cajas', [
             'id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '0.00',
         ])->assertOk()->json('id_sesion');
 
         $reserva = $this->detallePedido($d);
         $this->rechaza(fn () => DB::table('reserva_inventario')->insert(array_replace($reserva, ['cantidad' => 9])));
         DB::table('reserva_inventario')->insert($reserva);
-        $this->postJson('/operacion-comercial/pos/ventas', [
+        $this->postJson('/punto-venta/pos/ventas', [
             'clave' => 'prueba-reserva', 'id_sesion' => $caja,
             'lineas' => [['id_producto' => $d['producto'], 'cantidad' => 6]],
             'pagos' => [['id_forma_pago' => $d['efectivo'], 'monto' => '33.00']],
@@ -123,17 +123,17 @@ class IntegridadComercialTest extends TestCase
         $this->rechaza(fn () => DB::table('movimiento_origen')->insert(['id_movimiento' => DB::table('movimiento_inventario')->min('id_movimiento')]));
 
         $pedidoId = (int) DB::table('pedido')->value('id_pedido');
-        $this->postJson("/operacion-comercial/pedidos/{$pedidoId}/cancelacion")->assertOk()->assertJsonPath('estado', 'cancelado');
+        $this->postJson("/pedidos/{$pedidoId}/cancelacion")->assertOk()->assertJsonPath('estado', 'cancelado');
         $this->assertDatabaseCount('reserva_inventario', 1);
         $this->assertDatabaseHas('reserva_inventario', ['estado' => 'liberada']);
         $this->detallePedido($d, 'PED-TEST-2');
         $otroPedido = (int) DB::table('pedido')->max('id_pedido');
         $vence = now($d['branch']->zona_horaria)->addDay()->toDateTimeString();
-        $this->postJson("/operacion-comercial/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])
+        $this->postJson("/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])
             ->assertOk()->assertJsonPath('estado', 'confirmado')->assertJsonPath('reservas', 2);
         $this->assertDatabaseHas('reserva_inventario', ['id_lote' => $d['primero'], 'estado' => 'activa', 'cantidad' => 2]);
         $this->assertDatabaseHas('reserva_inventario', ['id_lote' => $d['segundo'], 'estado' => 'activa', 'cantidad' => 1]);
-        $this->postJson("/operacion-comercial/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])->assertOk()->assertJsonPath('reservas', 2);
+        $this->postJson("/pedidos/{$otroPedido}/reserva", ['vence_en' => $vence])->assertOk()->assertJsonPath('reservas', 2);
 
         $initial = DB::table('pedido_estado')->where('codigo', 'pendiente')->first();
         $this->rechaza(fn () => DB::table('pedido_estado')->insert([
@@ -217,7 +217,7 @@ class IntegridadComercialTest extends TestCase
     private function habilitar(UsuarioInterno $actor): void
     {
         DB::table('permisos')->where('rolid', $actor->id_rol)->whereIn('moduloid',
-            DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
+            DB::table('modulo')->whereIn('codigo', ['punto-venta', 'pedidos', 'caja'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
     }
 
     private function rechaza(Closure $operation): void

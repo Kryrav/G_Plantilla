@@ -21,12 +21,12 @@ class FotoProducto extends ImagenPrivada
         ])->setPrivate();
     }
 
-    protected function disco(): string
+    public function disco(): string
     {
         return 'product_photos';
     }
 
-    protected function campo(): string
+    public function campo(): string
     {
         return 'foto';
     }

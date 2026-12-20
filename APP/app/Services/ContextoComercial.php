@@ -10,7 +10,7 @@ class ContextoComercial
 {
     public function __construct(private AccesoUsuario $access) {}
 
-    public function autorizar(UsuarioInterno $actor, string $permiso, string $modulo = 'operacion-comercial'): Sucursal
+    public function autorizar(UsuarioInterno $actor, string $permiso, string $modulo = 'punto-venta'): Sucursal
     {
         $sucursal = (int) session('sucursal_id');
         abort_unless($sucursal && $this->access->pertenece($actor, $sucursal)
@@ -24,6 +24,6 @@ class ContextoComercial
 
     public function autorizarRegistro(UsuarioInterno $actor, string $permiso, Sucursal $branch, int $responsable): void
     {
-        abort_unless($this->access->permite($actor, 'operacion-comercial', $permiso, $branch->id, $responsable), 403);
+        abort_unless($this->access->permite($actor, 'pedidos', $permiso, $branch->id, $responsable), 403);
     }
 }

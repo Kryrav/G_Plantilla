@@ -18,12 +18,12 @@ class LogoInstitucional extends ImagenPrivada
         ]);
     }
 
-    protected function disco(): string
+    public function disco(): string
     {
         return 'institution_logos';
     }
 
-    protected function campo(): string
+    public function campo(): string
     {
         return 'logo';
     }
