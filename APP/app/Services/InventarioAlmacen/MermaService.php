@@ -4,6 +4,9 @@ namespace App\Services\InventarioAlmacen;
 
 use App\Models\Sucursal;
 use App\Models\UsuarioInterno;
+use Brick\Math\RoundingMode;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class MermaService extends InventarioAlmacenBase
@@ -11,120 +14,130 @@ class MermaService extends InventarioAlmacenBase
     public function listar(Sucursal $sucursal, array $filtros): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
         $q = DB::table('merma_inventario as m')
-            ->leftJoin('usuario_interno as us', 'us.id_persona', '=', 'm.solicitado_por')
+            ->leftJoin('usuario_interno as u', 'u.id_persona', '=', 'm.solicitado_por')
             ->leftJoin('usuario_interno as ua', 'ua.id_persona', '=', 'm.aprobado_por')
             ->where('m.id_sucursal', $sucursal->id)
-            ->select('m.*', 'us.usuario as solicitado_usuario', 'ua.usuario as aprobado_usuario');
+            ->select('m.*', 'u.usuario as solicitado_usuario', 'ua.usuario as aprobado_usuario');
 
         if (! empty($filtros['estado'])) $q->where('m.estado', $filtros['estado']);
-        if (! empty($filtros['categoria'])) {
-            $categoriaId = (int) $filtros['categoria'];
-            $q->whereExists(function ($sub) use ($categoriaId) {
+        if (! empty($filtros['id_categoria'])) {
+            $cat = (int) $filtros['id_categoria'];
+            $q->whereExists(function ($sub) use ($cat) {
                 $sub->selectRaw('1')
-                    ->from('detalle_merma_inventario as d')
-                    ->join('lote_inventario as l', 'l.id_lote', '=', 'd.id_lote')
+                    ->from('detalle_merma_inventario as dm')
+                    ->join('lote_inventario as l', 'l.id_lote', '=', 'dm.id_lote')
                     ->join('producto as p', 'p.id_producto', '=', 'l.id_producto')
-                    ->whereRaw('d.id_merma = m.id_merma')
-                    ->where('p.id_categoria', $categoriaId);
+                    ->whereColumn('dm.id_merma', 'm.id_merma')
+                    ->where('p.id_categoria', $cat);
             });
         }
         return $q->orderByDesc('m.created_at')->orderByDesc('m.id_merma')->paginate(20)->withQueryString();
     }
 
-    /**
-     * Mermas confirmadas agrupadas por categoría del producto (solo lectura).
-     * Las mermas anuladas quedan fuera porque su estado ya no es "confirmada".
-     */
-    public function resumenPorCategoria(Sucursal $sucursal, array $filtros = []): \Illuminate\Support\Collection
-    {
-        $q = DB::table('detalle_merma_inventario as d')
-            ->join('merma_inventario as m', 'm.id_merma', '=', 'd.id_merma')
-            ->join('lote_inventario as l', 'l.id_lote', '=', 'd.id_lote')
-            ->join('producto as p', 'p.id_producto', '=', 'l.id_producto')
-            ->leftJoin('categoria as c', 'c.id_categoria', '=', 'p.id_categoria')
-            ->where('d.id_sucursal', $sucursal->id)
-            ->where('m.estado', 'confirmada')
-            ->groupBy('c.id_categoria', 'c.nombre')
-            ->selectRaw(
-                "c.id_categoria, COALESCE(c.nombre, 'Sin categoría') as categoria, "
-                . 'COUNT(DISTINCT d.id_merma) as mermas, '
-                . 'COUNT(DISTINCT p.id_producto) as productos, '
-                . 'SUM(d.cantidad) as cantidad, '
-                . 'SUM(d.cantidad * COALESCE(d.costo_unitario, l.costo_unitario, 0)) as costo, '
-                . 'MAX(m.confirmado_en) as ultima_merma'
-            );
-
-        if (! empty($filtros['categoria'])) $q->where('p.id_categoria', (int) $filtros['categoria']);
-
-        return $q->orderByRaw("COALESCE(c.nombre, 'ZZZ') asc")->get();
-    }
-
     public function obtener(Sucursal $sucursal, int $id): object
     {
         $m = DB::table('merma_inventario as m')
-            ->leftJoin('usuario_interno as us', 'us.id_persona', '=', 'm.solicitado_por')
+            ->leftJoin('usuario_interno as u', 'u.id_persona', '=', 'm.solicitado_por')
             ->leftJoin('usuario_interno as ua', 'ua.id_persona', '=', 'm.aprobado_por')
             ->where('m.id_sucursal', $sucursal->id)->where('m.id_merma', $id)
-            ->select('m.*', 'us.usuario as solicitado_usuario', 'ua.usuario as aprobado_usuario')
+            ->select('m.*', 'u.usuario as solicitado_usuario', 'ua.usuario as aprobado_usuario')
             ->first();
         if (! $m) abort(404);
         return $m;
     }
 
-    public function detalles(int $mermaId): \Illuminate\Support\Collection
+    public function detalles(int $mermaId): Collection
     {
         return DB::table('detalle_merma_inventario as d')
             ->join('lote_inventario as l', 'l.id_lote', '=', 'd.id_lote')
             ->join('producto as p', 'p.id_producto', '=', 'l.id_producto')
-            ->leftJoin('movimiento_inventario as mi', 'mi.id_detalle_merma', '=', 'd.id_detalle_merma')
+            ->leftJoin('detalle_entrada_inventario as de', 'de.id_detalle_entrada', '=', 'l.id_detalle_entrada')
             ->where('d.id_merma', $mermaId)
-            ->select('d.*', 'l.codigo_lote', 'l.fecha_vencimiento', 'l.cantidad_disponible as lote_disponible', 'p.id_producto', 'p.nombre as producto', 'p.unidad_base', 'mi.id_movimiento')
-            ->orderBy('d.id_detalle_merma')->get();
+            ->orderBy('d.id_detalle_merma')
+            ->select('d.*', 'p.id_producto', 'p.nombre as producto', 'p.unidad_base', 'l.codigo_lote', 'l.cantidad_disponible as lote_disponible', 'l.fecha_vencimiento', 'de.costo_por_unidad_base as costo_unitario_ref')
+            ->get();
     }
 
-    public function lotesDisponibles(Sucursal $sucursal): \Illuminate\Support\Collection
+    public function resumenPorCategoria(Sucursal $sucursal, array $filtros = []): \Illuminate\Support\Collection
     {
-        return DB::table('lote_inventario as l')
+        $q = DB::table('detalle_merma_inventario as dm')
+            ->join('merma_inventario as m', 'm.id_merma', '=', 'dm.id_merma')
+            ->join('lote_inventario as l', 'l.id_lote', '=', 'dm.id_lote')
             ->join('producto as p', 'p.id_producto', '=', 'l.id_producto')
+            ->leftJoin('categoria as c', 'c.id_categoria', '=', 'p.id_categoria')
+            ->where('m.id_sucursal', $sucursal->id)
+            ->where('m.estado', 'confirmada')
+            ->selectRaw("COALESCE(c.nombre, 'Sin categoria') as categoria")
+            ->selectRaw('COUNT(DISTINCT m.id_merma) as mermas')
+            ->selectRaw('COUNT(dm.id_detalle_merma) as lineas')
+            ->selectRaw('SUM(dm.cantidad) as cantidad_total')
+            ->groupBy('c.id_categoria', 'c.nombre')
+            ->orderBy('categoria');
+
+        if (! empty($filtros['categoria'])) {
+            $q->where('p.id_categoria', (int) $filtros['categoria']);
+        }
+
+        return $q->get();
+    }
+
+    public function productosConStock(Sucursal $sucursal): Collection
+    {
+        return DB::table('producto as p')
+            ->join('stock_actual as s', fn ($j) => $j->on('s.id_producto', '=', 'p.id_producto')->where('s.id_sucursal', '=', $sucursal->id))
+            ->where('p.activo', 1)->whereNull('p.eliminado_en')
+            ->where('s.cantidad_disponible', '>', 0)
+            ->orderBy('p.nombre')
+            ->get(['p.id_producto', 'p.nombre', 'p.unidad_base', 'p.requiere_lote', 'p.requiere_vencimiento', 's.cantidad_disponible']);
+    }
+
+    public function lotesDisponibles(Sucursal $sucursal, ?int $productoId = null): Collection
+    {
+        $q = DB::table('lote_inventario as l')
+            ->join('producto as p', 'p.id_producto', '=', 'l.id_producto')
+            ->leftJoin('detalle_entrada_inventario as de', 'de.id_detalle_entrada', '=', 'l.id_detalle_entrada')
             ->where('l.id_sucursal', $sucursal->id)
             ->where('l.bloqueado', 0)
             ->where('l.cantidad_disponible', '>', 0)
-            ->orderBy('p.nombre')
-            ->orderByRaw('CASE WHEN l.fecha_vencimiento IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('l.fecha_vencimiento')
-            ->get(['l.id_lote', 'l.id_producto', 'l.codigo_lote', 'l.fecha_vencimiento', 'l.cantidad_disponible', 'l.costo_unitario', 'p.nombre as producto', 'p.unidad_base']);
+            ->select('l.id_lote', 'l.id_producto', 'p.nombre as producto', 'p.unidad_base', 'l.codigo_lote', 'l.fecha_vencimiento', 'l.cantidad_disponible', 'de.costo_por_unidad_base as costo_unitario')
+            ->orderBy('p.nombre')->orderByRaw('CASE WHEN l.fecha_vencimiento IS NULL THEN 1 ELSE 0 END')->orderBy('l.fecha_vencimiento');
+        if ($productoId) $q->where('l.id_producto', $productoId);
+        return $q->get();
     }
 
-    public function crear(array $datos, Sucursal $sucursal, UsuarioInterno $actor): int
+    public function crearBorrador(array $datos, Sucursal $sucursal, UsuarioInterno $actor): int
     {
-        return $this->ejecutar(function () use ($datos, $sucursal, $actor) {
+        $clave = $datos['clave'] ?? null;
+        $payload = Arr::except($datos, ['clave']);
+        return $this->idempotente('merma.crear', (int) $actor->getKey(), (int) $sucursal->id, $clave, $payload, function () use ($datos, $sucursal, $actor) {
+            return $this->ejecutar(function () use ($datos, $sucursal, $actor) {
             return DB::transaction(function () use ($datos, $sucursal, $actor) {
-                $detalles = $this->prepararDetalles($datos['lineas'], $sucursal);
-
+                $lineas = $this->prepararLineas($datos['lineas'], $sucursal);
                 $id = DB::table('merma_inventario')->insertGetId([
                     'id_sucursal' => $sucursal->id,
                     'solicitado_por' => $actor->getKey(),
                     'aprobado_por' => null,
                     'estado' => 'pendiente',
-                    'observacion' => $datos['observacion'] ?? null,
+                    'observacion' => $datos['motivo'] ?? null,
                     'confirmado_en' => null,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
-
-                foreach ($detalles as $d) {
+                foreach ($lineas as $l) {
                     DB::table('detalle_merma_inventario')->insert([
                         'id_merma' => $id,
                         'id_sucursal' => $sucursal->id,
-                        'id_lote' => $d['id_lote'],
-                        'cantidad' => $d['cantidad'],
-                        'causa' => $d['causa'],
-                        'costo_unitario' => $d['costo_unitario'],
-                        'observacion' => $d['observacion'],
+                        'id_lote' => $l['id_lote'],
+                        'cantidad' => $l['cantidad'],
+                        'causa' => $l['causa'] ?? 'otro',
+                        'costo_unitario' => $l['costo_unitario'],
+                        'observacion' => null,
                     ]);
                 }
+                $this->registrarAuditoria('merma.crear', 'merma_inventario:'.$id, ['estado' => 'pendiente', 'lineas' => count($lineas)], $sucursal->id);
                 return $id;
             }, 3);
+            });
         });
     }
 
@@ -138,37 +151,44 @@ class MermaService extends InventarioAlmacenBase
 
                 $detalles = DB::table('detalle_merma_inventario as d')
                     ->join('lote_inventario as l', 'l.id_lote', '=', 'd.id_lote')
-                    ->where('d.id_merma', $id)->where('d.id_sucursal', $sucursal->id)
-                    ->select('d.*', 'l.id_producto')
-                    ->lockForUpdate()->get();
-                if ($detalles->isEmpty()) $this->fallar('lineas', 'La merma no tiene detalles.');
+                    ->where('d.id_merma', $id)
+                    ->select('d.*', 'l.id_producto', 'l.id_detalle_entrada')
+                    ->get();
 
-                $ahora = $this->ahora($sucursal);
+                $fecha = $this->ahora($sucursal);
+
                 DB::table('merma_inventario')->where('id_merma', $id)->update([
                     'estado' => 'confirmada',
                     'aprobado_por' => $actor->getKey(),
-                    'confirmado_en' => $ahora,
+                    'confirmado_en' => $fecha,
                     'updated_at' => now(),
                 ]);
 
                 foreach ($detalles as $d) {
-                    $existe = DB::table('movimiento_inventario')->where('id_detalle_merma', $d->id_detalle_merma)->exists();
-                    if ($existe) continue;
+                    $lote = DB::table('lote_inventario')->where('id_lote', $d->id_lote)->where('id_sucursal', $sucursal->id)->lockForUpdate()->first();
+                    if (! $lote) $this->fallar('lote', 'Lote no encontrado para la merma.');
+                    $disp = $this->decimal($lote->cantidad_disponible);
+                    $cant = $this->decimal($d->cantidad);
+                    if ($disp->isLessThan($cant)) {
+                        $this->fallar('cantidad', 'Stock insuficiente en lote para confirmar la merma.');
+                    }
+
                     DB::table('movimiento_inventario')->insert([
                         'id_producto' => $d->id_producto,
                         'id_persona' => $actor->getKey(),
                         'id_sucursal' => $sucursal->id,
-                        'id_detalle_entrada' => null,
+                        'id_detalle_entrada' => $d->id_detalle_entrada,
                         'tipo' => 'ajuste_salida',
-                        'cantidad' => $d->cantidad,
+                        'cantidad' => $this->cantidad($cant),
                         'referencia' => 'MERMA-'.$id,
-                        'motivo' => 'Merma confirmada ('.$d->causa.')',
-                        'fecha_movimiento' => $ahora,
+                        'motivo' => $merma->observacion ?: 'Merma confirmada',
+                        'fecha_movimiento' => $fecha,
                         'id_lote' => $d->id_lote,
                         'id_detalle_merma' => $d->id_detalle_merma,
                         'reversa_de' => null,
                     ]);
                 }
+                $this->registrarAuditoria('merma.confirmar', 'merma_inventario:'.$id, ['estado' => 'confirmada'], $sucursal->id);
             }, 3);
         });
     }
@@ -179,71 +199,85 @@ class MermaService extends InventarioAlmacenBase
             DB::transaction(function () use ($id, $sucursal, $actor, $motivo) {
                 $merma = DB::table('merma_inventario')->where('id_merma', $id)->where('id_sucursal', $sucursal->id)->lockForUpdate()->first();
                 if (! $merma) abort(404);
-                if ($merma->estado === 'anulada') $this->fallar('estado', 'La merma ya está anulada.');
-                if (! in_array($merma->estado, ['pendiente', 'confirmada'], true)) $this->fallar('estado', 'No se puede anular la merma en su estado actual.');
+                if ($merma->estado === 'anulada') $this->fallar('estado', 'La merma ya esta anulada.');
 
-                $ahora = $this->ahora($sucursal);
+                $fecha = $this->ahora($sucursal);
+                // Importante: insertar reversas antes de marcar anulada; el trigger de ajuste_entrada exige merma confirmada.
                 if ($merma->estado === 'confirmada') {
-                    $movs = DB::table('movimiento_inventario as m')
-                        ->join('detalle_merma_inventario as d', 'd.id_detalle_merma', '=', 'm.id_detalle_merma')
-                        ->where('d.id_merma', $id)
-                        ->where('m.tipo', 'ajuste_salida')
-                        ->select('m.*')
-                        ->lockForUpdate()->get();
-                    foreach ($movs as $m) {
-                        $ya = DB::table('movimiento_inventario')->where('reversa_de', $m->id_movimiento)->exists();
+                    $detalles = DB::table('detalle_merma_inventario')->where('id_merma', $id)->get();
+                    foreach ($detalles as $d) {
+                        $mov = DB::table('movimiento_inventario')
+                            ->where('id_detalle_merma', $d->id_detalle_merma)
+                            ->where('tipo', 'ajuste_salida')
+                            ->whereNull('reversa_de')
+                            ->lockForUpdate()->first();
+                        if (! $mov) continue;
+                        $ya = DB::table('movimiento_inventario')->where('reversa_de', $mov->id_movimiento)->exists();
                         if ($ya) continue;
                         DB::table('movimiento_inventario')->insert([
-                            'id_producto' => $m->id_producto,
+                            'id_producto' => $mov->id_producto,
                             'id_persona' => $actor->getKey(),
-                            'id_sucursal' => $m->id_sucursal,
-                            'id_detalle_entrada' => null,
-                            'tipo' => 'ajuste_entrada', // reversa de ajuste_salida
-                            'cantidad' => $m->cantidad,
+                            'id_sucursal' => $mov->id_sucursal,
+                            'id_detalle_entrada' => $mov->id_detalle_entrada,
+                            'tipo' => 'ajuste_entrada',
+                            'cantidad' => $mov->cantidad,
                             'referencia' => 'MERMA-'.$id,
-                            'motivo' => 'Reversión por anulación de merma: '.$motivo,
-                            'fecha_movimiento' => $ahora,
-                            'id_lote' => $m->id_lote,
+                            'motivo' => 'Reversion por anulacion de merma: '.$motivo,
+                            'fecha_movimiento' => $fecha,
+                            'id_lote' => $mov->id_lote,
                             'id_detalle_merma' => null,
-                            'reversa_de' => $m->id_movimiento,
+                            'reversa_de' => $mov->id_movimiento,
                         ]);
                     }
                 }
 
-                // si estaba pendiente, no hay movimientos; se anula directo
                 DB::table('merma_inventario')->where('id_merma', $id)->update([
                     'estado' => 'anulada',
-                    'observacion' => trim(($merma->observacion ? $merma->observacion.' | ' : '').'Anulada: '.$motivo),
+                    'observacion' => trim((string) ($merma->observacion ?? '') . ' | Anulada: ' . $motivo),
                     'updated_at' => now(),
                 ]);
+                $this->registrarAuditoria('merma.anular', 'merma_inventario:'.$id, ['estado_previa' => $merma->estado, 'motivo' => $motivo], $sucursal->id);
             }, 3);
         });
     }
 
-    private function prepararDetalles(array $lineas, Sucursal $sucursal): array
+    private function prepararLineas(array $lineas, Sucursal $sucursal): array
     {
         $out = [];
-        $vistos = [];
+        $vistosLote = [];
         foreach ($lineas as $i => $l) {
             $loteId = (int) ($l['id_lote'] ?? 0);
-            if (isset($vistos[$loteId])) $this->fallar("lineas.$i.id_lote", 'El mismo lote no puede repetirse en la merma.');
-            $vistos[$loteId] = true;
-            $lote = DB::table('lote_inventario')->where('id_lote', $loteId)->where('id_sucursal', $sucursal->id)->first();
-            if (! $lote) $this->fallar("lineas.$i.id_lote", 'Lote no válido para la sucursal.');
-            $cantidad = $this->decimal($l['cantidad']);
+            $cantidad = $this->decimal($l['cantidad'] ?? '0');
+            if ($loteId <= 0) $this->fallar("lineas.$i.id_lote", 'Selecciona un lote.');
+            if (isset($vistosLote[$loteId])) $this->fallar("lineas.$i.id_lote", 'No repitas el mismo lote en la merma.');
+            $vistosLote[$loteId] = true;
             if ($cantidad->isLessThanOrEqualTo(0)) $this->fallar("lineas.$i.cantidad", 'La cantidad debe ser mayor a 0.');
+
+            $lote = DB::table('lote_inventario as li')
+                ->join('producto as p', 'p.id_producto', '=', 'li.id_producto')
+                ->leftJoin('detalle_entrada_inventario as de', 'de.id_detalle_entrada', '=', 'li.id_detalle_entrada')
+                ->where('li.id_lote', $loteId)
+                ->where('li.id_sucursal', $sucursal->id)
+                ->select('li.*', 'p.activo as p_activo', 'p.eliminado_en', 'de.costo_por_unidad_base')
+                ->first();
+            if (! $lote || (int) $lote->p_activo !== 1 || $lote->eliminado_en !== null) {
+                $this->fallar("lineas.$i.id_lote", 'Lote/producto no valido.');
+            }
+            if ((int) $lote->bloqueado === 1) $this->fallar("lineas.$i.id_lote", 'El lote esta bloqueado.');
             $disp = $this->decimal($lote->cantidad_disponible);
-            if ($cantidad->isGreaterThan($disp)) $this->fallar("lineas.$i.cantidad", 'La cantidad excede el disponible del lote ('.$lote->cantidad_disponible.').');
-            $costo = $lote->costo_unitario;
+            if ($cantidad->isGreaterThan($disp)) {
+                $this->fallar("lineas.$i.cantidad", 'La cantidad supera el disponible del lote ('.(string)$disp->toScale(3, RoundingMode::HalfUp).').');
+            }
+
             $out[] = [
+                'id_producto' => (int) $lote->id_producto,
                 'id_lote' => $loteId,
                 'cantidad' => $this->cantidad($cantidad),
-                'causa' => $l['causa'],
-                'costo_unitario' => $costo !== null ? $this->cantidad($costo, 6) : null,
-                'observacion' => ($l['observacion'] ?? null) ?: null,
+                'costo_unitario' => $lote->costo_unitario ?? $lote->costo_por_unidad_base ?? null,
+                'causa' => $l['causa'] ?? 'otro',
             ];
         }
-        if ($out === []) $this->fallar('lineas', 'Agrega al menos un detalle.');
+        if ($out === []) $this->fallar('lineas', 'Agrega al menos un renglon.');
         return $out;
     }
 }

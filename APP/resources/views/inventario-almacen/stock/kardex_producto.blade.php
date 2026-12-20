@@ -2,7 +2,7 @@
 @section('title','Kardex - '.$producto->nombre)
 @section('content')
 <div class="page-heading">
-  <div><h1>Kardex del producto</h1><p>{{ $producto->nombre }}{{ $sucursal ? ' · '.$sucursal->nombre : '' }}</p></div>
+  <div><h1>Kardex del producto</h1><p>{{ $producto->nombre }}{{ $sucursal ? ' - '.$sucursal->nombre : '' }}</p></div>
   <div class="actions"><a class="button secondary" href="{{ route('inventario-almacen.stock') }}">Volver a Kardex</a></div>
 </div>
 @include('inventario-almacen.partials.nav', ['seccion'=>'stock'])
@@ -12,7 +12,7 @@
 @else
 <section class="card form-card">
   <div class="ia-grid">
-    <div class="ia-kpi"><span class="k">Producto</span><span class="v" style="font-size:18px">{{ $producto->nombre }}</span><span class="ia-muted">{{ $producto->codigo_barras ?? 'Sin código' }} · {{ $producto->categoria ?? 'Sin categoría' }}</span></div>
+    <div class="ia-kpi"><span class="k">Producto</span><span class="v" style="font-size:18px">{{ $producto->nombre }}</span><span class="ia-muted">{{ $producto->codigo_barras ?? 'Sin codigo' }} - {{ $producto->categoria ?? 'Sin categoria' }}</span></div>
     <div class="ia-kpi"><span class="k">Stock actual</span><span class="v">{{ number_format((float)($resumen->cantidad_disponible ?? 0),3,',','.') }}</span><span class="ia-muted">Unidad: {{ $producto->unidad_base }}</span></div>
     <div class="ia-kpi"><span class="k">Entradas</span><span class="v">{{ number_format((float)($resumen->entradas ?? 0),3,',','.') }}</span></div>
     <div class="ia-kpi"><span class="k">Salidas / Ajustes salida</span><span class="v">{{ number_format((float)($resumen->salidas ?? 0),3,',','.') }}</span></div>

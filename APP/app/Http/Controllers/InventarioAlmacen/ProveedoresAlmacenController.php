@@ -4,7 +4,6 @@ namespace App\Http\Controllers\InventarioAlmacen;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InventarioAlmacen\GuardarProveedorAlmacenRequest;
-use App\Models\Sucursal;
 use App\Services\AccesoUsuario;
 use App\Services\InventarioAlmacen\ProveedorService;
 use Illuminate\Http\RedirectResponse;
@@ -52,9 +51,24 @@ class ProveedoresAlmacenController extends Controller
         return redirect()->route('inventario-almacen.proveedores.show', $id)->with('status', 'Proveedor actualizado.')->with('status_type', 'success');
     }
 
-    public function show(int $id): View
+    public function show(Request $request, int $id): View
     {
         Gate::authorize('module', ['proveedores']);
-        return view('inventario-almacen.proveedores.show', ['registro' => $this->service->obtener($id)]);
+        $registro = $this->service->obtener($id);
+        $productos = $this->service->productosAdquiridos($id);
+        return view('inventario-almacen.proveedores.show', [
+            'registro' => $registro,
+            'resumen' => $this->service->resumen($id),
+            'productos' => $productos,
+            'comparativa' => $this->service->comparativaPrecios($id, $productos),
+            'stockValorizado' => $this->service->stockValorizado($id),
+            'puedeVerCostos' => $this->puedeVerCostos($request),
+        ]);
+    }
+
+    private function puedeVerCostos(Request $request): bool
+    {
+        $sucursalId = (int) $request->session()->get('sucursal_id');
+        return $this->acceso->alcance($request->user(), 'proveedores', 'r', $sucursalId) === 'global';
     }
 }

@@ -12,12 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class CompraService extends InventarioAlmacenBase
 {
-    public function listar(Sucursal $sucursal, array $filtros): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    public function listar(Sucursal $sucursal, array $filtros, ?UsuarioInterno $actor = null, ?string $alcance = null): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
         $q = DB::table('compra as c')
             ->join('proveedor as p', 'p.id_proveedor', '=', 'c.id_proveedor')
             ->leftJoin('usuario_interno as u', 'u.id_persona', '=', 'c.registrado_por')
             ->where('c.id_sucursal', $sucursal->id)
+            ->when($alcance === 'propio' && $actor, fn ($w) => $w->where('c.registrado_por', $actor->getKey()))
             ->select('c.*', 'p.razon_social as proveedor_actual', 'u.usuario as registrado_usuario');
 
         if (! empty($filtros['q'])) {
@@ -32,13 +33,14 @@ class CompraService extends InventarioAlmacenBase
         return $q->orderByDesc('c.fecha_compra')->orderByDesc('c.id_compra')->paginate(20)->withQueryString();
     }
 
-    public function obtener(Sucursal $sucursal, int $id): object
+    public function obtener(Sucursal $sucursal, int $id, ?UsuarioInterno $actor = null, ?string $alcance = null): object
     {
         $compra = DB::table('compra as c')
             ->join('proveedor as p', 'p.id_proveedor', '=', 'c.id_proveedor')
             ->leftJoin('usuario_interno as u', 'u.id_persona', '=', 'c.registrado_por')
             ->where('c.id_sucursal', $sucursal->id)
             ->where('c.id_compra', $id)
+            ->when($alcance === 'propio' && $actor, fn ($w) => $w->where('c.registrado_por', $actor->getKey()))
             ->select('c.*', 'p.razon_social as proveedor_actual', 'p.ruc', 'u.usuario as registrado_usuario')
             ->first();
         if (! $compra) {
@@ -70,118 +72,68 @@ class CompraService extends InventarioAlmacenBase
     {
         return $this->ejecutar(function () use ($datos, $sucursal, $actor) {
             return DB::transaction(function () use ($datos, $sucursal, $actor) {
-                $fecha = $datos['fecha_compra'];
-                $gestion = $this->bloquearGestion($sucursal, $fecha);
-                $proveedor = DB::table('proveedor')->where('id_proveedor', $datos['id_proveedor'])->where('activo', 1)->whereNull('eliminado_en')->first();
-                if (! $proveedor) {
-                    $this->fallar('id_proveedor', 'Proveedor no válido o inactivo.');
-                }
+                return $this->idempotente('inventario-almacen.compra.crear', (int) $actor->getKey(), (int) $sucursal->id, $datos['clave'] ?? null, $datos, function () use ($datos, $sucursal, $actor) {
+                    $fecha = $datos['fecha_compra'];
+                    $gestion = $this->bloquearGestion($sucursal, $fecha);
+                    $proveedor = DB::table('proveedor')->where('id_proveedor', $datos['id_proveedor'])->where('activo', 1)->whereNull('eliminado_en')->first();
+                    if (! $proveedor) {
+                        $this->fallar('id_proveedor', 'Proveedor no vlido o inactivo.');
+                    }
 
-                $lineas = $this->prepararLineas($datos['lineas']);
-                $total = '0.00';
-                foreach ($lineas as $l) { $total = (string) $this->decimal($total)->plus($l['subtotal']); }
-                $total = $this->dinero($total);
+                    $lineas = $this->prepararLineas($datos['lineas']);
+                    $total = '0.00';
+                    foreach ($lineas as $l) { $total = (string) $this->decimal($total)->plus($l['subtotal']); }
+                    $total = $this->dinero($total);
 
-                $folio = $this->folioCompra($sucursal->id, $gestion);
-                $id = DB::table('compra')->insertGetId([
-                    'id_sucursal' => $sucursal->id,
-                    'gestion' => $gestion,
-                    'id_proveedor' => $proveedor->id_proveedor,
-                    'registrado_por' => $actor->getKey(),
-                    'folio' => $folio,
-                    'numero_documento' => $datos['numero_documento'] ?? null,
-                    'proveedor_nombre' => $proveedor->razon_social,
-                    'fecha_compra' => $fecha.' 00:00:00',
-                    'estado' => 'registrada',
-                    'total_compra' => $total,
-                    'observaciones' => $datos['observaciones'] ?? null,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                foreach ($lineas as $l) {
-                    DB::table('detalle_compra')->insert([
-                        'id_compra' => $id,
-                        'id_producto' => $l['id_producto'],
-                        'id_producto_presentacion' => $l['id_producto_presentacion'],
-                        'producto_nombre' => $l['producto_nombre'],
-                        'presentacion_nombre' => $l['presentacion_nombre'],
-                        'unidad_base' => $l['unidad_base'],
-                        'cantidad_paquetes' => $l['cantidad_paquetes'],
-                        'unidades_por_paquete' => $l['unidades_por_paquete'],
-                        'costo_por_paquete' => $l['costo_por_paquete'],
-                        'subtotal' => $l['subtotal'],
+                    $folio = $this->folioCompra($sucursal->id, $gestion);
+                    $id = DB::table('compra')->insertGetId([
+                        'id_sucursal' => $sucursal->id,
+                        'gestion' => $gestion,
+                        'id_proveedor' => $proveedor->id_proveedor,
+                        'registrado_por' => $actor->getKey(),
+                        'folio' => $folio,
+                        'numero_documento' => $datos['numero_documento'] ?? null,
+                        'proveedor_nombre' => $proveedor->razon_social,
+                        'fecha_compra' => $fecha.' 00:00:00',
+                        'estado' => 'registrada',
+                        'total_compra' => $total,
+                        'observaciones' => $datos['observaciones'] ?? null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ]);
-                }
 
-                return $id;
+                    foreach ($lineas as $l) {
+                        DB::table('detalle_compra')->insert([
+                            'id_compra' => $id,
+                            'id_producto' => $l['id_producto'],
+                            'id_producto_presentacion' => $l['id_producto_presentacion'],
+                            'producto_nombre' => $l['producto_nombre'],
+                            'presentacion_nombre' => $l['presentacion_nombre'],
+                            'unidad_base' => $l['unidad_base'],
+                            'cantidad_paquetes' => $l['cantidad_paquetes'],
+                            'unidades_por_paquete' => $l['unidades_por_paquete'],
+                            'costo_por_paquete' => $l['costo_por_paquete'],
+                            'subtotal' => $l['subtotal'],
+                        ]);
+                    }
+
+                    $this->registrarAuditoria('compra.crear', 'compra:'.$id, ['folio' => $folio, 'total' => $total, 'proveedor_id' => $proveedor->id_proveedor], $sucursal->id);
+                    return $id;
+                });
             }, 3);
         });
     }
 
-    public function actualizar(int $id, array $datos, Sucursal $sucursal, UsuarioInterno $actor): void
+    public function anular(int $id, Sucursal $sucursal, UsuarioInterno $actor, string $motivo, ?string $alcance = null): void
     {
-        $this->ejecutar(function () use ($id, $datos, $sucursal) {
-            DB::transaction(function () use ($id, $datos, $sucursal) {
-                $compra = DB::table('compra')->where('id_compra', $id)->where('id_sucursal', $sucursal->id)->lockForUpdate()->first();
-                if (! $compra) abort(404);
-                if ($compra->estado !== 'registrada') {
-                    $this->fallar('compra', 'Solo se puede editar una compra registrada sin recepción.');
-                }
-                $tieneRecepcion = DB::table('entrada_inventario')->where('id_compra', $id)->where('estado', 'registrada')->exists();
-                if ($tieneRecepcion) {
-                    $this->fallar('compra', 'La compra ya tiene recepciones registradas; no se puede editar.');
-                }
-
-                $fecha = $datos['fecha_compra'];
-                $this->bloquearGestion($sucursal, $fecha);
-                $proveedor = DB::table('proveedor')->where('id_proveedor', $datos['id_proveedor'])->where('activo', 1)->whereNull('eliminado_en')->first();
-                if (! $proveedor) {
-                    $this->fallar('id_proveedor', 'Proveedor no válido o inactivo.');
-                }
-
-                $lineas = $this->prepararLineas($datos['lineas']);
-                $total = '0.00';
-                foreach ($lineas as $l) { $total = (string) $this->decimal($total)->plus($l['subtotal']); }
-                $total = $this->dinero($total);
-
-                DB::table('compra')->where('id_compra', $id)->update([
-                    'id_proveedor' => $proveedor->id_proveedor,
-                    'proveedor_nombre' => $proveedor->razon_social,
-                    'fecha_compra' => $fecha.' 00:00:00',
-                    'numero_documento' => $datos['numero_documento'] ?? null,
-                    'observaciones' => $datos['observaciones'] ?? null,
-                    'total_compra' => $total,
-                    'updated_at' => now(),
-                ]);
-
-                DB::table('detalle_compra')->where('id_compra', $id)->delete();
-                foreach ($lineas as $l) {
-                    DB::table('detalle_compra')->insert([
-                        'id_compra' => $id,
-                        'id_producto' => $l['id_producto'],
-                        'id_producto_presentacion' => $l['id_producto_presentacion'],
-                        'producto_nombre' => $l['producto_nombre'],
-                        'presentacion_nombre' => $l['presentacion_nombre'],
-                        'unidad_base' => $l['unidad_base'],
-                        'cantidad_paquetes' => $l['cantidad_paquetes'],
-                        'unidades_por_paquete' => $l['unidades_por_paquete'],
-                        'costo_por_paquete' => $l['costo_por_paquete'],
-                        'subtotal' => $l['subtotal'],
-                    ]);
-                }
-            }, 3);
-        });
-    }
-
-    public function anular(int $id, Sucursal $sucursal, UsuarioInterno $actor, string $motivo): void
-    {
-        $this->ejecutar(function () use ($id, $sucursal, $actor, $motivo) {
-            DB::transaction(function () use ($id, $sucursal, $actor, $motivo) {
-                $compra = DB::table('compra')->where('id_compra', $id)->where('id_sucursal', $sucursal->id)->lockForUpdate()->first();
+        $this->ejecutar(function () use ($id, $sucursal, $actor, $motivo, $alcance) {
+            DB::transaction(function () use ($id, $sucursal, $actor, $motivo, $alcance) {
+                $q = DB::table('compra')->where('id_compra', $id)->where('id_sucursal', $sucursal->id);
+                if ($alcance === 'propio') $q->where('registrado_por', $actor->getKey());
+                $compra = $q->lockForUpdate()->first();
                 if (! $compra) abort(404);
                 if ($compra->estado === 'anulada') {
-                    $this->fallar('estado', 'La compra ya está anulada.');
+                    $this->fallar('estado', 'La compra ya est anulada.');
                 }
                 $tieneRecepciones = DB::table('entrada_inventario')->where('id_compra', $id)->where('estado', 'registrada')->exists();
                 if ($tieneRecepciones) {
@@ -194,6 +146,7 @@ class CompraService extends InventarioAlmacenBase
                     'motivo_anulacion' => $motivo,
                     'updated_at' => now(),
                 ]);
+                $this->registrarAuditoria('compra.anular', 'compra:'.$id, ['folio' => $compra->folio, 'motivo' => $motivo], $sucursal->id);
             }, 3);
         });
     }
@@ -212,18 +165,18 @@ class CompraService extends InventarioAlmacenBase
         foreach ($lineas as $i => $linea) {
             $pid = (int) ($linea['id_producto_presentacion'] ?? 0);
             if (isset($vistos[$pid])) {
-                $this->fallar("lineas.$i.id_producto_presentacion", 'Consolida la misma presentación en un solo renglón.');
+                $this->fallar("lineas.$i.id_producto_presentacion", 'Consolida la misma presentacin en un solo rengln.');
             }
             $vistos[$pid] = true;
             $p = $presentaciones->get($pid);
             if (! $p || (int) $p->pp_activo !== 1 || (int) $p->p_activo !== 1 || $p->eliminado_en !== null) {
-                $this->fallar("lineas.$i.id_producto_presentacion", 'La presentación seleccionada no es válida o está inactiva.');
+                $this->fallar("lineas.$i.id_producto_presentacion", 'La presentacin seleccionada no es vlida o est inactiva.');
             }
             $cantidad = $this->decimal($linea['cantidad_paquetes']);
             $costo = $this->decimal($linea['costo_por_paquete']);
             $unidades = $this->decimal($p->unidades_por_presentacion);
             if ($cantidad->isLessThanOrEqualTo(0) || $unidades->isLessThanOrEqualTo(0)) {
-                $this->fallar("lineas.$i.cantidad_paquetes", 'Cantidad/unidades por paquete inválidas.');
+                $this->fallar("lineas.$i.cantidad_paquetes", 'Cantidad/unidades por paquete invlidas.');
             }
             if ($costo->isLessThan(0)) {
                 $this->fallar("lineas.$i.costo_por_paquete", 'El costo no puede ser negativo.');
@@ -242,7 +195,7 @@ class CompraService extends InventarioAlmacenBase
             ];
         }
         if ($out === []) {
-            $this->fallar('lineas', 'Agrega al menos un renglón.');
+            $this->fallar('lineas', 'Agrega al menos un rengln.');
         }
         return $out;
     }

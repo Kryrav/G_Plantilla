@@ -11,6 +11,7 @@ class GuardarCompraRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'clave' => ['nullable', 'string', 'max:100'],
             'id_proveedor' => ['required', 'integer', 'min:1'],
             'fecha_compra' => ['required', 'date_format:Y-m-d'],
             'numero_documento' => ['nullable', 'string', 'max:50'],

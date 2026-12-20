@@ -1,70 +1,60 @@
 @extends('layouts.panel')
-@section('title', ($compra ? 'Editar compra' : 'Nueva compra'))
+@section('title', 'Nueva compra')
 @section('content')
-@php($esEdicion = (bool) $compra)
 <div class="page-heading">
   <div>
-    <h1>{{ $esEdicion ? 'Editar compra' : 'Nueva orden de compra' }}</h1>
-    <p>{{ $sucursal->nombre }}{{ $esEdicion ? ' · '.$compra->folio : '' }}</p>
+    <h1>Nueva orden de compra</h1>
+    <p>{{ $sucursal->nombre }}</p>
   </div>
   <div class="actions">
-    <a class="button secondary" href="{{ $esEdicion ? route('inventario-almacen.compras.show', $compra->id_compra) : route('inventario-almacen.compras.index') }}">Volver</a>
+    <a class="button secondary" href="{{ route('inventario-almacen.compras.index') }}">Volver</a>
   </div>
 </div>
 @include('inventario-almacen.partials.nav', ['seccion'=>'compras'])
 @include('inventario-almacen.partials.flash')
 
 <section class="card form-card">
-  <form method="POST" action="{{ $esEdicion ? route('inventario-almacen.compras.update', $compra->id_compra) : route('inventario-almacen.compras.store') }}" id="form-compra">
+  <form method="POST" action="{{ route('inventario-almacen.compras.store') }}" id="form-compra">
     @csrf
-    @if($esEdicion) @method('PUT') @endif
+    <input type="hidden" name="clave" value="{{ old('clave', $clave ?? (string) \Illuminate\Support\Str::uuid()) }}">
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
       <label>Proveedor
         <select name="id_proveedor" required>
           <option value="">Seleccione...</option>
           @foreach($proveedores as $p)
-            <option value="{{ $p->id_proveedor }}" @selected((string)old('id_proveedor', $compra->id_proveedor ?? '') === (string)$p->id_proveedor)>
-              {{ $p->razon_social }} ({{ $p->ruc }})
-            </option>
+            <option value="{{ $p->id_proveedor }}" @selected(old('id_proveedor') == $p->id_proveedor)>{{ $p->razon_social }} ({{ $p->ruc }})</option>
           @endforeach
         </select>
       </label>
-      <label>Fecha
-        <input type="date" name="fecha_compra" required value="{{ old('fecha_compra', $compra ? \Illuminate\Support\Str::of($compra->fecha_compra)->substr(0,10) : $hoy) }}">
+      <label>Fecha compra
+        <input type="date" name="fecha_compra" required value="{{ old('fecha_compra', $hoy) }}">
       </label>
-      <label>N° documento
-        <input name="numero_documento" maxlength="50" value="{{ old('numero_documento', $compra->numero_documento ?? '') }}" placeholder="Factura / guía / referencia">
-      </label>
-      <label style="grid-column:1/-1">Observaciónes
-        <textarea name="observaciones" rows="2" placeholder="Opcional">{{ old('observaciones', $compra->observaciones ?? '') }}</textarea>
+      <label>N. documento (opcional)
+        <input name="numero_documento" maxlength="50" value="{{ old('numero_documento') }}" placeholder="OC / factura / referencia">
       </label>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 8px">
-      <h3 style="margin:0">Detalle</h3>
-      <button type="button" class="button secondary" id="add-linea">Agregar renglón</button>
-    </div>
+    <label style="display:block;margin-top:1rem">Observaciones
+      <textarea name="observaciones" rows="2" style="width:100%">{{ old('observaciones') }}</textarea>
+    </label>
 
+    <h3 style="margin:1.25rem 0 .5rem">Renglones</h3>
+    <p class="ia-muted">Registra el costo por paquete tal como lo cotiza el proveedor. Las compras no se editan despues de guardadas; si hay un error, anulala y crea una nueva.</p>
     <div class="table-scroll">
       <table class="ia-table" id="tabla-lineas">
-        <thead>
-          <tr>
-            <th style="min-width:320px">Presentación (producto)</th>
-            <th style="min-width:140px">Cant. paquetes</th>
-            <th style="min-width:160px">Costo por paquete</th>
-            <th style="width:90px"></th>
-          </tr>
-        </thead>
+        <thead><tr><th style="min-width:320px">Presentacion (producto)</th><th style="width:160px">Cant. paquetes</th><th style="width:170px">Costo por paquete</th><th style="width:90px"></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
+    <div style="margin-top:.75rem;display:flex;gap:.75rem;align-items:center">
+      <button type="button" class="button secondary" id="add-linea">+ Agregar renglon</button>
+      <span class="ia-muted" id="total-estimado"></span>
+    </div>
 
-    <p class="ia-muted" style="margin-top:10px">El stock no se mueve al guardar la compra. Se mueve cuando registres la recepción.</p>
-
-    <div class="actions" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="button" type="submit">{{ $esEdicion ? 'Guardar cambios' : 'Registrar compra' }}</button>
-      <a class="button secondary" href="{{ $esEdicion ? route('inventario-almacen.compras.show', $compra->id_compra) : route('inventario-almacen.compras.index') }}">Cancelar</a>
+    <div style="margin-top:1.25rem;display:flex;gap:.75rem">
+      <button class="button" type="submit">Registrar compra</button>
+      <a class="button secondary" href="{{ route('inventario-almacen.compras.index') }}">Cancelar</a>
     </div>
   </form>
 </section>
@@ -73,9 +63,9 @@
 <tr>
   <td>
     <select name="__NAME__[id_producto_presentacion]" required>
-      <option value="">Seleccione...</option>
+      <option value="">Seleccione presentacion...</option>
       @foreach($presentaciones as $pr)
-        <option value="{{ $pr->id }}">{{ $pr->producto }} — {{ $pr->presentacion }} ({{ rtrim(rtrim(number_format((float)$pr->unidades_por_presentacion,3,'.',''),'0'),'.') }} {{ $pr->unidad_base }})</option>
+        <option value="{{ $pr->id }}">{{ $pr->producto }} - {{ $pr->presentacion }} ({{ rtrim(rtrim(number_format((float)$pr->unidades_por_presentacion,3,'.',''),'0'),'.') }} {{ $pr->unidad_base }})</option>
       @endforeach
     </select>
   </td>
@@ -90,7 +80,7 @@
   const tbody = document.querySelector('#tabla-lineas tbody');
   const tpl = document.getElementById('tpl-linea').innerHTML;
   let i = 0;
-  @php($lineasPrevias = old('lineas', $previas))
+  @php($lineasPrevias = old('lineas', $previas ?? []))
   const previas = @json($lineasPrevias);
 
   function add(data) {
@@ -107,20 +97,22 @@
     }
   }
 
-  document.getElementById('add-linea').addEventListener('click', function () { add(null); });
-  tbody.addEventListener('click', function (e) {
-    if (e.target.classList.contains('btn-quitar')) {
-      const rows = tbody.querySelectorAll('tr');
-      if (rows.length <= 1) return;
-      e.target.closest('tr').remove();
-    }
-  });
-
-  if (Array.isArray(previas) && previas.length) {
-    previas.forEach(function (r) { add(r); });
-  } else {
-    add(null);
+  function total() {
+    let t = 0;
+    tbody.querySelectorAll('tr').forEach(tr => {
+      const c = parseFloat(tr.querySelector('input[name$="[cantidad_paquetes]"]')?.value || 0);
+      const p = parseFloat(tr.querySelector('input[name$="[costo_por_paquete]"]')?.value || 0);
+      t += c * p;
+    });
+    document.getElementById('total-estimado').textContent = t > 0 ? ('Total estimado: ' + t.toFixed(2)) : '';
   }
+
+  document.getElementById('add-linea').addEventListener('click', () => add());
+  tbody.addEventListener('click', e => { if (e.target.classList.contains('btn-quitar')) { e.target.closest('tr').remove(); total(); } });
+  tbody.addEventListener('input', total);
+
+  if (Array.isArray(previas) && previas.length) { previas.forEach(v => add(v)); } else { add(); }
+  total();
 })();
 </script>
 @endsection

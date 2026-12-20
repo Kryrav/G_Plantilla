@@ -26,12 +26,10 @@ Route::middleware('auth')->prefix('inventario-almacen')->name('inventario-almace
     Route::get('/compras', [ComprasController::class, 'index'])->name('compras.index');
     Route::get('/compras/crear', [ComprasController::class, 'create'])->name('compras.create');
     Route::post('/compras', [ComprasController::class, 'store'])->name('compras.store');
-    Route::get('/compras/{id}/editar', [ComprasController::class, 'edit'])->whereNumber('id')->name('compras.edit');
-    Route::put('/compras/{id}', [ComprasController::class, 'update'])->whereNumber('id')->name('compras.update');
     Route::get('/compras/{id}', [ComprasController::class, 'show'])->whereNumber('id')->name('compras.show');
     Route::post('/compras/{id}/anular', [ComprasController::class, 'anular'])->whereNumber('id')->name('compras.anular');
 
-    Route::get('/recepciones', fn () => redirect()->route('inventario-almacen.compras.index'))->name('recepciones.index');
+    Route::get('/recepciones', [RecepcionesController::class, 'index'])->name('recepciones.index');
     Route::get('/recepciones/crear', [RecepcionesController::class, 'create'])->name('recepciones.create');
     Route::post('/recepciones', [RecepcionesController::class, 'store'])->name('recepciones.store');
     Route::get('/recepciones/{id}', [RecepcionesController::class, 'show'])->whereNumber('id')->name('recepciones.show');

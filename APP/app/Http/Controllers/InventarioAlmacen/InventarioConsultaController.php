@@ -29,7 +29,7 @@ class InventarioConsultaController extends Controller
             'q' => ['nullable', 'string', 'max:150'],
             'producto' => ['nullable', 'integer', 'min:1'],
             'categoria' => ['nullable', 'integer', 'min:1'],
-            'stock' => ['nullable', 'in:bajo,con,sin'],
+            'stock' => ['nullable', 'in:bajo,con,sin,no_asignado'],
         ]);
         return view('inventario-almacen.stock.index', [
             'sucursal' => $sucursal,
@@ -37,7 +37,7 @@ class InventarioConsultaController extends Controller
             'productos' => $this->movimientos->productos(),
             'categorias' => $this->movimientos->categorias(),
             'registros' => $sucursal ? $this->movimientos->resumenStock($sucursal, $filtros) : collect(),
-            'resumen' => $sucursal ? $this->movimientos->resumenStockIndicadores($sucursal) : ['productos' => 0, 'sin_stock' => 0, 'bajo' => 0],
+            'resumen' => $sucursal ? $this->movimientos->resumenStockIndicadores($sucursal) : ['productos' => 0, 'sin_stock' => 0, 'bajo' => 0, 'no_asignado' => 0],
             'mermasPorCategoria' => $sucursal
                 ? $this->mermas->resumenPorCategoria($sucursal, ['categoria' => $filtros['categoria'] ?? null])
                 : collect(),

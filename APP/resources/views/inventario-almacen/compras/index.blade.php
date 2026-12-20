@@ -3,137 +3,79 @@
 @section('content')
 <div class="page-heading">
   <div>
-    <h1>Inventario y Almacén</h1>
-    <p>Compras y recepciones{{ $sucursal ? ' · '.$sucursal->nombre : '' }}</p>
+    <h1>Compras y recepciones</h1>
+    <p>{{ $sucursal ? $sucursal->nombre : 'Selecciona una sucursal' }}</p>
   </div>
-  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
-    @if($puedeCrear)<a class="button" href="{{ route('inventario-almacen.compras.create') }}">Nueva compra</a>@endif
-    @if($puedeRecibir)<a class="button secondary" href="{{ route('inventario-almacen.recepciones.create') }}">Recepción directa</a>@endif
+  <div class="actions">
+    @if($puedeCrear ?? false)
+      <a class="button" href="{{ route('inventario-almacen.compras.create') }}">Nueva compra</a>
+      <a class="button secondary" href="{{ route('inventario-almacen.recepciones.create') }}">Recibir compra</a>
+    @endif
   </div>
 </div>
 @include('inventario-almacen.partials.nav', ['seccion'=>'compras'])
 @include('inventario-almacen.partials.flash')
 
 @if(!$sucursal)
-  <section class="card form-card"><p>Selecciona una sucursal autorizada para ver compras y recepciones.</p></section>
+  <section class="card form-card"><p>Selecciona una sucursal autorizada para operar.</p></section>
 @else
 <section class="card form-card">
-  <form class="ia-toolbar" method="GET" action="{{ route('inventario-almacen.compras.index') }}">
-    <div class="ia-toolbar-left">
-      <label>Buscar
-        <input type="search" name="q" value="{{ $filtros['q'] ?? '' }}" placeholder="Folio, documento o proveedor">
-      </label>
-      <label>Estado compra pendiente
-        <select name="estado">
-          <option value="">Pendientes (todas)</option>
-          <option value="registrada" @selected(($filtros['estado'] ?? '')==='registrada')>Registrada</option>
-          <option value="parcial" @selected(($filtros['estado'] ?? '')==='parcial')>Parcial</option>
-        </select>
-      </label>
-    </div>
-    <div class="ia-toolbar-right">
-      <button class="button" type="submit">Filtrar</button>
-      <a class="button secondary" href="{{ route('inventario-almacen.compras.index') }}">Limpiar</a>
-    </div>
+  <form method="GET" action="{{ route('inventario-almacen.compras.index') }}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+    <label>Buscar
+      <input name="q" value="{{ $filtros['q'] ?? '' }}" placeholder="Folio, documento, proveedor">
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        @foreach(['registrada'=>'Registrada','parcial'=>'Parcial','recibida'=>'Recibida','anulada'=>'Anulada'] as $k=>$v)
+          <option value="{{ $k }}" @selected(($filtros['estado'] ?? '')===$k)>{{ $v }}</option>
+        @endforeach
+      </select>
+    </label>
+    <div class="actions"><button class="button" type="submit">Filtrar</button><a class="button secondary" href="{{ route('inventario-almacen.compras.index') }}">Limpiar</a></div>
   </form>
+</section>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 10px">
-    <div>
-      <h3 style="margin:0">Pendientes por recepcionar</h3>
-      <div class="ia-muted">Compras registradas/parciales. Puedes editar solo si aún no tienen recepción registrada.</div>
-    </div>
-    <span class="ia-badge warn">{{ method_exists($pendientes,'total') ? $pendientes->total() : $pendientes->count() }} pendientes</span>
+<section class="card form-card" style="margin-top:1rem">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px">
+    <h2 style="margin:0">Compras</h2>
+    <span class="ia-badge warn">{{ method_exists($compras,'total') ? $compras->total() : $compras->count() }} registros</span>
   </div>
-  <div class="table-scroll" style="margin-bottom:20px">
+  <p class="ia-muted">Compras por proveedor. Si hubo un error y no tiene recepciones, anulala y crea una nueva (no se edita para conservar historial).</p>
+  <div class="table-scroll" style="margin-top:10px">
     <table class="ia-table">
-      <thead>
-        <tr>
-          <th>Folio compra</th>
-          <th>Proveedor</th>
-          <th>Fecha</th>
-          <th>Estado</th>
-          <th>Total</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>Folio</th><th>Fecha</th><th>Proveedor</th><th>Documento</th>@if($puedeVerCostos ?? false)<th>Total</th>@endif<th>Estado</th><th>Registro</th><th></th>
+      </tr></thead>
       <tbody>
-        @forelse($pendientes as $r)
-          <tr>
-            <td><strong>{{ $r->folio }}</strong></td>
-            <td>{{ $r->proveedor_nombre ?? $r->proveedor_actual ?? '-' }}</td>
-            <td>{{ $r->fecha_compra }}</td>
-            <td>
-              @if($r->estado === 'parcial')
-                <span class="ia-badge warn">Parcial</span>
-              @else
-                <span class="ia-badge">Registrada</span>
-              @endif
-            </td>
-            <td>{{ number_format((float)$r->total_compra, 2, ',', '.') }}</td>
-            <td style="white-space:nowrap">
-              <a class="button secondary ia-link-btn" href="{{ route('inventario-almacen.compras.show', $r->id_compra) }}">Ver</a>
-              @if($puedeRecibir && in_array($r->estado, ['registrada','parcial'], true))
-                <a class="button ia-link-btn" href="{{ route('inventario-almacen.recepciones.create', ['compra' => $r->id_compra]) }}">Recibir</a>
-              @endif
-            </td>
-          </tr>
-        @empty
-          <tr><td colspan="6">No hay compras pendientes por recepcionar.</td></tr>
-        @endforelse
+      @forelse($compras as $r)
+        @php
+          $estado = $r->estado;
+          $clase = $estado==='recibida' ? 'badge-ok' : ($estado==='anulada' ? 'badge-danger' : ($estado==='parcial' ? 'badge-info' : 'badge-warn'));
+        @endphp
+        <tr>
+          <td>{{ $r->folio }}</td>
+          <td>{{ \Carbon\Carbon::parse($r->fecha_compra)->format('d/m/Y') }}</td>
+          <td>{{ $r->proveedor_actual }}</td>
+          <td>{{ $r->numero_documento ?? '-' }}</td>
+          @if($puedeVerCostos ?? false)<td>{{ number_format((float)$r->total_compra, 2, ',', '.') }}</td>@endif
+          <td><span class="ia-badge {{ $clase }}">{{ ucfirst($estado) }}</span></td>
+          <td>{{ $r->registrado_usuario ?? '-' }}</td>
+          <td class="actions" style="white-space:nowrap">
+            <a class="button secondary" href="{{ route('inventario-almacen.compras.show', $r->id_compra) }}">Ver</a>
+            @if(in_array($r->estado, ['registrada','parcial'], true) && ($puedeCrear ?? false))
+              <a class="button secondary" href="{{ route('inventario-almacen.recepciones.create', ['compra'=>$r->id_compra]) }}">Recibir</a>
+            @endif
+          </td>
+        </tr>
+      @empty
+        <tr><td colspan="{{ ($puedeVerCostos ?? false) ? 8 : 7 }}">No hay compras para los filtros seleccionados.</td></tr>
+      @endforelse
       </tbody>
     </table>
   </div>
-  @if(method_exists($pendientes,'hasPages') && $pendientes->hasPages())
-    <div class="ab-pagination">{{ $pendientes->links() }}</div>
-  @endif
-
-  <hr style="margin:18px 0;border:none;border-top:1px solid #e5e7eb">
-
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 10px">
-    <div>
-      <h3 style="margin:0">Recepciónes realizadas</h3>
-      <div class="ia-muted">Historial de entradas al almacén. Las recepciónes registradas no se editan; si hay error se anulan (con reversa).</div>
-    </div>
-    <span class="ia-badge ok">{{ method_exists($recepciones,'total') ? $recepciones->total() : $recepciones->count() }} recepciónes</span>
-  </div>
-  <div class="table-scroll">
-    <table class="ia-table">
-      <thead>
-        <tr>
-          <th>Folio recepción</th>
-          <th>Compra</th>
-          <th>Proveedor</th>
-          <th>Fecha</th>
-          <th>Estado</th>
-          <th>Total</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse($recepciones as $r)
-          <tr>
-            <td><strong>{{ $r->folio ?? ('Entrada #'.$r->id_entrada) }}</strong></td>
-            <td>{{ $r->compra_folio ?? '-' }}</td>
-            <td>{{ $r->proveedor_nombre ?? '-' }}</td>
-            <td>{{ $r->fecha_entrada }}</td>
-            <td>
-              @if($r->estado === 'anulada')
-                <span class="ia-badge danger">Anulada</span>
-              @else
-                <span class="ia-badge ok">Registrada</span>
-              @endif
-            </td>
-            <td>{{ number_format((float)$r->total_compra, 2, ',', '.') }}</td>
-            <td><a class="button secondary ia-link-btn" href="{{ route('inventario-almacen.recepciones.show', $r->id_entrada) }}">Ver</a></td>
-          </tr>
-        @empty
-          <tr><td colspan="7">Sin recepciónes registradas.</td></tr>
-        @endforelse
-      </tbody>
-    </table>
-  </div>
-  @if(method_exists($recepciones,'hasPages') && $recepciones->hasPages())
-    <div class="ab-pagination">{{ $recepciones->links() }}</div>
+  @if(method_exists($compras, 'links'))
+    <div style="margin-top:10px">{{ $compras->links() }}</div>
   @endif
 </section>
 @endif

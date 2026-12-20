@@ -64,7 +64,8 @@
             <td>{{ number_format($disp, 3, ',', '.') }}</td>
             <td>{{ number_format($min, 3, ',', '.') }}</td>
             <td>
-              @if($disp <= 0)<span class="ia-badge danger">Sin stock</span>
+              @if(!((int)($r->asignado_sucursal ?? 1)))<span class="ia-badge">No asignado</span>
+          @elseif($disp <= 0)<span class="ia-badge danger">Sin stock</span>
               @elseif($bajo)<span class="ia-badge warn">Bajo mínimo</span>
               @else<span class="ia-badge">OK</span>@endif
             </td>

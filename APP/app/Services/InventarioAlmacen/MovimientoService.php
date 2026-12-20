@@ -103,7 +103,11 @@ class MovimientoService extends InventarioAlmacenBase
             })
             ->leftJoin('categoria as c', 'c.id_categoria', '=', 'p.id_categoria')
             ->where('p.activo', 1)->whereNull('p.eliminado_en')
-            ->select('p.id_producto', 'p.nombre', 'p.unidad_base', 'p.codigo_barras', 'c.nombre as categoria', DB::raw('COALESCE(s.cantidad_disponible,0) as cantidad_disponible'), DB::raw('COALESCE(s.stock_minimo,0) as stock_minimo'), 's.ultima_actualizacion');
+            ->select('p.id_producto', 'p.nombre', 'p.unidad_base', 'p.codigo_barras', 'c.nombre as categoria',
+                DB::raw('COALESCE(s.cantidad_disponible,0) as cantidad_disponible'),
+                DB::raw('COALESCE(s.stock_minimo,0) as stock_minimo'),
+                DB::raw('CASE WHEN s.id_producto IS NULL THEN 0 ELSE 1 END as asignado_sucursal'),
+                's.ultima_actualizacion');
 
         if (! empty($filtros['q'])) {
             $t = '%'.$filtros['q'].'%';
@@ -111,9 +115,10 @@ class MovimientoService extends InventarioAlmacenBase
         }
         if (! empty($filtros['producto'])) $q->where('p.id_producto', (int) $filtros['producto']);
         if (! empty($filtros['categoria'])) $q->where('p.id_categoria', (int) $filtros['categoria']);
-        if (($filtros['stock'] ?? '') === 'bajo') $q->whereRaw('COALESCE(s.cantidad_disponible,0) <= COALESCE(s.stock_minimo,0)');
-        if (($filtros['stock'] ?? '') === 'con') $q->whereRaw('COALESCE(s.cantidad_disponible,0) > 0');
-        if (($filtros['stock'] ?? '') === 'sin') $q->whereRaw('COALESCE(s.cantidad_disponible,0) = 0');
+        if (($filtros['stock'] ?? '') === 'bajo') $q->whereNotNull('s.id_producto')->whereRaw('COALESCE(s.cantidad_disponible,0) <= COALESCE(s.stock_minimo,0)');
+        if (($filtros['stock'] ?? '') === 'con') $q->whereNotNull('s.id_producto')->whereRaw('COALESCE(s.cantidad_disponible,0) > 0');
+        if (($filtros['stock'] ?? '') === 'sin') $q->whereNotNull('s.id_producto')->whereRaw('COALESCE(s.cantidad_disponible,0) = 0');
+        if (($filtros['stock'] ?? '') === 'no_asignado') $q->whereNull('s.id_producto');
 
         return $q->orderByRaw('COALESCE(c.nombre, "ZZZ") asc')->orderBy('p.nombre')->paginate(25)->withQueryString();
     }
@@ -150,6 +155,7 @@ class MovimientoService extends InventarioAlmacenBase
             })
             ->leftJoin('categoria as c', 'c.id_categoria', '=', 'p.id_categoria')
             ->where('p.activo', 1)->whereNull('p.eliminado_en')
+            ->whereNotNull('s.id_producto')
             ->whereRaw('COALESCE(s.cantidad_disponible,0) <= COALESCE(s.stock_minimo,0)')
             ->select('p.id_producto','p.nombre','p.unidad_base','c.nombre as categoria', DB::raw('COALESCE(s.cantidad_disponible,0) as cantidad_disponible'), DB::raw('COALESCE(s.stock_minimo,0) as stock_minimo'))
             ->orderByRaw('COALESCE(s.cantidad_disponible,0) asc')
