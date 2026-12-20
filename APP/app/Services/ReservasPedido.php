@@ -18,7 +18,7 @@ class ReservasPedido
         private Auditoria $auditoria,
     ) {}
 
-    public function confirmar(UsuarioInterno $actor, int $pedidoId, string $vence, string $modulo = 'operacion-comercial'): array
+    public function confirmar(UsuarioInterno $actor, int $pedidoId, string $vence, string $modulo = PedidosComerciales::MODULO): array
     {
         $branch = $this->contexto->autorizar($actor, 'w', $modulo);
         $fecha = now($branch->zona_horaria)->toDateTimeString();
@@ -62,7 +62,7 @@ class ReservasPedido
         }, 3);
     }
 
-    public function cancelar(UsuarioInterno $actor, int $pedidoId, string $modulo = 'operacion-comercial'): array
+    public function cancelar(UsuarioInterno $actor, int $pedidoId, string $modulo = PedidosComerciales::MODULO): array
     {
         $branch = $this->contexto->autorizar($actor, 'u', $modulo);
 

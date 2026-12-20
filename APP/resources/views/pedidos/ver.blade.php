@@ -60,7 +60,7 @@
         </form>
     @endif
 </div>
-@if($pedido->id_venta && Gate::allows('module', ['operacion-comercial']))
+@if($pedido->id_venta && Gate::allows('module', ['ventas']))
     <p><a class="button" href="{{ route('pos.ventas.comprobante', $pedido->id_venta) }}">Ver comprobante</a></p>
 @endif
 @endsection

@@ -90,7 +90,7 @@ class CajaController extends Controller
 
     private function operar(Request $request, Closure $operacion, string $mensaje): JsonResponse|RedirectResponse
     {
-        $json = $request->routeIs('pos.cajas.*') || $request->expectsJson();
+        $json = $request->routeIs('pos.cajas.*', 'pos.legado.cajas.*') || $request->expectsJson();
         try {
             $resultado = $operacion();
         } catch (HttpExceptionInterface $error) {

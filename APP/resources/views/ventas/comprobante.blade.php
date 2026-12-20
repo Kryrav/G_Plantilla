@@ -34,7 +34,7 @@
         <p>Documento interno sin valor fiscal.</p>
         <div class="acciones">
             <button type="button" onclick="window.print()">Imprimir comprobante</button>
-            <a href="{{ route('pos.ventas.index') }}">Volver a ventas</a>
+            <a href="{{ route('ventas.index') }}">Volver a ventas</a>
         </div>
     </main>
 </body>

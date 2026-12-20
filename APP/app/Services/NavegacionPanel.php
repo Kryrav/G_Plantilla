@@ -46,7 +46,8 @@ class NavegacionPanel
     private function link(MenuItem $item, Collection $modules, UsuarioInterno $user): ?array
     {
         $module = $modules->get($item->modulo_id);
-        if (! $module || blank($item->ruta_nombre) || $item->ruta_nombre !== $module->ruta_nombre
+        if (! $module || (config('plantilla.modules')[$module->codigo]['navegacion'] ?? true) === false
+            || blank($item->ruta_nombre) || $item->ruta_nombre !== $module->ruta_nombre
             || ! Route::has($item->ruta_nombre) || ! $this->access->permite($user, $module->codigo)) {
             return null;
         }

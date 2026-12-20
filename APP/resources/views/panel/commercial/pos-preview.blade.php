@@ -1,4 +1,4 @@
-<section class="op-panel" id="op-panel-pos" data-op-panel="pos">
+<section class="op-panel{{ ($operacionTabActiva ?? '') === 'pos' ? ' is-active' : '' }}" id="op-panel-pos" data-op-panel="pos">
     <div class="pos-layout">
         <div class="op-card">
             <div class="op-card-head">

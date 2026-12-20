@@ -17,7 +17,7 @@ class ReportesComerciales
     public function secciones(UsuarioInterno $actor, Sucursal $sucursal): array
     {
         $secciones = [];
-        if ($this->acceso->permite($actor, 'operacion-comercial', 'r', $sucursal->id, $actor->getKey())) {
+        if ($this->acceso->permite($actor, ContextoComercial::VENTAS, 'r', $sucursal->id, $actor->getKey())) {
             $secciones['ventas'] = 'Ventas';
         }
         if ($this->acceso->permite($actor, 'inventario', 'r', $sucursal->id, $actor->getKey())
@@ -36,7 +36,7 @@ class ReportesComerciales
     {
         $base = Venta::where('id_sucursal', $sucursal->id)->where('estado', 'pagada')
             ->whereBetween('fecha_venta', $fechas)
-            ->when($this->soloPropio($actor, 'operacion-comercial'), fn ($q) => $q->where('id_usuario', $actor->getKey()));
+            ->when($this->soloPropio($actor, ContextoComercial::VENTAS), fn ($q) => $q->where('id_usuario', $actor->getKey()));
         $total = (clone $base)->sum('total');
         $registros = $base->latest('fecha_venta')->latest('id_venta')->paginate(25)->withQueryString();
 

@@ -1,17 +1,15 @@
 @extends($commercialPreview ? 'layouts.commercial-preview' : 'layouts.panel')
-@section('title', 'Operación comercial')
+@section('title', $moduloTitulo)
 @section('content')
-<div class="mn-module" data-module="operacion-comercial" data-commercial-theme="{{ $commercialTheme }}">
+<div class="mn-module" data-module="operacion-comercial" data-comercial-module="{{ $moduloNavegacion }}" data-commercial-theme="{{ $commercialTheme }}">
 @if($commercialPreview)
     @include('panel.commercial.preview-notice')
-@else
-    <p class="commercial-demo-notice">Clientes y Devoluciones muestran datos de ejemplo.</p>
 @endif
 <div class="page-heading">
     <div>
         <span class="eyebrow">OPERACIÓN COMERCIAL</span>
-        <h1>Operación comercial</h1>
-        <p>Consulta clientes, ventas, pedidos y devoluciones, y accede al punto de venta.</p>
+        <h1>{{ $moduloTitulo }}</h1>
+
     </div>
     @if($commercialPreview)
         <span class="date-chip">Sesión de ejemplo · Caja 1</span>
@@ -29,15 +27,20 @@
 </div>
 
 @endif
-<div class="op-tabs" role="tablist" aria-label="Secciones de operación comercial">
-    <button type="button" class="op-tab is-active" data-op-tab="caja">Caja y movimientos</button>
-    <button type="button" class="op-tab" data-op-tab="clientes">Clientes</button>
-    <button type="button" class="op-tab" data-op-tab="pos">Punto de venta (POS)</button>
-    <button type="button" class="op-tab" data-op-tab="ventas">Ventas y pagos</button>
-    <button type="button" class="op-tab" data-op-tab="pedidos">Pedidos y reservas</button>
-    <button type="button" class="op-tab" data-op-tab="devoluciones">Devoluciones</button>
+<div class="op-groups" aria-label="Secciones de operación comercial">
+    @foreach($operacionGrupos as $grupo => $items)
+        <section class="op-group">
+            <div class="op-group-head"><h2>{{ $grupo }}</h2></div>
+            <div class="op-tabs op-tabs--group" role="tablist" aria-label="{{ $grupo }}">
+                @foreach($items as $item)
+                    <button type="button" @class(['op-tab', 'is-active' => $operacionTabActiva === $item['tab']]) data-op-tab="{{ $item['tab'] }}">{{ $item['titulo'] }}</button>
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 </div>
-<section class="op-panel is-active" id="op-panel-caja" data-op-panel="caja">
+@if(in_array('caja', $operacionTabs, true))
+<section class="op-panel{{ $operacionTabActiva === 'caja' ? ' is-active' : '' }}" id="op-panel-caja" data-op-panel="caja">
     @if($commercialPreview)
     <div class="op-card">
         <div class="op-card-head">
@@ -142,8 +145,10 @@
         </div>
     @endif
 </section>
+@endif
 
-<section class="op-panel" id="op-panel-clientes" data-op-panel="clientes">
+@if(in_array('clientes', $operacionTabs, true))
+<section class="op-panel{{ $operacionTabActiva === 'clientes' ? ' is-active' : '' }}" id="op-panel-clientes" data-op-panel="clientes">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -189,13 +194,17 @@
         </div>
     </div>
 </section>
+@endif
+@if(in_array('pos', $operacionTabs, true))
 @if($commercialPreview)
     @include('panel.commercial.pos-preview')
 @else
     @include('panel.commercial.pos')
 @endif
+@endif
 
-<section class="op-panel" id="op-panel-ventas" data-op-panel="ventas">
+@if(in_array('ventas', $operacionTabs, true))
+<section class="op-panel{{ $operacionTabActiva === 'ventas' ? ' is-active' : '' }}" id="op-panel-ventas" data-op-panel="ventas">
 @if($commercialPreview)
     <div class="op-card">
         <div class="op-toolbar">
@@ -305,11 +314,13 @@
     <div class="op-card op-card-body">
         <h2>Ventas cobradas</h2>
         <p>Consulta folios y vuelve a imprimir comprobantes de la sucursal activa.</p>
-        @if($sucursalPos)<a class="button" href="{{ route('pos.ventas.index') }}">Ver ventas y comprobantes</a>@endif
+        @if($sucursalPos)<a class="button" href="{{ route('ventas.index') }}">Ver ventas y comprobantes</a>@endif
     </div>
 @endif
 </section>
-<section class="op-panel" id="op-panel-pedidos" data-op-panel="pedidos">
+@endif
+@if(in_array('pedidos', $operacionTabs, true))
+<section class="op-panel{{ $operacionTabActiva === 'pedidos' ? ' is-active' : '' }}" id="op-panel-pedidos" data-op-panel="pedidos">
 @if($commercialPreview)
     <div class="op-card">
         <div class="op-card-head">
@@ -424,7 +435,9 @@
     </div>
 @endif
 </section>
-<section class="op-panel" id="op-panel-devoluciones" data-op-panel="devoluciones">
+@endif
+@if(in_array('devoluciones', $operacionTabs, true))
+<section class="op-panel{{ $operacionTabActiva === 'devoluciones' ? ' is-active' : '' }}" id="op-panel-devoluciones" data-op-panel="devoluciones">
     <div class="op-card">
         <div class="op-card-head">
             <div>
@@ -508,5 +521,6 @@
         </div>
     </div>
 </section>
+@endif
 </div>
 @endsection

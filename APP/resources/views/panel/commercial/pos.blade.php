@@ -1,4 +1,4 @@
-<section class="op-panel" id="op-panel-pos" data-op-panel="pos" data-pos-real data-url-comprobante="{{ route('pos.ventas.comprobante', 0) }}">
+<section class="op-panel{{ ($operacionTabActiva ?? '') === 'pos' ? ' is-active' : '' }}" id="op-panel-pos" data-op-panel="pos" data-pos-real data-url-comprobante="{{ route('pos.ventas.comprobante', 0) }}">
     <div class="op-split">
         <section class="op-card" aria-labelledby="pos-operativo-titulo">
             <div class="op-card-head">

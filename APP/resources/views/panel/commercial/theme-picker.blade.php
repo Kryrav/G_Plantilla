@@ -1,6 +1,6 @@
 <section class="card form-card commercial-theme-settings" aria-labelledby="commercial-theme-title">
     <h2 id="commercial-theme-title">Estilo de módulos comerciales</h2>
-    <p class="muted">Elige la apariencia de las pantallas de Catálogo, Compras, Almacén, Inventario y Operación comercial.</p>
+    <p class="muted">Elige la apariencia de las pantallas de Catálogo, Compras, Almacén, Inventario, Caja y POS, Ventas y pedidos, y Clientes y devoluciones.</p>
     @if($canChangeCommercialTheme)
         <form method="POST" action="{{ route('parametros.save') }}" data-commercial-theme-picker>
             @csrf

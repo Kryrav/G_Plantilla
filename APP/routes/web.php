@@ -115,24 +115,30 @@ Route::middleware('auth')->group(function () {
         Route::get('/{tipo}/{id}', [AbastecimientoController::class, 'show'])->whereIn('tipo', $tipos)->whereNumber('id')->name('show');
         Route::patch('/{tipo}/{id}/anulacion', [AbastecimientoController::class, 'destroy'])->whereIn('tipo', $tipos)->whereNumber('id')->name('anular');
     });
-    Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('module', 'operacion-comercial')->name('operacion-comercial.index');
+    Route::get('/operacion-comercial', [ModuloComercialController::class, 'show'])->defaults('modulo', 'operacion-comercial')->name('operacion-comercial.index');
+    foreach (['punto-venta', 'clientes', 'devoluciones'] as $modulo) {
+        Route::get('/'.$modulo, [ModuloComercialController::class, 'show'])->defaults('modulo', $modulo)->name($modulo.'.index');
+    }
+    Route::get('/ventas', [VentaController::class, 'index'])->can('module', ["'ventas'"])->name('ventas.index');
     Route::prefix('caja')->name('caja.')->group(function () {
         Route::get('/', [CajaController::class, 'index'])->name('index');
         Route::post('/sesiones', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('abrir');
         Route::post('/sesiones/{sesion}/movimientos', [CajaController::class, 'movimiento'])->whereNumber('sesion')->can('module', ["'caja'", "'w'"])->name('movimientos.guardar');
         Route::post('/sesiones/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cerrar');
     });
-    Route::prefix('operacion-comercial/pos')->name('pos.')->group(function () {
-        Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'operacion-comercial'", "'u'"])->name('turnos.programar');
-        Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
-        Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
-        Route::get('/productos', [PuntoDeVentaController::class, 'buscarProductos'])->can('module', ["'operacion-comercial'"])->name('productos');
-        Route::get('/ventas', [VentaController::class, 'index'])->can('module', ["'operacion-comercial'"])->name('ventas.index');
-        Route::get('/ventas/{venta}/comprobante', [VentaController::class, 'comprobante'])->whereNumber('venta')->can('module', ["'operacion-comercial'"])->name('ventas.comprobante');
-        Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'operacion-comercial'"])->name('codigo');
-        Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.cotizar');
-        Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'operacion-comercial'", "'w'"])->name('ventas.registrar');
-    });
+    foreach (['punto-venta/pos' => 'pos.', 'operacion-comercial/pos' => 'pos.legado.'] as $prefijo => $nombre) {
+        Route::prefix($prefijo)->name($nombre)->group(function () {
+            Route::post('/turnos', [PuntoDeVentaController::class, 'programarTurno'])->can('module', ["'punto-venta'", "'u'"])->name('turnos.programar');
+            Route::post('/cajas', [CajaController::class, 'abrir'])->can('module', ["'caja'", "'w'"])->name('cajas.abrir');
+            Route::post('/cajas/{sesion}/cierre', [CajaController::class, 'cerrar'])->whereNumber('sesion')->can('module', ["'caja'", "'u'"])->name('cajas.cerrar');
+            Route::get('/productos', [PuntoDeVentaController::class, 'buscarProductos'])->can('module', ["'punto-venta'"])->name('productos');
+            Route::get('/codigo', [PuntoDeVentaController::class, 'buscarCodigo'])->can('module', ["'punto-venta'"])->name('codigo');
+            Route::get('/ventas', [VentaController::class, 'index'])->can('module', ["'ventas'"])->name('ventas.index');
+            Route::get('/ventas/{venta}/comprobante', [VentaController::class, 'comprobante'])->whereNumber('venta')->can('module', ["'ventas'"])->name('ventas.comprobante');
+            Route::post('/ventas/cotizacion', [PuntoDeVentaController::class, 'cotizar'])->can('module', ["'punto-venta'", "'w'"])->name('ventas.cotizar');
+            Route::post('/ventas', [PuntoDeVentaController::class, 'registrarVenta'])->can('module', ["'punto-venta'", "'w'"])->name('ventas.registrar');
+        });
+    }
     Route::prefix('pedidos')->name('pedidos.')->group(function () {
         Route::get('/', [PedidoController::class, 'index'])->can('module', ["'pedidos'"])->name('index');
         Route::get('/crear', [PedidoController::class, 'crear'])->can('module', ["'pedidos'", "'w'"])->name('crear');

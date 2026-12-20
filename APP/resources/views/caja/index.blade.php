@@ -13,9 +13,9 @@
             <h1>Caja</h1>
             @if($sucursal)<p>{{ $sucursal->nombre }} · {{ auth()->user()->usuario }}</p>@endif
         </div>
-        @can('module', ['operacion-comercial'])
+        @can('module', ['punto-venta'])
             <div class="product-module-actions">
-                <a class="button secondary" href="{{ route('operacion-comercial.index') }}#pos">Punto de venta</a>
+                <a class="button secondary" href="{{ route('punto-venta.index') }}">Punto de venta</a>
             </div>
         @endcan
     </header>

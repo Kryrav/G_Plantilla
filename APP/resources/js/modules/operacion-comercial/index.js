@@ -3,10 +3,13 @@ import { commercialTabs } from '../commercial-tabs.js';
 const root = document.querySelector('[data-module="operacion-comercial"]');
 
 if (root) {
-  const showTab = commercialTabs(root, '[data-op-tab]', tab => tab.dataset.opTab,
-      tab => document.getElementById('op-panel-' + tab.dataset.opTab));
-  const currentTab = location.hash.slice(1);
-  if ([...root.querySelectorAll('[data-op-tab]')].some(tab => tab.dataset.opTab === currentTab)) showTab(currentTab);
+  const tabButtons = [...root.querySelectorAll('[data-op-tab]')].filter(tab => document.getElementById('op-panel-' + tab.dataset.opTab));
+  if (tabButtons.length) {
+    const showTab = commercialTabs(root, '[data-op-tab]', tab => tab.dataset.opTab,
+        tab => document.getElementById('op-panel-' + tab.dataset.opTab));
+    const currentTab = (new URLSearchParams(location.search).get('tab') || location.hash.slice(1) || '').trim();
+    if (tabButtons.some(tab => tab.dataset.opTab === currentTab)) showTab(currentTab);
+  }
 
   // Caja movimientos (mock)
   const movBody = document.getElementById('opMovBody');
@@ -36,7 +39,7 @@ if (root) {
   // Clientes filter
   const cliSearch=document.getElementById('opCliSearch'), cliEstado=document.getElementById('opCliEstado'), cliBody=document.getElementById('opCliBody'), cliCount=document.getElementById('opCliCount');
   function filterCli(){ const q=(cliSearch.value||'').toLowerCase(), e=cliEstado.value; let n=0; Array.from(cliBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q) && (!e||tr.textContent.includes(e)); tr.style.display=ok?'':'none'; if(ok)n++; }); cliCount.textContent=n+(n===1?' cliente':' clientes'); }
-  cliSearch.addEventListener('input', filterCli); cliEstado.addEventListener('change', filterCli);
+  cliSearch?.addEventListener('input', filterCli); cliEstado?.addEventListener('change', filterCli);
 
   if (root.querySelector("#posCatalog")) {
     const posSearch = document.getElementById('posSearch');
@@ -138,7 +141,7 @@ if (root) {
   // Devoluciones
   const devSearch=document.getElementById('devSearch'), devEstado=document.getElementById('devEstado'), devBody=document.getElementById('devBody'), devCount=document.getElementById('devCount');
   function filterDev(){ const q=(devSearch.value||'').toLowerCase(), e=devEstado.value; let n=0; Array.from(devBody.querySelectorAll('tr')).forEach(tr=>{ const ok=tr.textContent.toLowerCase().includes(q)&&(!e||tr.dataset.estado===e); tr.style.display=ok?'':'none'; if(ok)n++; }); devCount.textContent=n+(n===1?' devolución':' devoluciones'); }
-  devSearch.addEventListener('input', filterDev); devEstado.addEventListener('change', filterDev);
-  devBody.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-dev-ver]'); if(!btn) return; const tr=btn.closest('tr'); document.getElementById('devDetId').textContent='#'+tr.dataset.id; document.getElementById('devDetVenta').textContent=tr.dataset.venta; document.getElementById('devDetSolic').textContent=tr.dataset.solicitante; document.getElementById('devDetMonto').textContent=tr.dataset.monto; document.getElementById('devDetMotivo').textContent=tr.dataset.motivo; document.getElementById('devDetApr').textContent=tr.dataset.aprobador; document.getElementById('devDetEje').textContent=tr.dataset.ejecutor; const st=document.getElementById('devDetEstado'); st.textContent=tr.dataset.estado; st.className='pill-status ' + (tr.dataset.estado==='SOLICITADA'?'warn':tr.dataset.estado==='APROBADA'?'info':tr.dataset.estado==='RECHAZADA'?'danger':''); });
+  devSearch?.addEventListener('input', filterDev); devEstado?.addEventListener('change', filterDev);
+  devBody?.addEventListener('click',(e)=>{ const btn=e.target.closest('[data-dev-ver]'); if(!btn) return; const tr=btn.closest('tr'); document.getElementById('devDetId').textContent='#'+tr.dataset.id; document.getElementById('devDetVenta').textContent=tr.dataset.venta; document.getElementById('devDetSolic').textContent=tr.dataset.solicitante; document.getElementById('devDetMonto').textContent=tr.dataset.monto; document.getElementById('devDetMotivo').textContent=tr.dataset.motivo; document.getElementById('devDetApr').textContent=tr.dataset.aprobador; document.getElementById('devDetEje').textContent=tr.dataset.ejecutor; const st=document.getElementById('devDetEstado'); st.textContent=tr.dataset.estado; st.className='pill-status ' + (tr.dataset.estado==='SOLICITADA'?'warn':tr.dataset.estado==='APROBADA'?'info':tr.dataset.estado==='RECHAZADA'?'danger':''); });
 
 }

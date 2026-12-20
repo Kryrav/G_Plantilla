@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-heading">
     <div><h1>Ventas y comprobantes</h1><p>{{ $sucursal->nombre }}</p></div>
-    <a class="button secondary" href="{{ route('operacion-comercial.index') }}#pos">Ir al POS</a>
+    <a class="button secondary" href="{{ route('punto-venta.index') }}">Ir al POS</a>
 </div>
 <form method="GET" class="filter-bar">
     <label>Folio<input type="search" name="folio" maxlength="30" value="{{ request('folio') }}" placeholder="POS-00000001"></label>

@@ -69,7 +69,7 @@ class IntegridadComercialTest extends TestCase
         $actor = $d['actor'];
         $this->actingAs($actor);
         $permisos = DB::table('permisos')->where('rolid', $actor->id_rol);
-        (clone $permisos)->where('moduloid', DB::table('modulo')->where('codigo', 'operacion-comercial')->value('idmodulo'))
+        (clone $permisos)->whereIn('moduloid', DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'punto-venta'])->select('idmodulo'))
             ->update(['r' => false, 'w' => false, 'u' => false]);
 
         $apertura = ['id_turno_asignacion' => $d['asignacion'], 'id_terminal' => $d['terminal'], 'monto_inicial' => '50.00'];
@@ -290,7 +290,7 @@ class IntegridadComercialTest extends TestCase
     private function habilitar(UsuarioInterno $actor): void
     {
         DB::table('permisos')->where('rolid', $actor->id_rol)->whereIn('moduloid',
-            DB::table('modulo')->whereIn('codigo', ['operacion-comercial', 'caja', 'pedidos'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
+            DB::table('modulo')->whereIn('codigo', ['punto-venta', 'caja', 'pedidos'])->select('idmodulo'))->update(['w' => true, 'u' => true]);
     }
 
     private function rechaza(Closure $operation): void

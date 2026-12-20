@@ -12,15 +12,15 @@ class TurnosComerciales
 
     public function programar(UsuarioInterno $actor, array $datos): array
     {
-        $branch = $this->contexto->autorizar($actor, 'u');
-        abort_unless($this->acceso->alcance($actor, 'operacion-comercial', 'u') === 'global', 403);
+        $branch = $this->contexto->autorizar($actor, 'u', ContextoComercial::POS);
+        abort_unless($this->acceso->alcance($actor, ContextoComercial::POS, 'u') === 'global', 403);
         abort_if($datos['hora_inicio'] === $datos['hora_fin'], 422, 'Las horas de inicio y fin deben ser distintas.');
 
         return DB::transaction(function () use ($branch, $datos, $actor): array {
             Sucursal::whereKey($branch->id)->lockForUpdate()->firstOrFail();
             $cajero = UsuarioInterno::find($datos['id_usuario']);
             abort_unless($cajero && $this->acceso->pertenece($cajero, $branch->id)
-                && $this->acceso->permite($cajero, 'operacion-comercial', 'w', $branch->id, $cajero->getKey()), 422, 'El cajero necesita acceso operativo en la sucursal.');
+                && $this->acceso->permite($cajero, ContextoComercial::POS, 'w', $branch->id, $cajero->getKey()), 422, 'El cajero necesita acceso operativo en la sucursal.');
             $query = DB::table('turno')->where('id_sucursal', $branch->id);
             $turno = (clone $query)->where('codigo', $datos['codigo'])->first();
             if ($turno) {

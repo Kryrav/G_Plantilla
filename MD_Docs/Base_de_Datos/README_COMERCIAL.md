@@ -14,12 +14,13 @@ El esquema comercial de Dani se integra con las cuentas internas, la sucursal ac
 
 | Módulo | Entrada | Flujo |
 | --- | --- | --- |
-| Punto de venta | /operacion-comercial#pos | Consulta nombre o escanea el código, comprueba el saldo vendible, elige presentación o unidad base, confirma total y cobra con una caja abierta. La venta guarda el comprobante interno, disponible para reimpresión en Ventas y comprobantes. |
-| Pedidos anticipados | /pedidos | Registra el pedido para mostrador o identifica al cliente por CI, indica fecha de recojo y agrega renglones. Confirma la reserva hasta una fecha que cubra ese recojo. Puedes marcarlo listo y cobrar al entregarlo. La entrega consume exactamente sus lotes reservados y genera una venta vinculada. La cancelación de un pedido sin pago libera sus reservas. |
-| Caja | /caja | Abre la sesión, registra ingresos o egresos de efectivo con concepto, consulta el saldo esperado y cierra con el efectivo contado. Las diferencias conservan la explicación y se pueden consultar en el historial. |
-| Reportes comerciales | /reportes-comerciales | Consulta ventas cobradas, saldo actual, kardex por periodo y sesiones de caja. Las consultas aplican la sucursal activa y el alcance de lectura del módulo de origen. |
+| Punto de venta | `/punto-venta` | Consulta nombre o escanea el código, comprueba el saldo vendible, elige presentación o unidad base, confirma total y cobra con una caja abierta. La venta guarda el comprobante interno, disponible para reimpresión en Ventas y comprobantes. |
+| Ventas y comprobantes | `/ventas` | Consulta los cobros de la sucursal y reimprime el comprobante interno según el permiso y alcance asignados. |
+| Pedidos anticipados | `/pedidos` | Registra el pedido para mostrador o identifica al cliente por CI, indica fecha de recojo y agrega renglones. Confirma la reserva hasta una fecha que cubra ese recojo. Puedes marcarlo listo y cobrar al entregarlo. La entrega consume exactamente sus lotes reservados y genera una venta vinculada. La cancelación de un pedido sin pago libera sus reservas. |
+| Caja | `/caja` | Abre la sesión, registra ingresos o egresos de efectivo con concepto, consulta el saldo esperado y cierra con el efectivo contado. Las diferencias conservan la explicación y se pueden consultar en el historial. |
+| Reportes comerciales | `/reportes-comerciales` | Consulta ventas cobradas, saldo actual, kardex por periodo y sesiones de caja. Las consultas aplican la sucursal activa y el alcance de lectura del módulo de origen. |
 
-La migración de Pedidos y Reportes crea sus capacidades y entradas de navegación. Copia los permisos iniciales de Operación comercial para conservar el acceso de instalaciones existentes. Los cambios posteriores se administran por separado. La entrega de pedidos requiere actualizar Pedidos y permiso de escritura para cobrar en Operación comercial.
+El menú agrupa Caja y Punto de venta en **Caja y POS**, y reúne Ventas, Pedidos y Reportes comerciales en **Ventas y pedidos**. Cada entrada usa su propio permiso. La entrega de un pedido requiere actualización (`u`) en Pedidos y escritura (`w`) en Punto de venta. Clientes y Devoluciones están disponibles como vistas de referencia con permiso de lectura.
 
 Los empaques se venden completos. Los productos pesados o medidos permiten cantidades decimales en su unidad base. El POS protege los reintentos de cobro, y los movimientos manuales de caja conservan su clave para evitar registros duplicados.
 
@@ -32,16 +33,22 @@ El cobro al recoger cubre el total del pedido y se registra en una caja abierta.
 3. Ejecutar `php artisan db:seed --class=CatalogosComercialesSeeder`. En una instalación nueva, `DatabaseSeeder` ya invoca esta carga.
 4. Revisar en `php artisan migrate:status` que las migraciones comerciales figuren como `Ran`. Verificar los usuarios, la configuración, los permisos existentes y el saldo de inventario.
 
+## Migraciones de integración de Elia
+
+- `2026_12_17_230000_recuperar_contexto_comercial_de_elia` recupera el contexto requerido por la migración de Pedidos y Reportes si la base registró la migración original de Elia. En instalaciones nuevas y en bases de Ale, este paso no modifica datos.
+- `2026_12_20_090000_integrar_navegacion_y_permisos_comerciales` crea las capacidades y los grupos comerciales. Punto de venta hereda la lectura, escritura y actualización del módulo anterior para cada rol con el mismo alcance. Las nuevas entradas de consulta heredan la lectura. Si la instalación ya tiene permisos definidos para esas entradas, conserva esos registros. Las bases que ejecutaron la migración original de Elia pueden conservar permisos concedidos por esa versión. Para recuperar el acceso anterior a esa migración, contrasta las asignaciones con el respaldo previo.
+- La reorganización usa el respaldo del paso 1 para restaurar la navegación y los permisos anteriores si se necesita revertir.
+
 ## Rutas operativas
 
-Las rutas son internas, usan sesión y CSRF de Laravel, y verifican el rol y la sucursal activa. **Operación comercial** se entrega con permiso de consulta. La apertura, venta y reserva requieren el permiso de escritura `w`. El cierre y la cancelación del pedido requieren `u`. Programar turnos para usuarios requiere `u` de alcance global, más pertenencia del responsable y del cajero a la sucursal. El panel operativo usa estas rutas junto con las entradas de Caja, Pedidos y reportes. Las URLs de reserva y cancelación requieren el permiso independiente de Pedidos.
+Las rutas internas usan sesión y CSRF de Laravel y verifican el rol y la sucursal activa. La apertura y el cierre requieren `w` y `u` de Caja, respectivamente. La venta requiere `w` de Punto de venta. Confirmar una reserva y cancelar un pedido requieren `w` y `u` de Pedidos, respectivamente. Programar turnos requiere `u` de Punto de venta con alcance global y pertenencia del responsable y del cajero a la sucursal. `/operacion-comercial` y el prefijo `/operacion-comercial/pos/` siguen disponibles para instalaciones con enlaces anteriores.
 
 | Ruta POST | Campos principales | Resultado |
 | --- | --- | --- |
-| `/operacion-comercial/pos/turnos` | `id_usuario`, `codigo`, `nombre`, `hora_inicio`, `hora_fin`, `fecha` | Identificadores de turno y asignación. |
-| `/operacion-comercial/pos/cajas` | `id_turno_asignacion`, `id_terminal`, `monto_inicial` | Caja abierta del responsable en su sucursal. |
-| `/operacion-comercial/pos/ventas` | `clave`, `id_sesion`, `id_cliente` opcional, `lineas` y `pagos` | Folio y total de la venta pagada. Cada línea acepta `id_producto`, `id_presentacion` opcional y `cantidad`. Cada pago lleva `id_forma_pago`, `monto` y `recibido` opcional. |
-| `/operacion-comercial/pos/cajas/{sesion}/cierre` | `monto_final_declarado` y `motivo` cuando hay diferencia | Cierre con efectivo esperado y diferencia. |
+| `/punto-venta/pos/turnos` | `id_usuario`, `codigo`, `nombre`, `hora_inicio`, `hora_fin`, `fecha` | Identificadores de turno y asignación. |
+| `/punto-venta/pos/cajas` | `id_turno_asignacion`, `id_terminal`, `monto_inicial` | Caja abierta del responsable en su sucursal. |
+| `/punto-venta/pos/ventas` | `clave`, `id_sesion`, `id_cliente` opcional, `lineas` y `pagos` | Folio y total de la venta pagada. Cada línea acepta `id_producto`, `id_presentacion` opcional y `cantidad`. Cada pago lleva `id_forma_pago`, `monto` y `recibido` opcional. |
+| `/punto-venta/pos/cajas/{sesion}/cierre` | `monto_final_declarado` y `motivo` cuando hay diferencia | Cierre con efectivo esperado y diferencia. |
 | `/operacion-comercial/pedidos/{pedido}/reserva` | `vence_en` en formato `Y-m-d H:i:s` de la sucursal | Confirma un pedido interno existente y reserva por lote. |
 | `/operacion-comercial/pedidos/{pedido}/cancelacion` | Identificador del pedido en la ruta | Cancela y libera reservas cuando el pedido no tiene ventas ni pagos por resolver. |
 

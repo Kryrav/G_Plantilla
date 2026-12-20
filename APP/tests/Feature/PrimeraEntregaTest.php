@@ -80,8 +80,14 @@ class PrimeraEntregaTest extends TestCase
     {
         $this->actingAs($this->user());
         $dashboard = $this->get('/dashboard')->assertOk();
-        foreach (array_keys(config('plantilla.modules')) as $module) {
-            $dashboard->assertSee('data-nav-option="'.$module.'"', false);
+        foreach (config('plantilla.modules') as $module => $definition) {
+            $navOption = 'data-nav-option="'.$module.'"';
+            if ($definition['navegacion'] ?? true) {
+                $dashboard->assertSee($navOption, false);
+            } else {
+                $dashboard->assertDontSee($navOption, false);
+            }
+
             $this->get(route($module.'.index'))->assertOk();
         }
         foreach (['sucursales', 'terminales', 'contactos', 'usuarios', 'roles'] as $module) {

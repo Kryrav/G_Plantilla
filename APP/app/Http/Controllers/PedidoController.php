@@ -66,7 +66,7 @@ class PedidoController extends Controller
         $actor = $request->user();
         $sucursal = $this->contexto->autorizar($actor, 'r', PedidosComerciales::MODULO);
         $registro = $this->pedidos->consulta($actor, $sucursal)->with(['detalles', 'estado', 'programacion'])->findOrFail($pedido);
-        $puedeCobrar = $acceso->permite($actor, 'operacion-comercial', 'w', $sucursal->id, $actor->getKey());
+        $puedeCobrar = $acceso->permite($actor, ContextoComercial::POS, 'w', $sucursal->id, $actor->getKey());
         $caja = $puedeCobrar ? $cajas->sesionActual($actor, $sucursal) : null;
 
         return view('pedidos.ver', [
