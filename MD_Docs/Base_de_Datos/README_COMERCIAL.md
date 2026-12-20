@@ -10,18 +10,31 @@ El esquema comercial de Dani se integra con las cuentas internas, la sucursal ac
 | Reservas de pedidos internos | Confirmar un pedido existente separa existencias por lote sin alterar el saldo físico. El POS excluye las reservas activas. Al cancelar un pedido sin abonos pendientes o cobrados se liberan sus reservas. El vencimiento se evalúa en hora de sucursal y la asignación FEFO descarta lotes que vencen antes que la reserva. |
 | Devoluciones | El esquema exige el pago y el documento de origen, controla el contexto de producto y lote, relaciona la autorización institucional y limita cantidades e importes acumulados. El reintegro de stock tiene un origen único en el kardex. |
 
-La venta de mostrador acepta efectivo, transferencia y tarjeta cuando la institución los tiene activos. En presentaciones por volumen, el umbral se interpreta como cantidad de presentaciones compradas. El ticket es una referencia interna. La operación aún no emite comprobantes fiscales ni autoriza reembolsos desde la interfaz. La captura de clientes por portal, abonos y entrega de pedidos, y las pantallas de operación real siguen su propia fase. La venta directa usa stock libre y reserva los pedidos por separado.
+## Operación desde el panel
+
+| Módulo | Entrada | Flujo |
+| --- | --- | --- |
+| Punto de venta | /operacion-comercial#pos | Consulta nombre o escanea el código, comprueba el saldo vendible, elige presentación o unidad base, confirma total y cobra con una caja abierta. La venta guarda el comprobante interno, disponible para reimpresión en Ventas y comprobantes. |
+| Pedidos anticipados | /pedidos | Registra el pedido para mostrador o identifica al cliente por CI, indica fecha de recojo y agrega renglones. Confirma la reserva hasta una fecha que cubra ese recojo. Puedes marcarlo listo y cobrar al entregarlo. La entrega consume exactamente sus lotes reservados y genera una venta vinculada. La cancelación de un pedido sin pago libera sus reservas. |
+| Caja | /caja | Abre la sesión, registra ingresos o egresos de efectivo con concepto, consulta el saldo esperado y cierra con el efectivo contado. Las diferencias conservan la explicación y se pueden consultar en el historial. |
+| Reportes comerciales | /reportes-comerciales | Consulta ventas cobradas, saldo actual, kardex por periodo y sesiones de caja. Las consultas aplican la sucursal activa y el alcance de lectura del módulo de origen. |
+
+La migración de Pedidos y Reportes crea sus capacidades y entradas de navegación. Copia los permisos iniciales de Operación comercial para conservar el acceso de instalaciones existentes. Los cambios posteriores se administran por separado. La entrega de pedidos requiere actualizar Pedidos y permiso de escritura para cobrar en Operación comercial.
+
+Los empaques se venden completos. Los productos pesados o medidos permiten cantidades decimales en su unidad base. El POS protege los reintentos de cobro, y los movimientos manuales de caja conservan su clave para evitar registros duplicados.
+
+El cobro al recoger cubre el total del pedido y se registra en una caja abierta. Para proteger la conciliación, los pedidos con abonos anteriores requieren resolver esos abonos antes de aplicar este flujo. El comprobante es interno. El perfil del proyecto deja la facturación electrónica y las pasarelas automáticas fuera del alcance comercial de esta entrega.
 
 ## Aplicar en una instalación existente
 
 1. Crear un respaldo MySQL y comprobar que se restaura en otra base. Registrar la versión de las migraciones y la base de destino antes de aplicar.
 2. Desde `APP`, ejecutar `php artisan migrate` para agregar el esquema y sus controles. Si se encuentra una fila incompatible, la migración de integridad indica la tabla para conciliar. Restaurar el respaldo si se necesita revertir una aplicación parcial.
 3. Ejecutar `php artisan db:seed --class=CatalogosComercialesSeeder`. En una instalación nueva, `DatabaseSeeder` ya invoca esta carga.
-4. Revisar en `php artisan migrate:status` que las ocho migraciones comerciales figuren como `Ran`. Verificar los usuarios, la configuración, los permisos existentes y el saldo de inventario.
+4. Revisar en `php artisan migrate:status` que las migraciones comerciales figuren como `Ran`. Verificar los usuarios, la configuración, los permisos existentes y el saldo de inventario.
 
 ## Rutas operativas
 
-Las rutas son internas, usan sesión y CSRF de Laravel, y verifican el rol y la sucursal activa. **Operación comercial** se entrega con permiso de consulta. La apertura, venta y reserva requieren el permiso de escritura `w`. El cierre y la cancelación del pedido requieren `u`. Programar turnos para usuarios requiere `u` de alcance global, más pertenencia del responsable y del cajero a la sucursal. Los formularios actuales del panel permanecen identificados como demostraciones.
+Las rutas son internas, usan sesión y CSRF de Laravel, y verifican el rol y la sucursal activa. **Operación comercial** se entrega con permiso de consulta. La apertura, venta y reserva requieren el permiso de escritura `w`. El cierre y la cancelación del pedido requieren `u`. Programar turnos para usuarios requiere `u` de alcance global, más pertenencia del responsable y del cajero a la sucursal. El panel operativo usa estas rutas junto con las entradas de Caja, Pedidos y reportes. Las URLs de reserva y cancelación requieren el permiso independiente de Pedidos.
 
 | Ruta POST | Campos principales | Resultado |
 | --- | --- | --- |

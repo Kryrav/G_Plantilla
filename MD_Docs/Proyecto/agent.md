@@ -25,10 +25,10 @@ La aplicación vive en `APP/`. El punto de partida revisado de `main` es el PR #
 | Seguridad | Fortify gestiona la autenticación y el segundo factor. El RBAC propio combina roles, capacidades, permisos `r/w/u/d` y alcances propio, de sucursal o global. El menú y la auditoría usan ese contexto. |
 | Personal | Ficha laboral, foto privada, credencial imprimible y portal interno `/perfil` con datos y actividad de la cuenta. |
 | Sitio público | La portada `/` se configura en `/sitio-web/apariencia`, con vista previa y publicación. El catálogo público todavía usa datos de referencia. |
-| Panel comercial | Catálogo, Abastecimiento y Operación comercial son vistas de demostración. Sus estilos Mi Negrita y NaraServices se pueden comparar y guardar desde Parámetros. |
+| Panel comercial | Catálogo, Abastecimiento, Caja, POS, Pedidos y Reportes consultan datos operativos. Los estilos Mi Negrita y NaraServices se pueden comparar y guardar desde Parámetros. |
 | Inventario | El esquema contempla productos, presentaciones, proveedores, entradas, existencias por sucursal, lotes, caducidad, mermas y kardex. |
-| Operaciones internas | Hay rutas autorizadas para programar turnos, abrir y cerrar caja, registrar ventas POS, y confirmar o cancelar reservas de pedidos existentes. Los formularios de demostración todavía necesitan conexión con esas rutas. |
-| Pendientes | Conectar el panel con datos y operaciones reales. Completar documentos de compra, portal de clientes, abonos y entrega de pedidos, ejecución de devoluciones y facturación fiscal. El esquema ya contiene controles para devoluciones. |
+| Operaciones internas | El POS busca artículos y cobra contra Caja. Pedidos permite registrar, reservar, preparar, entregar y cancelar. Caja admite movimientos menores y conserva diferencias. Cada módulo mantiene sus controladores y permisos. |
+| Pendientes | Completar el portal de clientes, los abonos de pedidos, la ejecución de devoluciones y la facturación fiscal en sus fases respectivas. El esquema ya contiene controles para devoluciones. |
 
 ## Reglas que deben conservarse
 
