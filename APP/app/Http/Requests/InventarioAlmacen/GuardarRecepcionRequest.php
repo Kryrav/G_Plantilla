@@ -21,7 +21,7 @@ class GuardarRecepcionRequest extends FormRequest
             'lineas' => ['required', 'array', 'min:1', 'max:100'],
             'lineas.*.id_detalle_compra' => [$vinculada ? 'required' : 'nullable', 'integer', 'min:1'],
             'lineas.*.id_producto_presentacion' => [$vinculada ? 'nullable' : 'required', 'integer', 'min:1'],
-            'lineas.*.cantidad_paquetes' => ['required', 'numeric', 'gt:0'],
+                        'lineas.*.cantidad_paquetes' => ['required', 'integer', 'min:1'],
             'lineas.*.costo_por_paquete' => [$vinculada ? 'nullable' : 'required', 'numeric', 'gte:0'],
             'lineas.*.lote' => ['nullable', 'string', 'max:80'],
             'lineas.*.fecha_vencimiento' => ['nullable', 'date_format:Y-m-d'],

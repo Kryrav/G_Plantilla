@@ -104,7 +104,54 @@ class RecepcionService extends InventarioAlmacenBase
             ->join('producto as p', 'p.id_producto', '=', 'pp.id_producto')
             ->where('pp.activo', 1)->where('p.activo', 1)->whereNull('p.eliminado_en')
             ->orderBy('p.nombre')->orderBy('pp.nombre')
-            ->get(['pp.id', 'pp.id_producto', 'pp.nombre as presentacion', 'pp.unidades_por_presentacion', 'p.nombre as producto', 'p.unidad_base', 'p.requiere_lote', 'p.requiere_vencimiento', 'p.precio_compra']);
+            ->get(['pp.id', 'pp.id_producto', 'pp.nombre as presentacion', 'pp.unidades_por_presentacion', 'p.nombre as producto', 'p.unidad_base', 'p.requiere_lote', 'p.requiere_vencimiento', 'p.precio_compra as costo_referencial']);
+    }
+
+    public function datosProveedor(int $proveedorId): array
+    {
+        $presentaciones = $this->presentacionesActivas()->map(fn ($r) => [
+            'id' => (int) $r->id,
+            'id_producto' => (int) $r->id_producto,
+            'producto' => $r->producto,
+            'presentacion' => $r->presentacion,
+            'unidades_por_presentacion' => (string) $r->unidades_por_presentacion,
+            'unidad_base' => $r->unidad_base,
+            'requiere_lote' => (bool) $r->requiere_lote,
+            'requiere_vencimiento' => (bool) $r->requiere_vencimiento,
+            'costo_referencial' => $r->costo_referencial !== null ? (string) $r->costo_referencial : null,
+        ])->values()->all();
+
+        $idsProv = DB::table('detalle_compra as dc')->join('compra as c', 'c.id_compra', '=', 'dc.id_compra')
+            ->where('c.id_proveedor', $proveedorId)->where('c.estado', '<>', 'anulada')
+            ->selectRaw('MAX(dc.id_detalle_compra) as id_detalle_compra')->groupBy('dc.id_producto_presentacion');
+        $ultimos = DB::table('detalle_compra as dc')->joinSub($idsProv, 'u', fn ($j) => $j->on('u.id_detalle_compra', '=', 'dc.id_detalle_compra'))
+            ->get(['dc.id_producto_presentacion', 'dc.costo_por_paquete', 'dc.id_producto'])->keyBy('id_producto_presentacion');
+
+        $idsGlobal = DB::table('detalle_compra as dc')->join('compra as c', 'c.id_compra', '=', 'dc.id_compra')
+            ->where('c.estado', '<>', 'anulada')
+            ->selectRaw('MAX(dc.id_detalle_compra) as id_detalle_compra')->groupBy('dc.id_producto_presentacion');
+        $ultimosGlobal = DB::table('detalle_compra as dc')->joinSub($idsGlobal, 'u', fn ($j) => $j->on('u.id_detalle_compra', '=', 'dc.id_detalle_compra'))
+            ->get(['dc.id_producto_presentacion', 'dc.costo_por_paquete'])->keyBy('id_producto_presentacion');
+
+        $habituales = []; $costos = [];
+        foreach ($presentaciones as $pr) {
+            $id = $pr['id']; $prov = $ultimos->get($id); $global = $ultimosGlobal->get($id);
+            $costo = null; $origen = null;
+            if ($prov) { $costo = (string) $prov->costo_por_paquete; $origen = 'proveedor'; $habituales[] = $id; }
+            elseif ($global) { $costo = (string) $global->costo_por_paquete; $origen = 'otro_proveedor'; }
+            else {
+                $ref = $pr['costo_referencial']; $unidades = (float) $pr['unidades_por_presentacion'];
+                if ($ref !== null && (float) $ref > 0 && $unidades > 0) {
+                    $costo = (string) $this->decimal($ref)->multipliedBy($this->decimal((string) $pr['unidades_por_presentacion']))->toScale(2, RoundingMode::HalfUp);
+                    $origen = 'referencial';
+                }
+            }
+            $costos[$id] = ['costo_por_paquete' => $costo, 'origen' => $origen];
+        }
+        $productosProveedor = DB::table('detalle_compra as dc')->join('compra as c', 'c.id_compra', '=', 'dc.id_compra')
+            ->where('c.id_proveedor', $proveedorId)->where('c.estado', '<>', 'anulada')
+            ->distinct()->pluck('dc.id_producto')->map(fn ($v) => (int) $v)->values()->all();
+        return ['presentaciones' => $presentaciones, 'habituales' => $habituales, 'costos' => $costos, 'productos_proveedor' => $productosProveedor];
     }
 
     public function registrar(array $datos, Sucursal $sucursal, UsuarioInterno $actor): int
@@ -280,6 +327,9 @@ class RecepcionService extends InventarioAlmacenBase
                 $cantidad = $this->decimal($l['cantidad_paquetes']);
                 $pend = $this->decimal($dc->cantidad_pendiente);
                 if ($cantidad->isLessThanOrEqualTo(0)) $this->fallar("lineas.$i.cantidad_paquetes", 'La cantidad debe ser mayor a 0.');
+                if (! $cantidad->isEqualTo($cantidad->toScale(0, RoundingMode::Down))) {
+                    $this->fallar("lineas.$i.cantidad_paquetes", 'La cantidad de paquetes debe ser un numero entero.');
+                }
                 if ($cantidad->isGreaterThan($pend)) $this->fallar("lineas.$i.cantidad_paquetes", 'La cantidad excede el pendiente ('.$dc->cantidad_pendiente.').');
 
                 $prod = DB::table('producto')->where('id_producto', $dc->id_producto)->first();
@@ -326,6 +376,9 @@ class RecepcionService extends InventarioAlmacenBase
                 $costo = $this->decimal($l['costo_por_paquete']);
                 $unidades = $this->decimal($p->unidades_por_presentacion);
                 if ($cantidad->isLessThanOrEqualTo(0)) $this->fallar("lineas.$i.cantidad_paquetes", 'Cantidad invlida.');
+                if (! $cantidad->isEqualTo($cantidad->toScale(0, RoundingMode::Down))) {
+                    $this->fallar("lineas.$i.cantidad_paquetes", 'La cantidad de paquetes debe ser un numero entero.');
+                }
                 if ($costo->isLessThan(0)) $this->fallar("lineas.$i.costo_por_paquete", 'Costo invlido.');
                 $totalBase = $cantidad->multipliedBy($unidades)->toScale(3, RoundingMode::HalfUp);
                 $subtotal = $cantidad->multipliedBy($costo)->toScale(2, RoundingMode::HalfUp);

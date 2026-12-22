@@ -39,8 +39,8 @@
       <tr>
         <td>{{ $d->producto_nombre }}</td>
         <td>{{ $d->presentacion_nombre }}</td>
-        <td>{{ number_format((float)$d->cantidad_paquetes, 3, ',', '.') }}</td>
-        <td>{{ number_format((float)$d->unidades_por_paquete, 3, ',', '.') }} {{ $d->unidad_base }}</td>
+        <td>{{ rtrim(rtrim(number_format((float)$d->cantidad_paquetes, 3, ',', '.'),'0'),',') }}</td>
+        <td>{{ rtrim(rtrim(number_format((float)$d->unidades_por_paquete, 3, ',', '.'),'0'),',') }} {{ $d->unidad_base }}</td>
         @if($puedeVerCostos ?? false)<td>{{ number_format((float)$d->costo_por_paquete, 2, ',', '.') }}</td>
         <td>{{ number_format((float)$d->subtotal, 2, ',', '.') }}</td>@endif
       </tr>

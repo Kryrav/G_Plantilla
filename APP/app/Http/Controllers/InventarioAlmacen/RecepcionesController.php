@@ -49,16 +49,40 @@ class RecepcionesController extends Controller
             $compra = $this->compras->obtener($sucursal, $idCompra, $request->user(), $alcance);
             $lineasCompra = $this->service->lineasCompraPendientes($idCompra)->filter(fn ($r) => (float) $r->cantidad_pendiente > 0)->values();
         }
+        $proveedorId = $compra ? (int) $compra->id_proveedor : ($request->integer('id_proveedor') ?: null);
+        $presentaciones = $this->service->presentacionesActivas();
+        $presentacionesJs = $presentaciones->map(fn ($pr) => [
+            'id' => (int) $pr->id,
+            'id_producto' => (int) $pr->id_producto,
+            'producto' => $pr->producto,
+            'presentacion' => $pr->presentacion,
+            'unidades_por_presentacion' => (string) $pr->unidades_por_presentacion,
+            'unidad_base' => $pr->unidad_base,
+            'requiere_lote' => (bool) $pr->requiere_lote,
+            'requiere_vencimiento' => (bool) $pr->requiere_vencimiento,
+            'costo_referencial' => $pr->costo_referencial !== null ? (string) $pr->costo_referencial : null,
+        ])->values();
         return view('inventario-almacen.recepciones.form', [
             'sucursal' => $sucursal,
             'compra' => $compra,
             'lineasCompra' => $lineasCompra,
             'comprasPendientes' => $compra ? collect() : $this->service->comprasPendientes($sucursal, $request->user(), $this->acceso->alcance($request->user(), 'abastecimiento') ?? 'sucursal'),
             'proveedores' => $this->service->proveedoresActivos(),
-            'presentaciones' => $this->service->presentacionesActivas(),
+            'presentaciones' => $presentaciones,
+            'presentacionesJs' => $presentacionesJs,
+            'datosProveedor' => $proveedorId ? $this->service->datosProveedor($proveedorId) : null,
+            'proveedorId' => $proveedorId,
             'hoy' => now($sucursal->zona_horaria ?? config('app.timezone'))->format('Y-m-d'),
             'clave' => (string) Str::uuid(),
         ]);
+    }
+
+    public function datosProveedor(Request $request): \Illuminate\Http\JsonResponse
+    {
+        Gate::authorize('module', ['abastecimiento']);
+        $id = $request->integer('proveedor');
+        if (! $id) return response()->json(['presentaciones'=>[], 'habituales'=>[], 'costos'=>[], 'productos_proveedor'=>[]]);
+        return response()->json($this->service->datosProveedor($id));
     }
 
     public function store(GuardarRecepcionRequest $request): RedirectResponse

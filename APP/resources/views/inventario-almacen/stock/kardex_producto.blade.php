@@ -13,7 +13,7 @@
 <section class="card form-card">
   <div class="ia-grid">
     <div class="ia-kpi"><span class="k">Producto</span><span class="v" style="font-size:18px">{{ $producto->nombre }}</span><span class="ia-muted">{{ $producto->codigo_barras ?? 'Sin codigo' }} - {{ $producto->categoria ?? 'Sin categoria' }}</span></div>
-    <div class="ia-kpi"><span class="k">Stock actual</span><span class="v">{{ number_format((float)($resumen->cantidad_disponible ?? 0),3,',','.') }}</span><span class="ia-muted">Unidad: {{ $producto->unidad_base }}</span></div>
+    <div class="ia-kpi"><span class="k">Stock actual</span><span class="v">{{ rtrim(rtrim(number_format((float)($resumen->cantidad_disponible ?? 0),3,',','.'),'0'),',') }}</span><span class="ia-muted">Unidad: {{ $producto->unidad_base }}</span></div>
     <div class="ia-kpi"><span class="k">Entradas</span><span class="v">{{ number_format((float)($resumen->entradas ?? 0),3,',','.') }}</span></div>
     <div class="ia-kpi"><span class="k">Salidas / Ajustes salida</span><span class="v">{{ number_format((float)($resumen->salidas ?? 0),3,',','.') }}</span></div>
   </div>

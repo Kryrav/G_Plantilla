@@ -18,7 +18,7 @@ class GuardarCompraRequest extends FormRequest
             'observaciones' => ['nullable', 'string', 'max:2000'],
             'lineas' => ['required', 'array', 'min:1', 'max:100'],
             'lineas.*.id_producto_presentacion' => ['required', 'integer', 'min:1', 'distinct'],
-            'lineas.*.cantidad_paquetes' => ['required', 'numeric', 'gt:0'],
+                        'lineas.*.cantidad_paquetes' => ['required', 'integer', 'min:1'],
             'lineas.*.costo_por_paquete' => ['required', 'numeric', 'gte:0'],
         ];
     }

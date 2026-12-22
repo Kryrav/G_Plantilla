@@ -26,5 +26,6 @@
   <a class="ia-tab {{ $sec==='stock'?'is-active':'' }}" href="{{ route('inventario-almacen.stock') }}">Stock</a>
   <a class="ia-tab {{ $sec==='compras'?'is-active':'' }}" href="{{ route('inventario-almacen.compras.index') }}">Compras y recepciones</a>
   <a class="ia-tab {{ $sec==='proveedores'?'is-active':'' }}" href="{{ route('inventario-almacen.proveedores.index') }}">Proveedores</a>
+  <a class="ia-tab {{ $sec==='costos'?'is-active':'' }}" href="{{ route('inventario-almacen.costos.index') }}">Costos</a>
   <a class="ia-tab {{ $sec==='alertas'?'is-active':'' }}" href="{{ route('inventario-almacen.alertas') }}">Alertas</a>
 </nav>
